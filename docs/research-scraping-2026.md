@@ -1,0 +1,178 @@
+# Research: técnicas de scraping 2026 para un motor de inversores VC
+
+Fecha: 2026-12-01. Estado: research inicial completo, seed SEC funcionando.
+
+El objetivo: construir una base de inversores VC y mantenerla viva (sana y
+creciendo) con costo cercano a cero. Este documento cubre (1) cómo se scrapea
+hoy, (2) qué aporta la IA en la "última milla", (3) de dónde sacar datos de
+inversores, (4) cuánto cuesta cada enfoque con números medidos, y (5) el marco
+legal mínimo.
+
+## 1. Cómo se scrapea hoy: cuatro paradigmas
+
+| Paradigma | Herramientas típicas | Costo medido por 10.000 páginas | Cuándo usarlo |
+| --- | --- | --- | --- |
+| HTTP + selectores a mano | Scrapy, httpx, Playwright con selectores | ~US$25 (US$0,0026 por extracción exitosa) | Sitios conocidos y estables |
+| HTTP/browser + extracción LLM | Playwright + modelo barato (GPT-4o-mini y similares) | ~US$90 (US$0,0092) | Sitios heterogéneos, esquema fijo |
+| Híbrido determinista + primitivas IA | Stagehand (`act`/`extract`/`observe`), ScrapeGraphAI | ~US$310 | Flujos con algo de navegación |
+| Agente autónomo completo | browser-use, Operator, Computer Use | US$390–2.750 | Exploración abierta; evitar en producción |
+
+Fuente de costos: benchmark de 10.000 páginas reales (Lazada, Shopee, Amazon),
+marzo-abril 2026: https://dataresearchtools.com/ai-scraping-cost-benchmark-2026/
+
+Dos datos clave de ese benchmark:
+
+- El mismo benchmark midió el tiempo de ingeniería: selectores a mano llevan
+  4-8 h por sitio más 1-2 h/mes de mantenimiento; extracción con LLM, 2-4 h y
+  0,5 h/mes; Stagehand/browser-use, menos de 1 h y <15 min/mes. El costo real
+  de lo artesanal es el mantenimiento, no el build.
+- El crossover: abajo de ~1 millón de páginas/mes, la extracción con LLM gana
+  por tiempo de ingeniería aunque pierda en costo unitario. Nuestro volumen
+  (miles de sitios de fondos, re-scrapeos parciales) está muy por debajo.
+
+Regla de oro de infraestructura (scraping.club, enero 2025): el 80% de los
+sitios se puede scrapear sin navegador; solo el 15-20% tiene anti-bot serio.
+Escalar de a escalones ("ladder"): HTTP simple → navegador headless → proxies
+datacenter → residenciales → unblockers, subiendo solo cuando hace falta.
+Fuentes:
+- https://www.scraping.club/p/the-2025-web-scraping-tech-stack
+- https://www.scraping.club/p/optimizing-costs-for-web-scraping
+
+## 2. La IA en la "última milla"
+
+La última milla de este proyecto no es navegar: es convertir páginas de fondos
+(todas distintas: equipo, tesis, portfolio, contacto) en filas estructuradas.
+Ahí la IA ya es barata si se usa bien. Números medidos (no estimados):
+
+- Costo de extracción LLM por 1.000 páginas (8.000 tokens de entrada limpios +
+  JSON corto de salida): US$0,46 con GPT-5-nano, US$0,86-0,88 con Gemini
+  Flash-Lite / Claude Haiku, US$17,50-35 con modelos frontera.
+  Fuente (con tabla por modelo, precios verificados 2026-10-16):
+  https://magpiescraper.com/guides/llm-scraping-cost/
+- Otro modelo de costos independiente llega a US$1,12-18,48 por 1.000 páginas
+  según modelo, y mide los dos multiplicadores que más importan:
+  - **limpiar el HTML antes de mandarlo** (sacar scripts, nav, footer:
+    markdown "fit") recorta 64-68% del costo. Una página de 236 KB de HTML son
+    ~59.000 tokens; el texto útil son ~8.700. Mandar HTML crudo es la forma
+    estándar de pagar 7x de más.
+  - **cachear el prefijo** (esquema + instrucciones) ahorra otro 18-23%.
+  Fuente: https://vynaris.com/blog/web-data-extraction-cost-per-1k-pages-playbook/
+- **Cache por hash de contenido**: si la página no cambió, no se re-extrae.
+  En re-scrapeos (nuestro caso de mantenimiento) recorta 50-80% del costo de
+  LLM. Es la técnica que hace que "quedarse prendido" sea casi gratis.
+- **Routing de dos niveles**: extraer todo con el modelo barato y escalar a un
+  modelo frontera solo lo que falla la validación (JSON inválido, campos
+  requeridos vacíos, baja confianza). ~90% de las páginas sale por el camino
+  barato; costo total ~82% menor que todo-frontera.
+- **Self-healing**: cuando un sitio cambia de layout, en vez de romperse el
+  selector, el sistema re-deriva la extracción con LLM (Stagehand lo hace con
+  1-3 llamadas, <US$0,01 por tarea) o regenera el script
+  (ScriptCreatorGraph de ScrapeGraphAI genera un scrapy standalone a partir de
+  lenguaje natural, eliminando el costo de LLM en lo adelante).
+  Fuentes:
+  - https://www.llms.blog/posts/agentic-web-scraping-and-headless-browser-automation-in-production-comparing-crawl4ai-browser-use-stagehand-and-scrapegraphai
+  - https://www.scrapeless.com/en/blog/self-healing-web-scraper
+- Frameworks concretos evaluados: Crawl4AI (open source, async, poda de
+  markdown, extracción por esquema Pydantic; ideal para batch de URLs
+  conocidas), ScrapeGraphAI (grafos DAG, corre con modelos locales vía Ollama),
+  Stagehand (híbrido), browser-use (agente, caro, no para batch).
+  Comparativa: https://brightdata.com/blog/ai/crawl4ai-vs-firecrawl y
+  https://www.kdnuggets.com/top-7-ai-web-scraping-tools
+
+Conclusión de la última milla: pipeline de dos pisos. Piso 1, determinista y
+gratis (selectores + heurísticas por fuente estructurada). Piso 2, LLM barato
+con esquema estricto solo para las páginas heterogéneas (equipo/contacto de
+cada fondo), con poda de HTML, cache por hash y validación con reintento
+escalado. Los agentes autónomos quedan como herramienta de exploración manual,
+no de producción.
+
+## 3. Fuentes de datos de inversores VC (de gratis/estructurada a cara/sucia)
+
+1. **SEC IAPD / Form ADV (EE.UU., oficial, gratis, estructurado).** La SEC
+   publica cada mes el roster completo de asesores registrados (RIA) y de
+   "exempt reporting advisers" (ERA): la mayoría de los fondos VC de EE.UU.
+   figura como ERA. Trae nombre, sitio web, oficina, teléfono, cantidad de
+   fondos VC/PE y activos brutos. Ya está implementado en este repo
+   (`sec_adv.py`): la tirada de diciembre 2026 dio **2.781 firmas que asesoran
+   fondos VC, 2.476 con sitio web** (Founders Fund, Y Combinator, Khosla,
+   Index…). Caveats detectados: ~528 registros vienen sin país/ciudad (la SEC
+   sacó los campos de país de los reportes recientes; se cruza con el mes
+   anterior o con IAPD) y algunos "sitios web" apuntan a LinkedIn/Medium en
+   vez del dominio propio (lo limpia la última milla).
+   Fuente: https://www.sec.gov/data-research/sec-markets-data/information-about-registered-investment-advisers-exempt-reporting-advisers
+2. **SEC Form D data sets (EE.UU., oficial, gratis).** Todas las colocaciones
+   privadas (rondas) desde 2009, trimestral, en ZIP estructurados: quién levanta,
+   monto y personas relacionadas. Sirve para detectar actividad y personas,
+   menos para fichas de fondos.
+   Fuente: https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets
+3. **OpenVC (gratis para navegar, 20.922 inversores al 2026-12-01).** Base con
+   filtros por geografía, cheque, etapa, industria, contactos y "reply rate".
+   Hay CSV export en el producto; scrapearla a escala choca con sus términos,
+   así que queda como referencia/validación cruzada, no como fuente masiva.
+   Fuente: https://www.openvc.app/
+4. **Signal (NFX), Crunchbase, PitchBook**: datos ricos pero login/paywall y
+   anti-bot; existen scrapers de terceros (Apify) con cuotas chicas. No
+   conviene como base; a lo sumo enriquecimiento puntual.
+5. **Sitios propios de los fondos (long tail).** Cada fondo publica equipo,
+   tesis, portfolio y a veces email. Es la fuente más fresca y la que nadie
+   mantiene bien: justo el trabajo de la última milla con IA. El seed de la
+   SEC ya nos da 2.476 dominios para empezar.
+6. **Emails de contacto**: primero la página de contacto del fondo; después
+   patrón nombre@dominio + verificación de entregabilidad. Referencias de
+   técnicas: https://hunter.io/blog/how-to-find-someones-email-address/ y
+   https://prospeo.io/s/how-to-find-email-addresses-for-free
+7. **LinkedIn**: los perfiles públicos son scrapeables en EE.UU. según hiQ
+   (ver abajo), pero exige login en la práctica y riesgo de cuenta; evitar.
+   Los perfiles de LinkedIn que figuran en las páginas de equipo de los fondos
+   se guardan como dato, sin scrapear LinkedIn.
+
+Para fuera de EE.UU. (LatAm/España importan para el proyecto hermano y para el
+mercado hispano): no hay equivalente único de la SEC; el plan es asociaciones
+nacionales (ARCAP, ASEA, etc.), directorios públicos y los propios sitios, con
+el mismo pipeline de última milla.
+
+## 4. Modelo de costos para este motor
+
+Objetivo: primera tirada de ~2.500 sitios de fondos + mantenimiento continuo.
+
+| Componente | Primera tirada | Mantenimiento mensual |
+| --- | --- | --- |
+| Fetch (HTTP en VPS chica o runner gratis; sin proxies al inicio) | ~US$0-5 | ~US$0-5 |
+| Extracción LLM (modelo barato, HTML podado, 2-3 páginas por fondo: equipo, tesis, contacto) | ~7.500 páginas × ~US$0,001 = **~US$5-10** | solo páginas cambiadas por hash: **~US$0-2** |
+| Escalado a modelo frontera (~10-15% de páginas difíciles) | ~US$5-15 | ~US$0-1 |
+| Proxies (ladder: empezar sin; datacenter si aparece rate-limit) | US$0-20 | ~US$0-5 |
+| **Total estimado** | **~US$10-50** | **~US$0-13/mes** |
+
+Palancas que sostienen ese número: cache por hash de contenido (lo cambiado se
+re-extrae, lo demás no), poda de HTML antes del LLM, modelo barato con escalado
+por validación, Batch API (50% off en Gemini) para lo no urgente, y empezar el
+proxy ladder en US$0. Tope de gasto por corrida configurable (patrón de "cost
+ceiling" de magpie: proyectar antes de ejecutar y abortar si supera el tope).
+
+## 5. Marco legal mínimo (no es asesoría legal)
+
+- EE.UU.: hiQ v. LinkedIn (9º Circuito) dejó que scrapear datos públicos sin
+  login no viola la CFAA; el riesgo residual es contractual (aceptar ToS) y de
+  copyright sobre contenido creativo (los hechos — nombre, cargo, email — no
+  son copyrighteables).
+  Fuente: https://blog.apify.com/hiq-v-linkedin/ y
+  https://www.whitecase.com/insight-our-thinking/web-scraping-website-terms-and-cfaa-hiqs-preliminary-injunction-affirmed-again
+- Respetar robots.txt y rate limits (además de prudente, reduce baneos).
+- Datos personales de contacto (GDPR en UE): guardar solo datos de contacto
+  de negocios publicados por el propio fondo, con fuente y fecha, y honrar
+  bajas. Nada de datos sensibles.
+- SEC: pide User-Agent declarado (nombre + email); el módulo ya lo exige.
+
+## 6. Decisiones que ya tomé (reversibles)
+
+- Lenguaje Python, stdlib-first; dependencias solo donde pagan (Playwright,
+  crawl4ai o poda propia, un SDK de LLM).
+- SQLite como store inicial (archivo único, cero infra); el esquema ya separa
+  `source`/`source_id` para sumar fuentes y `first_seen_at`/`last_seen_at` para
+  detección de bajas. Migrable a Postgres/Neon si crece.
+- Seed 1 = SEC ERA (hecho). Próximos: RIA registrados (mismo módulo, flag),
+  Form D para actividad, enriquecimiento por sitio de fondo con LLM.
+
+Fuentes completas citadas a lo largo del documento; los números de costo son de
+benchmarks públicos 2026, no medidos por nosotros todavía — el primer pipeline
+real va a registrar su propio costo por página para validar el modelo.
