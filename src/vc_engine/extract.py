@@ -1,0 +1,224 @@
+"""Last-mile LLM extraction: fund web page -> structured record.
+
+Implements the research's cheap-path recipe (docs/research-scraping-2026.md):
+pruned text in (never raw HTML), a short strict schema, temperature 0, one
+repair retry on invalid JSON, and exact token/cost logging per page with a
+per-run cost ceiling. OpenAI-compatible endpoint via stdlib only.
+
+Cost rates are ESTIMATES for budgeting (DeepSeek-flash-class pricing); token
+counts are exact, from the API's own usage field. Adjust the constants when
+the provider's price list is known.
+
+CLI:
+    PYTHONPATH=src python3 -m vc_engine.extract --db data/vc_engine.db \
+        --sites 8 --max-cost 0.25 --api-key-file /path/to/key
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import time
+import urllib.request
+from pathlib import Path
+
+from vc_engine.fetch import fetch
+
+BASE_URL = "https://api.refuseless.com/v1"
+MODEL = "deepseek-v4.1-flash-fast"
+PRICE_IN_PER_1M = 0.30   # USD, estimate for budgeting
+PRICE_OUT_PER_1M = 0.60  # USD, estimate for budgeting
+CHARS_PER_TOKEN = 4
+
+SYSTEM_PROMPT = """You extract structured data from a venture capital fund's web page.
+Reply with ONLY a JSON object, no markdown, with exactly these keys:
+- "firm_name": string or null
+- "description": string or null (max 2 sentences: what they invest in)
+- "stages": list of strings (e.g. "pre-seed", "seed", "Series A")
+- "sectors": list of strings
+- "geographies": list of strings (where they invest, not where companies sit)
+- "team": list of objects {"name": string, "role": string or null, "linkedin": string or null, "email": string or null}
+- "emails": list of strings (any contact emails on the page)
+- "contact_url": string or null (absolute URL of a contact/apply page linked from the page)
+Rules: use only what the page literally says; never guess names, emails or URLs;
+empty list or null when absent; team only for people presented as the fund's own team."""
+
+REQUIRED_KEYS = {
+    "firm_name": (str, type(None)),
+    "description": (str, type(None)),
+    "stages": list,
+    "sectors": list,
+    "geographies": list,
+    "team": list,
+    "emails": list,
+    "contact_url": (str, type(None)),
+}
+
+TEAM_LINK_HINTS = ("team", "people", "about", "who-we-are", "contact")
+
+
+def chat_completion(api_key: str, system: str, user: str) -> tuple[str, dict]:
+    body = json.dumps({
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": 0,
+        "max_tokens": 2000,
+        "response_format": {"type": "json_object"},
+    }).encode()
+    req = urllib.request.Request(
+        f"{BASE_URL}/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        payload = json.loads(resp.read())
+    return payload["choices"][0]["message"]["content"], payload.get("usage", {})
+
+
+def validate(data: object) -> list[str]:
+    errors = []
+    if not isinstance(data, dict):
+        return ["top level is not an object"]
+    for key, types in REQUIRED_KEYS.items():
+        if key not in data:
+            errors.append(f"missing key {key!r}")
+        elif not isinstance(data[key], types):
+            errors.append(f"key {key!r} has wrong type")
+    for i, member in enumerate(data.get("team", []) if isinstance(data.get("team"), list) else []):
+        if not isinstance(member, dict) or not isinstance(member.get("name"), str):
+            errors.append(f"team[{i}] lacks a string name")
+    return errors
+
+
+def estimate_cost(prompt_tokens: int, completion_tokens: int) -> float:
+    return (prompt_tokens * PRICE_IN_PER_1M + completion_tokens * PRICE_OUT_PER_1M) / 1_000_000
+
+
+def extract_page(api_key: str, url: str, text: str, log: list[dict]) -> dict | None:
+    """Extract one pruned page; one repair retry on invalid output."""
+    user = f"URL: {url}\n\nPAGE TEXT:\n{text[:60000]}"
+    for attempt in (1, 2):
+        content, usage = chat_completion(api_key, SYSTEM_PROMPT, user)
+        cost = estimate_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        log.append({"url": url, "attempt": attempt,
+                    "prompt_tokens": usage.get("prompt_tokens"),
+                    "completion_tokens": usage.get("completion_tokens"),
+                    "cost_usd_est": round(cost, 6)})
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError as exc:
+            user = (f"Your previous reply was not valid JSON ({exc}). "
+                    f"Reply with ONLY the corrected JSON object.\n\nPREVIOUS REPLY:\n{content[:4000]}")
+            continue
+        errors = validate(data)
+        if not errors:
+            return data
+        user = (f"Your JSON had these problems: {'; '.join(errors)}. "
+                f"Reply with ONLY the corrected JSON object.\n\nPREVIOUS JSON:\n{content[:4000]}")
+    return None
+
+
+def find_subpage_links(pruned_text: str, limit: int = 2) -> list[str]:
+    import re
+    found: list[str] = []
+    for url in re.findall(r"<(https?://[^>]+)>", pruned_text):
+        path = url.lower()
+        if any(hint in path for hint in TEAM_LINK_HINTS) and url not in found:
+            found.append(url)
+        if len(found) >= limit:
+            break
+    return found
+
+
+def run_prototype(db_path: Path, n_sites: int, max_cost: float, api_key: str,
+                  out_dir: Path) -> dict:
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    sites = conn.execute(
+        "SELECT name, website FROM firms WHERE kind = 'vc' AND website IS NOT NULL"
+        " AND website LIKE 'http%' AND website NOT LIKE '%linkedin%'"
+        " AND website NOT LIKE '%medium.com%' AND website NOT LIKE '%instagram.com%'"
+        " AND website NOT LIKE '%facebook.com%' AND website NOT LIKE '%twitter.com%'"
+        " AND website NOT LIKE '%x.com/%' AND website NOT LIKE '%podbean%'"
+        " ORDER BY gross_assets_usd DESC LIMIT ?",
+        (n_sites * 3,),  # fetch extra candidates; some will fail
+    ).fetchall()
+    conn.close()
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log: list[dict] = []
+    results: dict[str, dict] = {}
+    booked = 0.0
+    done = 0
+    for site in sites:
+        if done >= n_sites:
+            break
+        url = site["website"].rstrip("/") + "/"
+        est = (60_000 / CHARS_PER_TOKEN) * PRICE_IN_PER_1M / 1_000_000 * 3
+        if booked + est > max_cost:
+            log.append({"aborted": f"cost ceiling {max_cost} reached", "booked": round(booked, 6)})
+            break
+        home = fetch(url)
+        if not home.ok:
+            log.append({"url": url, "error": home.error})
+            continue
+        pages = {url: home.pruned_text}
+        for link in find_subpage_links(home.pruned_text):
+            sub = fetch(link)
+            if sub.ok:
+                pages[link] = sub.pruned_text
+        merged: dict = {"_source_pages": list(pages), "team": [], "emails": []}
+        for page_url, text in pages.items():
+            data = extract_page(api_key, page_url, text, log)
+            if data:
+                for key in ("firm_name", "description", "stages", "sectors",
+                            "geographies", "contact_url"):
+                    if data.get(key) and not merged.get(key):
+                        merged[key] = data[key]
+                merged["team"] += data.get("team", [])
+                merged["emails"] += data.get("emails", [])
+        booked = sum(e.get("cost_usd_est", 0) for e in log)
+        merged["_firm_seed"] = site["name"]
+        results[url] = merged
+        done += 1
+        time.sleep(1)
+
+    for url, data in results.items():
+        domain = url.split("/")[2]
+        (out_dir / f"{domain}.json").write_text(
+            json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    total_in = sum(e.get("prompt_tokens") or 0 for e in log)
+    total_out = sum(e.get("completion_tokens") or 0 for e in log)
+    summary = {
+        "sites_done": done,
+        "pages_extracted": sum(1 for e in log if "attempt" in e),
+        "total_prompt_tokens": total_in,
+        "total_completion_tokens": total_out,
+        "total_cost_usd_est": round(booked, 6),
+        "cost_per_page_usd_est": round(booked / max(1, sum(1 for e in log if "attempt" in e)), 6),
+        "log": log,
+    }
+    (out_dir / "_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--db", type=Path, default=Path("data/vc_engine.db"))
+    ap.add_argument("--sites", type=int, default=8)
+    ap.add_argument("--max-cost", type=float, default=0.25)
+    ap.add_argument("--api-key-file", type=Path, required=True)
+    ap.add_argument("--out-dir", type=Path, default=Path("data/extractions"))
+    args = ap.parse_args()
+    api_key = args.api_key_file.read_text().strip()
+    summary = run_prototype(args.db, args.sites, args.max_cost, api_key, args.out_dir)
+    printable = {k: v for k, v in summary.items() if k != "log"}
+    print(json.dumps(printable, indent=2))
+
+
+if __name__ == "__main__":
+    main()

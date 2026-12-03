@@ -176,3 +176,17 @@ ceiling" de magpie: proyectar antes de ejecutar y abortar si supera el tope).
 Fuentes completas citadas a lo largo del documento; los números de costo son de
 benchmarks públicos 2026, no medidos por nosotros todavía — el primer pipeline
 real va a registrar su propio costo por página para validar el modelo.
+
+## 7. Primer prototipo de extraccion LLM (3/12, medido)
+
+Modelo deepseek-v4.1-flash-fast via Refuseless, 4 sitios / 6 paginas podadas:
+5.653 tokens de entrada, 2.598 de salida, ~US$0,0033 en total (~US$0,0005 por
+pagina, con precios estimados; los tokens son exactos). 0 reintentos por JSON
+invalido. Hallazgos: (a) el costo esta por debajo de la estimacion de US$0,001;
+(b) 14 de 18 candidatos fallaron por robots.txt (redes sociales y varios sitios
+corporativos), lo que es correcto pero obliga a filtrar dominios sociales y a
+priorizar sitios de VC reales; (c) ordenar por activos trae PE/fondos de
+fondos grandes, poco representativos; (d) solo Index Ventures devolvio equipo
+(4 personas): hace falta navegar a /team y a paginas de detalle, y filtrar por
+tipo de firma antes de gastar tokens. Proximo: seleccion de muestra por
+vc_funds y sin PE, y evaluacion contra una verdad de terreno chica.
