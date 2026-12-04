@@ -73,7 +73,7 @@ def chat_completion(api_key: str, system: str, user: str) -> tuple[str, dict]:
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        "max_tokens": 4000,
+        "max_tokens": 12000,
         "response_format": {"type": "json_object"},
         **EXTRA_BODY,
     }).encode()
@@ -84,7 +84,7 @@ def chat_completion(api_key: str, system: str, user: str) -> tuple[str, dict]:
     )
     with urllib.request.urlopen(req, timeout=120) as resp:
         payload = json.loads(resp.read())
-    return payload["choices"][0]["message"]["content"], payload.get("usage", {})
+    return payload["choices"][0]["message"].get("content") or "", payload.get("usage", {})
 
 
 def validate(data: object) -> list[str]:

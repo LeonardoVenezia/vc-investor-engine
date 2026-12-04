@@ -202,3 +202,17 @@ paginas (precision de grounding 100%, mide alucinacion, no recall). Diferencia
 unica: SubQ dejo "stages" vacio en un sitio. SubQ emite el doble de tokens de
 salida (razonamiento) pero es mas barato por precio unitario. Empate practico;
 la muestra es chica y sin verdad de terreno de recall.
+
+## 9. Batch of 10 sites per call (SubQ, 4 Dec)
+
+Test: same 10 pruned homepages (15k char cap each), single-site calls vs one batch call (`src/vc_engine/batch_extract.py`).
+
+| | single (10 calls) | batch (1 call) |
+|---|---|---|
+| prompt tokens | 18,684 | 16,529 |
+| completion tokens | 10,291 | 10,008 |
+| est. cost | US$0.00701 | US$0.00666 |
+| team members (grounded) | 32 (32) | 31 (31) |
+| emails (grounded) | 5 (5) | 5 (5) |
+
+9 of 10 sites gave an identical team. Saving is about 5%: only the repeated system prompt is saved, and output (reasoning) tokens dominate. Grounding stayed 100%, no cross-site mixing detected. Batching is worth it mainly for fewer calls and less latency, not cost.
