@@ -190,3 +190,15 @@ fondos grandes, poco representativos; (d) solo Index Ventures devolvio equipo
 (4 personas): hace falta navegar a /team y a paginas de detalle, y filtrar por
 tipo de firma antes de gastar tokens. Proximo: seleccion de muestra por
 vc_funds y sin PE, y evaluacion contra una verdad de terreno chica.
+
+## 8. Comparacion de proveedores (4/12, misma muestra)
+
+6 sitios VC (>=2 fondos VC, sin PE), 12 paginas podadas, mismos prompts.
+Refuseless deepseek-v4.1-flash-fast: 20.932 tokens in / 5.019 out, ~US$0,0093
+(US$0,00077 por pagina). SubQ Savant 1.4 (razona siempre, temp fija): 20.692 in
+/ 10.150 out, ~US$0,0071 (US$0,00060 por pagina) con precios publicados. Mismas
+54 personas y mismos 3 emails en ambos; todos aparecen literalmente en las
+paginas (precision de grounding 100%, mide alucinacion, no recall). Diferencia
+unica: SubQ dejo "stages" vacio en un sitio. SubQ emite el doble de tokens de
+salida (razonamiento) pero es mas barato por precio unitario. Empate practico;
+la muestra es chica y sin verdad de terreno de recall.
