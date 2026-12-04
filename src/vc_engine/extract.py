@@ -25,10 +25,18 @@ from pathlib import Path
 
 from vc_engine.fetch import fetch
 
-BASE_URL = "https://api.refuseless.com/v1"
-MODEL = "deepseek-v4.1-flash-fast"
-PRICE_IN_PER_1M = 0.30   # USD, estimate for budgeting
-PRICE_OUT_PER_1M = 0.60  # USD, estimate for budgeting
+PROVIDERS = {
+    # name: (base_url, model, USD per 1M input, USD per 1M output, extra body)
+    "refuseless": ("https://api.refuseless.com/v1", "deepseek-v4.1-flash-fast", 0.30, 0.60, {"temperature": 0}),
+    # SubQ Savant: always reasons, temperature fixed at 1 (omit it), published prices.
+    "subq": ("https://api.subq.ai/v1", "subq-savant-1.4", 0.10, 0.50, {}),
+}
+BASE_URL, MODEL, PRICE_IN_PER_1M, PRICE_OUT_PER_1M, EXTRA_BODY = PROVIDERS["refuseless"]
+
+
+def use_provider(name: str) -> None:
+    global BASE_URL, MODEL, PRICE_IN_PER_1M, PRICE_OUT_PER_1M, EXTRA_BODY
+    BASE_URL, MODEL, PRICE_IN_PER_1M, PRICE_OUT_PER_1M, EXTRA_BODY = PROVIDERS[name]
 CHARS_PER_TOKEN = 4
 
 SYSTEM_PROMPT = """You extract structured data from a venture capital fund's web page.
@@ -65,9 +73,9 @@ def chat_completion(api_key: str, system: str, user: str) -> tuple[str, dict]:
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        "temperature": 0,
-        "max_tokens": 2000,
+        "max_tokens": 4000,
         "response_format": {"type": "json_object"},
+        **EXTRA_BODY,
     }).encode()
     req = urllib.request.Request(
         f"{BASE_URL}/chat/completions",
@@ -144,7 +152,8 @@ def run_prototype(db_path: Path, n_sites: int, max_cost: float, api_key: str,
         " AND website NOT LIKE '%medium.com%' AND website NOT LIKE '%instagram.com%'"
         " AND website NOT LIKE '%facebook.com%' AND website NOT LIKE '%twitter.com%'"
         " AND website NOT LIKE '%x.com/%' AND website NOT LIKE '%podbean%'"
-        " ORDER BY gross_assets_usd DESC LIMIT ?",
+        " AND vc_funds >= 2 AND (pe_funds IS NULL OR pe_funds = 0)"
+        " AND gross_assets_usd < 5e9 ORDER BY vc_funds DESC LIMIT ?",
         (n_sites * 3,),  # fetch extra candidates; some will fail
     ).fetchall()
     conn.close()
@@ -211,9 +220,11 @@ def main() -> None:
     ap.add_argument("--db", type=Path, default=Path("data/vc_engine.db"))
     ap.add_argument("--sites", type=int, default=8)
     ap.add_argument("--max-cost", type=float, default=0.25)
+    ap.add_argument("--provider", choices=list(PROVIDERS), default="refuseless")
     ap.add_argument("--api-key-file", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, default=Path("data/extractions"))
     args = ap.parse_args()
+    use_provider(args.provider)
     api_key = args.api_key_file.read_text().strip()
     summary = run_prototype(args.db, args.sites, args.max_cost, api_key, args.out_dir)
     printable = {k: v for k, v in summary.items() if k != "log"}
