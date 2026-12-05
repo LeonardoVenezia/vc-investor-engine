@@ -216,3 +216,15 @@ Test: same 10 pruned homepages (15k char cap each), single-site calls vs one bat
 | emails (grounded) | 5 (5) | 5 (5) |
 
 9 of 10 sites gave an identical team. Saving is about 5%: only the repeated system prompt is saved, and output (reasoning) tokens dominate. Grounding stayed 100%, no cross-site mixing detected. Batching is worth it mainly for fewer calls and less latency, not cost.
+
+## 10. Filtering real VCs (5 Dec)
+
+SEC data says "advises a VC fund", which also catches wealth managers, PE shops and family offices with one side fund. `classify.py` scores firms with free signals (VC share of private funds, name words, PE-vs-VC, own website) and a second stage from homepage keywords (`site_signal`). `eval_classify.py` scores it against a small hand-labelled set (24 firms, labelled from each firm's own homepage title/description; the CSV stays local, it is gitignored).
+
+| threshold | SEC signals only | + homepage keywords |
+|---|---|---|
+| 2.5 | precision 1.00, recall 0.50 | precision 1.00, recall 0.67 |
+| 2.0 | 0.88 / 0.58 | 0.80 / 0.67 |
+| 1.5/1.2 | 0.77 / 0.83 | 0.77 / 0.83 |
+
+Reading: structure alone misses real VCs that also run PE-like vehicles (Morgenthaler, Constructor Capital, TF Capital) and lets through wealth managers with a 50% VC share. Keywords help a little. n=24 is too small to tune on, so thresholds stay untuned. Decision: let the extraction call itself return `investor_type` and `invests_in_startups` (the page text already is in the prompt, so it costs a few output tokens), and use this score only to order the crawl queue. Next: add those fields, discover /team pages, grow the labelled set to ~100.
