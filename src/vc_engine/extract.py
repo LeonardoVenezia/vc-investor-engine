@@ -42,6 +42,8 @@ CHARS_PER_TOKEN = 4
 SYSTEM_PROMPT = """You extract structured data from a venture capital fund's web page.
 Reply with ONLY a JSON object, no markdown, with exactly these keys:
 - "firm_name": string or null
+- "investor_type": one of "venture_capital", "private_equity", "wealth_management", "family_office", "angel_or_syndicate", "corporate_vc", "other", or "unknown" (use "unknown" if the page does not say)
+- "invests_in_startups": true if the page says the firm invests in startups or early-stage/growth tech companies as a venture investor, false if it clearly does not, null if the page does not say
 - "description": string or null (max 2 sentences: what they invest in)
 - "stages": list of strings (e.g. "pre-seed", "seed", "Series A")
 - "sectors": list of strings
@@ -52,8 +54,13 @@ Reply with ONLY a JSON object, no markdown, with exactly these keys:
 Rules: use only what the page literally says; never guess names, emails or URLs;
 empty list or null when absent; team only for people presented as the fund's own team."""
 
+INVESTOR_TYPES = {"venture_capital", "private_equity", "wealth_management", "family_office",
+                  "angel_or_syndicate", "corporate_vc", "other", "unknown"}
+
 REQUIRED_KEYS = {
     "firm_name": (str, type(None)),
+    "investor_type": str,
+    "invests_in_startups": (bool, type(None)),
     "description": (str, type(None)),
     "stages": list,
     "sectors": list,
@@ -96,6 +103,8 @@ def validate(data: object) -> list[str]:
             errors.append(f"missing key {key!r}")
         elif not isinstance(data[key], types):
             errors.append(f"key {key!r} has wrong type")
+    if isinstance(data.get("investor_type"), str) and data["investor_type"] not in INVESTOR_TYPES:
+        errors.append("investor_type is not one of the allowed values")
     for i, member in enumerate(data.get("team", []) if isinstance(data.get("team"), list) else []):
         if not isinstance(member, dict) or not isinstance(member.get("name"), str):
             errors.append(f"team[{i}] lacks a string name")

@@ -228,3 +228,18 @@ SEC data says "advises a VC fund", which also catches wealth managers, PE shops 
 | 1.5/1.2 | 0.77 / 0.83 | 0.77 / 0.83 |
 
 Reading: structure alone misses real VCs that also run PE-like vehicles (Morgenthaler, Constructor Capital, TF Capital) and lets through wealth managers with a 50% VC share. Keywords help a little. n=24 is too small to tune on, so thresholds stay untuned. Decision: let the extraction call itself return `investor_type` and `invests_in_startups` (the page text already is in the prompt, so it costs a few output tokens), and use this score only to order the crawl queue. Next: add those fields, discover /team pages, grow the labelled set to ~100.
+
+## 11. Classification inside the extraction call (6 Dec)
+
+The extraction schema now has `investor_type` (venture_capital / private_equity / wealth_management / family_office / angel_or_syndicate / corporate_vc / other / unknown) and `invests_in_startups` (true/false/null). `eval_extract_class.py` scores it on the same hand-labelled firms (SubQ, one homepage per firm, 15k chars cap).
+
+Of 24 labelled firms, 18 were scored: 1 skipped by robots.txt (correctly), 5 pages too short (JavaScript-rendered or thin; they need the headless-browser rung). Decision rule `investor_type == venture_capital`:
+
+| | result |
+|---|---|
+| true positives | 9 |
+| false positives | 0 |
+| false negatives | 1 (Morgenthaler: page says VC and PE, model answered "unknown") |
+| true negatives | 8 (PE, wealth managers, other) |
+
+Precision 1.00, recall 0.90 on 18 firms, against 1.00 / 0.67 for the keyword score on the same firms. `invests_in_startups` alone is worse (2 false positives, many nulls): do not use it as the filter, keep it as a hint. Cost: 18 calls, about US$0.019 (SubQ, includes reasoning tokens), ~US$0.001 per firm. The SEC-structure score is kept only to order the crawl queue. Caveat: n=18, labels by one person from the same homepages the model reads.
