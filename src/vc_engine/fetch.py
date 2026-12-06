@@ -21,6 +21,7 @@ import urllib.robotparser
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from vc_engine.discover import harvest_links
 from vc_engine.prune import content_hash, prune_html
 
 DEFAULT_UA = "vc-investor-engine/0.1 (research; contact: leovenezia@outlook.com.ar)"
@@ -84,9 +85,58 @@ def fetch(url: str, user_agent: str = DEFAULT_UA, timeout: int = 30) -> FetchRes
                 pruned_text=text,
                 pruned_chars=len(text),
                 hash=content_hash(text),
+                extra={"links": harvest_links(html, str(resp.url))},
             )
     except Exception as exc:  # ladder decision is the caller's: report, don't hide
         return FetchResult(url=url, ok=False, error=f"{type(exc).__name__}: {exc}")
+
+
+THIN_CHARS = 400  # below this a plain-HTTP page is probably a JavaScript shell
+
+
+def fetch_rendered(url: str, user_agent: str = DEFAULT_UA, timeout: int = 40) -> FetchResult:
+    """Rung 2: headless Chrome renders the page, then the same pruner runs.
+    Same robots.txt rule and per-host delay as rung 1."""
+    import shutil
+    import subprocess
+    if not allowed_by_robots(url, user_agent):
+        return FetchResult(url=url, ok=False, error="disallowed by robots.txt")
+    exe = shutil.which("google-chrome") or shutil.which("chromium")
+    if not exe:
+        return FetchResult(url=url, ok=False, error="no Chrome/Chromium installed")
+    host = _host(url)
+    wait = MIN_HOST_DELAY_S - (time.monotonic() - _last_hit.get(host, 0))
+    if wait > 0:
+        time.sleep(wait)
+    _last_hit[host] = time.monotonic()
+    cmd = [exe, "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-agent={user_agent}",
+           "--virtual-time-budget=8000", "--dump-dom", url]
+    try:
+        out = subprocess.run(cmd, capture_output=True, timeout=timeout, text=True, errors="replace")
+    except subprocess.TimeoutExpired:
+        return FetchResult(url=url, ok=False, error="browser timeout")
+    html = out.stdout
+    if not html.strip():
+        return FetchResult(url=url, ok=False, error="browser returned empty DOM")
+    text = prune_html(html, base_url=url)
+    return FetchResult(url=url, ok=True, status=200, final_url=url, raw_chars=len(html),
+                       pruned_text=text, pruned_chars=len(text), hash=content_hash(text),
+                       extra={"rendered": True})
+
+
+def fetch_ladder(url: str, user_agent: str = DEFAULT_UA) -> FetchResult:
+    """Plain HTTP first; escalate to the browser only when the page is thin or the fetch failed
+    for a reason other than robots.txt."""
+    r = fetch(url, user_agent)
+    if r.error == "disallowed by robots.txt":
+        return r
+    if r.ok and r.pruned_chars >= THIN_CHARS:
+        return r
+    b = fetch_rendered(url, user_agent)
+    if b.ok and b.pruned_chars > (r.pruned_chars if r.ok else 0):
+        b.extra["plain_chars"] = r.pruned_chars if r.ok else 0
+        return b
+    return r
 
 
 def main() -> None:

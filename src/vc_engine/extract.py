@@ -23,7 +23,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-from vc_engine.fetch import fetch
+from vc_engine.discover import rank_team_links
+from vc_engine.fetch import fetch, fetch_ladder
 
 PROVIDERS = {
     # name: (base_url, model, USD per 1M input, USD per 1M output, extra body)
@@ -180,12 +181,14 @@ def run_prototype(db_path: Path, n_sites: int, max_cost: float, api_key: str,
         if booked + est > max_cost:
             log.append({"aborted": f"cost ceiling {max_cost} reached", "booked": round(booked, 6)})
             break
-        home = fetch(url)
+        home = fetch_ladder(url)
         if not home.ok:
             log.append({"url": url, "error": home.error})
             continue
         pages = {url: home.pruned_text}
-        for link in find_subpage_links(home.pruned_text):
+        links = rank_team_links(home.extra.get("links", []), home.final_url or url) \
+            or find_subpage_links(home.pruned_text)
+        for link in links:
             sub = fetch(link)
             if sub.ok:
                 pages[link] = sub.pruned_text
@@ -194,7 +197,7 @@ def run_prototype(db_path: Path, n_sites: int, max_cost: float, api_key: str,
             data = extract_page(api_key, page_url, text, log)
             if data:
                 for key in ("firm_name", "description", "stages", "sectors",
-                            "geographies", "contact_url"):
+                            "geographies", "contact_url", "investor_type", "invests_in_startups"):
                     if data.get(key) and not merged.get(key):
                         merged[key] = data[key]
                 merged["team"] += data.get("team", [])

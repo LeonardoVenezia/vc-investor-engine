@@ -243,3 +243,12 @@ Of 24 labelled firms, 18 were scored: 1 skipped by robots.txt (correctly), 5 pag
 | true negatives | 8 (PE, wealth managers, other) |
 
 Precision 1.00, recall 0.90 on 18 firms, against 1.00 / 0.67 for the keyword score on the same firms. `invests_in_startups` alone is worse (2 false positives, many nulls): do not use it as the filter, keep it as a hint. Cost: 18 calls, about US$0.019 (SubQ, includes reasoning tokens), ~US$0.001 per firm. The SEC-structure score is kept only to order the crawl queue. Caveat: n=18, labels by one person from the same homepages the model reads.
+
+## 12. Team-page discovery and the browser rung (6 Dec, afternoon)
+
+Two findings from testing on the 11 labelled VC homepages:
+
+1. **The pruner was hiding the menu links.** `prune.py` drops nav/header/footer to save tokens, so `/people` or `/team` links never reached `find_subpage_links`. `discover.py` now harvests links from the raw HTML before pruning and ranks them (strong path/anchor words team/people/leadership, weak about/contact, same host only, blog/news/portfolio excluded). `fetch()` returns them in `extra["links"]`; `extract.run_prototype` uses them.
+2. **"Thin page" is not always "needs JavaScript".** Five sites gave under 60 characters after pruning. Rendering them in headless Chrome (new `fetch_rendered`/`fetch_ladder`, escalates only when plain text is under 400 characters, still robots-aware) returned the same HTML size: the homepages really are mostly a menu and an image, and the team is on a sub-page (e.g. finestructure.vc/people, now discovered). So the browser rung stays as a fallback but is not what fixes them.
+
+Result on 10 fetchable labelled VC sites: a team page was found for 5 (NTV, Constructor Capital, TF Capital, Link Ventures via /about, Fine Structure via /people), none for 5. Single-page sites (Character, Zone 2) carry the team on the homepage, with personal LinkedIn links; that is handled by extracting from the homepage. Not solved: Dreamers (only /contact found), Human Element, Morgenthaler and Blue Moon (almost no links in the HTML we get). Hand-labelled "correct team URL" is not built yet, so this is discovery coverage, not accuracy. Tests: `tests/test_discover.py` (synthetic HTML).
