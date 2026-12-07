@@ -252,3 +252,16 @@ Two findings from testing on the 11 labelled VC homepages:
 2. **"Thin page" is not always "needs JavaScript".** Five sites gave under 60 characters after pruning. Rendering them in headless Chrome (new `fetch_rendered`/`fetch_ladder`, escalates only when plain text is under 400 characters, still robots-aware) returned the same HTML size: the homepages really are mostly a menu and an image, and the team is on a sub-page (e.g. finestructure.vc/people, now discovered). So the browser rung stays as a fallback but is not what fixes them.
 
 Result on 10 fetchable labelled VC sites: a team page was found for 5 (NTV, Constructor Capital, TF Capital, Link Ventures via /about, Fine Structure via /people), none for 5. Single-page sites (Character, Zone 2) carry the team on the homepage, with personal LinkedIn links; that is handled by extracting from the homepage. Not solved: Dreamers (only /contact found), Human Element, Morgenthaler and Blue Moon (almost no links in the HTML we get). Hand-labelled "correct team URL" is not built yet, so this is discovery coverage, not accuracy. Tests: `tests/test_discover.py` (synthetic HTML).
+
+## 13. Maintenance loop: change detection and health (7 Dec)
+
+`maintain.py` implements the tiers, change detection and health checks from `architecture.md`, with no LLM and no cost. Tables `pages` (hash, fetch method, due date, fail count, status) and `change_events`. Tiers A/B/C re-check every 30/90/180 days. Unchanged hash means no extraction. Changed pages get `needs_extraction=1`.
+
+Things the first real runs taught (12 likely-VC sites, then a second pass 90 days later by simulated clock):
+- **Robots refusals** (3 of 12 sites) are recorded as `blocked`, not as failures, and never retried.
+- **A 429 is not a reason to open a browser.** The first version escalated plain-fetch failures to headless Chrome, which on one site "worked" around a rate limit. That is routing around a request to slow down, so the ladder now escalates only when the plain fetch succeeded but came back thin. Failures retry the next day, and 3 in a row flag `review`. Never auto-delete.
+- **Hashes from different fetch methods are not comparable.** The same page fetched plain vs rendered produced a "change". Pages now store the method; a switch writes `rebaselined`, not `changed`.
+- **An "ok" fetch with under 50 characters** counts as a failure (parked or blocked page), not as content.
+- Run breaker: 5 consecutive failures stop the run, not the engine.
+
+Second pass result: 7 unchanged (no extraction would run), 0 false changes, 2 failures (one 429, one dead DNS), 3 blocked. Tests: `tests/test_maintain.py` (9 tests total pass, synthetic data only).

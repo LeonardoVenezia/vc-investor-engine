@@ -125,16 +125,18 @@ def fetch_rendered(url: str, user_agent: str = DEFAULT_UA, timeout: int = 40) ->
 
 
 def fetch_ladder(url: str, user_agent: str = DEFAULT_UA) -> FetchResult:
-    """Plain HTTP first; escalate to the browser only when the page is thin or the fetch failed
-    for a reason other than robots.txt."""
+    """Plain HTTP first; escalate to the browser only when the plain page came back thin.
+    A refusal (robots.txt, 429, 403, 5xx) is NOT a reason to escalate: it is the site asking us
+    to stop or slow down, and rendering the same URL in a browser would just route around that.
+    Those go back to the caller, which backs off (maintain.py retries the next day)."""
     r = fetch(url, user_agent)
-    if r.error == "disallowed by robots.txt":
+    if not r.ok:
         return r
-    if r.ok and r.pruned_chars >= THIN_CHARS:
+    if r.pruned_chars >= THIN_CHARS:
         return r
     b = fetch_rendered(url, user_agent)
-    if b.ok and b.pruned_chars > (r.pruned_chars if r.ok else 0):
-        b.extra["plain_chars"] = r.pruned_chars if r.ok else 0
+    if b.ok and b.pruned_chars > r.pruned_chars:
+        b.extra["plain_chars"] = r.pruned_chars
         return b
     return r
 
