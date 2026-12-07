@@ -287,3 +287,7 @@ Scope: 2,043 candidate firms from SEC ADV (buckets likely_vc and review, with a 
 - Bugs found and fixed during the run: robots.txt wrongly blocked about a third of sites (stdlib reader treats an unparsed file as disallow-all and failed on 308 and uppercase schemes); 308 redirects were not followed; SubQ returned 429 above about 8 parallel workers (now 8 workers plus retry with backoff); about 16% of homepages were thin and now fall back to team/about pages; Chrome memory thrash fixed with a 2-instance semaphore.
 - Operational: a fetch can hang forever on a few sites. Next change: a hard per-firm timeout in crawl_run.
 - Data lives only in the local data/ directory (gitignored; the repo is public). Exports: data/vc_firms_export.csv, data/vc_team_export.csv.
+
+## 16. Per-firm hard timeout (7 Dec, afternoon)
+
+The big run ended with 2 firms whose fetch never returned, so the process never finished. `crawl_run` now runs each firm in a daemon thread with `--firm-timeout` (default 240 s). A firm that exceeds it is recorded as `fetch_failed` ("timeout after Ns") and the worker moves on. The hung thread cannot be killed, but it no longer holds the run. 15 tests pass (3 new, synthetic).

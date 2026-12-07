@@ -125,6 +125,27 @@ def process(firm: dict, conn: sqlite3.Connection, key: str, max_cost: float) -> 
         conn.commit()
 
 
+def run_with_deadline(fn, seconds: float):
+    """Run fn() in a daemon thread. Return (finished, result). A hung fetch cannot be killed,
+    but it no longer blocks its worker slot or the end of the run."""
+    box: dict = {}
+
+    def target():
+        try:
+            box["result"] = fn()
+        except Exception as exc:  # noqa: BLE001
+            box["exc"] = exc
+
+    t = threading.Thread(target=target, daemon=True)
+    t.start()
+    t.join(seconds)
+    if t.is_alive():
+        return False, None
+    if "exc" in box:
+        raise box["exc"]
+    return True, box.get("result")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", type=Path, default=Path("data/vc_engine.db"))
@@ -133,6 +154,7 @@ def main() -> None:
     ap.add_argument("--max-cost", type=float, default=5.0)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--firm-timeout", type=float, default=240, help="hard seconds per firm")
     a = ap.parse_args()
     ex.use_provider(a.provider)
     key = a.api_key_file.read_text().strip()
@@ -148,7 +170,13 @@ def main() -> None:
         nonlocal n
         if _spent >= a.max_cost:
             return
-        process(firm, conn, key, a.max_cost)
+        ok, _ = run_with_deadline(lambda: process(firm, conn, key, a.max_cost), a.firm_timeout)
+        if not ok:
+            with _lock:
+                conn.execute("INSERT OR IGNORE INTO extractions (firm_id, status, data_json, pages_json, cost_usd, at, note) "
+                             "VALUES (?,?,?,?,?,?,?)",
+                             (firm["id"], "fetch_failed", None, "[]", 0.0, now_iso(), f"timeout after {a.firm_timeout:.0f}s"))
+                conn.commit()
         n += 1
         if n % 25 == 0:
             print(f"{n} done, US${_spent:.3f} spent, {time.time()-t0:.0f}s", flush=True)
