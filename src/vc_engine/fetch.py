@@ -58,6 +58,10 @@ class _Redirect308(urllib.request.HTTPRedirectHandler):
     def http_error_308(self, req, fp, code, msg, headers):
         return self.http_error_302(req, fp, code, msg, headers)
 
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # urllib only whitelists 301/302/303/307; 308 behaves like 307 (same method, permanent).
+        return super().redirect_request(req, fp, 307 if code == 308 else code, msg, headers, newurl)
+
 
 _opener = urllib.request.build_opener(_Redirect308)
 

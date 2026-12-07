@@ -57,3 +57,7 @@ class RobotsTest(unittest.TestCase):
         target = self._serve(200, b"User-agent: *\nDisallow:\n")
         p308 = self._serve(200, redirect_to=f"http://127.0.0.1:{target}/robots.txt")
         self.assertTrue(_load_robots(f"http://127.0.0.1:{p308}/", "bot").can_fetch("bot", f"http://127.0.0.1:{p308}/"))
+        # and the redirect target's rules are really applied, not skipped
+        t2 = self._serve(200, b"User-agent: *\nDisallow: /\n")
+        p2 = self._serve(200, redirect_to=f"http://127.0.0.1:{t2}/robots.txt")
+        self.assertFalse(_load_robots(f"http://127.0.0.1:{p2}/", "bot").can_fetch("bot", f"http://127.0.0.1:{p2}/"))

@@ -20,6 +20,7 @@ import argparse
 import json
 import sqlite3
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -90,8 +91,18 @@ def chat_completion(api_key: str, system: str, user: str) -> tuple[str, dict]:
         data=body,
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        payload = json.loads(resp.read())
+    for attempt in range(4):  # 429/5xx and timeouts: back off and retry, the call is not billed on failure
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                payload = json.loads(resp.read())
+            break
+        except urllib.error.HTTPError as err:
+            if err.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+        except (TimeoutError, urllib.error.URLError):
+            if attempt == 3:
+                raise
+        time.sleep(5 * 2 ** attempt)
     return payload["choices"][0]["message"].get("content") or "", payload.get("usage", {})
 
 
