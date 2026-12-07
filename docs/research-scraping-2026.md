@@ -265,3 +265,25 @@ Things the first real runs taught (12 likely-VC sites, then a second pass 90 day
 - Run breaker: 5 consecutive failures stop the run, not the engine.
 
 Second pass result: 7 unchanged (no extraction would run), 0 false changes, 2 failures (one 429, one dead DNS), 3 blocked. Tests: `tests/test_maintain.py` (9 tests total pass, synthetic data only).
+
+## 14. Extraction classification on the 101 labelled firms (7 Dec)
+
+Rule: a firm is a VC when the extraction returns `investor_type == venture_capital`. 94 of the 101 firms had a usable page; 7 were skipped (fetch failed or blocked). Result on those 94: tp 56, fp 1, fn 10, tn 27. Precision 0.98, recall 0.85. The SEC-structure score alone (section 11 thresholds) gave 0.95 / 0.75 at 2.5 and 0.83 / 0.91 at 1.5, so the page-level rule is better on precision and the SEC score stays only as a crawl-order hint. Most false negatives are firms where the model answers "unknown" or "other" for mixed VC/PE shops. Caveat: labels come from one person (me) reading the same homepages. Cost of this eval: about US$0.07.
+
+## 15. First big run (7 Dec)
+
+Scope: 2,043 candidate firms from SEC ADV (buckets likely_vc and review, with a website). 8 workers, SubQ Savant, ceiling US$5.
+
+| status | firms |
+|---|---|
+| done | 1,549 |
+| fetch_failed | 418 |
+| blocked (robots.txt) | 74 |
+| not finished (hung fetch, killed) | 2 |
+
+- Spend: about US$1.93 total, roughly US$0.0012 per extracted firm. Well under the ceiling.
+- investor_type among done: venture_capital 1,113, other 64, private_equity 53, wealth_management 17, family_office 7, angel_or_syndicate 5, corporate_vc 4, unset 286 (rows extracted before the field was added to the schema; re-extract on the next maintenance pass).
+- 1,007 firms have at least one team member (11,746 people in total); 332 have a public email.
+- Bugs found and fixed during the run: robots.txt wrongly blocked about a third of sites (stdlib reader treats an unparsed file as disallow-all and failed on 308 and uppercase schemes); 308 redirects were not followed; SubQ returned 429 above about 8 parallel workers (now 8 workers plus retry with backoff); about 16% of homepages were thin and now fall back to team/about pages; Chrome memory thrash fixed with a 2-instance semaphore.
+- Operational: a fetch can hang forever on a few sites. Next change: a hard per-firm timeout in crawl_run.
+- Data lives only in the local data/ directory (gitignored; the repo is public). Exports: data/vc_firms_export.csv, data/vc_team_export.csv.
