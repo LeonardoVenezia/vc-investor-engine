@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import socket
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import urllib.robotparser
 from dataclasses import dataclass, field
@@ -23,6 +25,9 @@ from pathlib import Path
 
 from vc_engine.discover import harvest_links
 from vc_engine.prune import content_hash, prune_html
+
+# urllib's robots.txt reader has no timeout of its own; without this one dead host can hang a run.
+socket.setdefaulttimeout(20)
 
 DEFAULT_UA = "vc-investor-engine/0.1 (research; contact: leovenezia@outlook.com.ar)"
 MIN_HOST_DELAY_S = 2.0
@@ -48,17 +53,41 @@ def _host(url: str) -> str:
     return urllib.parse.urlparse(url).netloc.lower()
 
 
+class _Redirect308(urllib.request.HTTPRedirectHandler):
+    """Python 3.10's urllib does not follow 308; many sites answer robots.txt with one."""
+    def http_error_308(self, req, fp, code, msg, headers):
+        return self.http_error_302(req, fp, code, msg, headers)
+
+
+_opener = urllib.request.build_opener(_Redirect308)
+
+
+def _load_robots(url: str, user_agent: str) -> urllib.robotparser.RobotFileParser:
+    """Fetch robots.txt ourselves (the stdlib reader has no timeout, no 308, and treats any
+    unparsed file as 'disallow everything', which wrongly blocked sites that allow crawling).
+    Rules follow RFC 9309: 2xx parse; 401/403 and 5xx = disallow all (conservative);
+    other 4xx = no robots file = allowed; network error = allowed but logged by the caller."""
+    u = urllib.parse.urlparse(url)
+    robots_url = f"{u.scheme.lower()}://{u.netloc.lower()}/robots.txt"
+    rp = urllib.robotparser.RobotFileParser()
+    try:
+        req = urllib.request.Request(robots_url, headers={"User-Agent": user_agent})
+        with _opener.open(req, timeout=15) as resp:
+            rp.parse(resp.read(500_000).decode("utf-8", errors="replace").splitlines())
+    except urllib.error.HTTPError as err:
+        if err.code in (401, 403) or err.code >= 500:
+            rp.parse(["User-agent: *", "Disallow: /"])
+        else:
+            rp.parse([])
+    except Exception:
+        rp.parse([])
+    return rp
+
+
 def allowed_by_robots(url: str, user_agent: str) -> bool:
     host = _host(url)
     if host not in _robots:
-        rp = urllib.robotparser.RobotFileParser()
-        robots_url = f"{urllib.parse.urlparse(url).scheme}://{host}/robots.txt"
-        rp.set_url(robots_url)
-        try:
-            rp.read()
-        except Exception:
-            rp.parse([])  # unreachable robots.txt: treat as allowed, stay polite
-        _robots[host] = rp
+        _robots[host] = _load_robots(url, user_agent)
     return _robots[host].can_fetch(user_agent, url)
 
 
@@ -72,7 +101,7 @@ def fetch(url: str, user_agent: str = DEFAULT_UA, timeout: int = 30) -> FetchRes
     _last_hit[host] = time.monotonic()
     req = urllib.request.Request(url, headers={"User-Agent": user_agent})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _opener.open(req, timeout=timeout) as resp:
             body = resp.read(2_000_000)
             html = body.decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
             text = prune_html(html, base_url=str(resp.url))

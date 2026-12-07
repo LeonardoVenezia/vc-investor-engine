@@ -23,3 +23,37 @@ class DiscoverTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RobotsTest(unittest.TestCase):
+    def _serve(self, status, body=b"", redirect_to=None):
+        import http.server, threading
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self_):
+                if self_.path == "/robots.txt" and redirect_to:
+                    self_.send_response(308); self_.send_header("Location", redirect_to); self_.end_headers(); return
+                self_.send_response(status); self_.end_headers(); self_.wfile.write(body)
+            def log_message(self_, *a): pass
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        return srv.server_port
+
+    def test_empty_disallow_allows(self):
+        from vc_engine.fetch import _load_robots
+        port = self._serve(200, b"User-agent: *\nDisallow:\n")
+        self.assertTrue(_load_robots(f"HTTP://127.0.0.1:{port}/", "bot").can_fetch("bot", f"http://127.0.0.1:{port}/"))
+
+    def test_disallow_root_blocks(self):
+        from vc_engine.fetch import _load_robots
+        port = self._serve(200, b"User-agent: *\nDisallow: /\n")
+        self.assertFalse(_load_robots(f"http://127.0.0.1:{port}/", "bot").can_fetch("bot", f"http://127.0.0.1:{port}/"))
+
+    def test_403_blocks_404_allows_308_followed(self):
+        from vc_engine.fetch import _load_robots
+        p403, p404 = self._serve(403), self._serve(404)
+        self.assertFalse(_load_robots(f"http://127.0.0.1:{p403}/", "bot").can_fetch("bot", f"http://127.0.0.1:{p403}/"))
+        self.assertTrue(_load_robots(f"http://127.0.0.1:{p404}/", "bot").can_fetch("bot", f"http://127.0.0.1:{p404}/"))
+        target = self._serve(200, b"User-agent: *\nDisallow:\n")
+        p308 = self._serve(200, redirect_to=f"http://127.0.0.1:{target}/robots.txt")
+        self.assertTrue(_load_robots(f"http://127.0.0.1:{p308}/", "bot").can_fetch("bot", f"http://127.0.0.1:{p308}/"))
