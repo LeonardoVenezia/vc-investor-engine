@@ -291,3 +291,7 @@ Scope: 2,043 candidate firms from SEC ADV (buckets likely_vc and review, with a 
 ## 16. Per-firm hard timeout (7 Dec, afternoon)
 
 The big run ended with 2 firms whose fetch never returned, so the process never finished. `crawl_run` now runs each firm in a daemon thread with `--firm-timeout` (default 240 s). A firm that exceeds it is recorded as `fetch_failed` ("timeout after Ns") and the worker moves on. The hung thread cannot be killed, but it no longer holds the run. 15 tests pass (3 new, synthetic).
+
+## 17. Email discovery pilot: SMTP probing is not possible from the sandbox (7 Dec)
+
+`vc_engine/emailcheck.py` generates candidate addresses per person (first, first.last, flast, ...), finds a domain's pattern and checks mailboxes with an SMTP `RCPT TO` (no mail is ever sent, no DATA). It works as designed in tests (synthetic names), but the sandbox cannot use it: outbound port 25 accepts the TCP connection and then never returns an SMTP banner (tested against Google MX hosts and Mimecast; all `unreachable`). Most cloud providers block outbound 25 by default (AWS, Hetzner, DigitalOcean). Options: a paid verification API (about US$12-129 per 10,000 checks) or a host that allows port 25. Published emails in our crawl only reveal a domain pattern for 33 firms, so patterns must be discovered by probing.
