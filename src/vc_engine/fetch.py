@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import socket
+import threading
 import time
 import urllib.parse
 import urllib.error
@@ -124,6 +125,8 @@ def fetch(url: str, user_agent: str = DEFAULT_UA, timeout: int = 30) -> FetchRes
         return FetchResult(url=url, ok=False, error=f"{type(exc).__name__}: {exc}")
 
 
+# Each headless Chrome costs ~300 MB; on a 2 GB box more than 2 at once thrashes the machine.
+_chrome_slots = threading.Semaphore(2)
 THIN_CHARS = 400  # below this a plain-HTTP page is probably a JavaScript shell
 
 
@@ -145,7 +148,8 @@ def fetch_rendered(url: str, user_agent: str = DEFAULT_UA, timeout: int = 40) ->
     cmd = [exe, "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-agent={user_agent}",
            "--virtual-time-budget=8000", "--dump-dom", url]
     try:
-        out = subprocess.run(cmd, capture_output=True, timeout=timeout, text=True, errors="replace")
+        with _chrome_slots:
+            out = subprocess.run(cmd, capture_output=True, timeout=timeout, text=True, errors="replace")
     except subprocess.TimeoutExpired:
         return FetchResult(url=url, ok=False, error="browser timeout")
     html = out.stdout

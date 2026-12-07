@@ -84,14 +84,17 @@ def process(firm: dict, conn: sqlite3.Connection, key: str, max_cost: float) -> 
         home = fetch_ladder(url)
         if home.error == "disallowed by robots.txt":
             row.update(status="blocked", note=home.error)
-        elif not home.ok or home.pruned_chars < 50:
-            row.update(status="fetch_failed", note=home.error or f"empty page ({home.pruned_chars} chars)")
+        elif not home.ok:
+            row.update(status="fetch_failed", note=home.error)
         else:
-            pages = {home.final_url or url: home}
-            for link in rank_team_links(home.extra.get("links", []), home.final_url or url, limit=1):
+            thin = home.pruned_chars < 50   # menu-only homepage: the people are on a sub-page
+            pages = {} if thin else {home.final_url or url: home}
+            for link in rank_team_links(home.extra.get("links", []), home.final_url or url, limit=2 if thin else 1):
                 sub = fetch_ladder(link)
                 if sub.ok and sub.pruned_chars >= 50:
                     pages[link] = sub
+            if not pages:
+                row.update(status="fetch_failed", note=f"empty page ({home.pruned_chars} chars), no usable team/about link")
             results = []
             for page_url, f in pages.items():
                 d = ex.extract_page(key, page_url, f.pruned_text[:PAGE_CHARS], log)
@@ -100,7 +103,7 @@ def process(firm: dict, conn: sqlite3.Connection, key: str, max_cost: float) -> 
             if results:
                 data = merge(results)
                 row.update(status="done", data=data, pages=list(pages))
-            else:
+            elif pages:
                 row.update(status="extract_failed", note="no valid JSON after retry")
             with _lock:
                 ensure_pages(conn)
