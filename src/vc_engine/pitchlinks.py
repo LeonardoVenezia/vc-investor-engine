@@ -67,11 +67,18 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", type=Path, default=Path("data/vc_pitch_links.csv"))
+    ap.add_argument("--attempted-file", type=Path, default=None,
+                    help="firm IDs already tried this campaign are skipped and appended")
     a = ap.parse_args()
     conn = sqlite3.connect(a.db, check_same_thread=False)
     conn.execute(SCHEMA)
     done_ids = {r[0] for r in conn.execute("SELECT firm_id FROM channels")}
     todo = targets(conn, done_ids)
+    attempted = set()
+    if a.attempted_file and a.attempted_file.exists():
+        attempted = {int(x) for x in a.attempted_file.read_text().split() if x.strip()}
+    if attempted:
+        todo = [t for t in todo if t[0] not in attempted]
     if a.limit:
         todo = todo[: a.limit]
     print(f"pitchlinks: {len(todo)} firms to scan", flush=True)
@@ -91,6 +98,9 @@ def main() -> None:
     n_ok = n_fail = 0
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         for fid, res, err in pool.map(job, todo):
+            if a.attempted_file:
+                with a.attempted_file.open("a") as fh:
+                    fh.write(f"{fid}\n")
             if res is None:
                 n_fail += 1
                 continue
