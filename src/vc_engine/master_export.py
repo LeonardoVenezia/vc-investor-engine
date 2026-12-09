@@ -1,0 +1,91 @@
+"""Master per-firm export: one row joining everything we hold about a firm
+(identity, classification, team counts, emails from crawl + pitch pages,
+contact/pitch URLs, X handles). Internal use only; output to data/ (gitignored).
+
+    PYTHONPATH=src python3 -m vc_engine.master_export --db data/vc_engine.db \
+        --out data/vc_master_export.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sqlite3
+from pathlib import Path
+
+COLUMNS = [
+    "firm_id", "name", "website", "city", "region", "country",
+    "investor_type", "invests_in_startups", "description",
+    "stages", "sectors", "geographies",
+    "n_team", "n_team_linkedin", "n_team_email",
+    "emails_crawl", "emails_pitch", "emails_all",
+    "contact_url", "pitch_urls", "x_handles",
+]
+
+
+def join(values: list[str]) -> str:
+    return "; ".join(values)
+
+
+def build_rows(db_path: Path) -> list[dict]:
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    firms = {r["id"]: r for r in conn.execute(
+        "SELECT id, name, website, city, region, country FROM firms")}
+    pitch = {}
+    for fid, ej in conn.execute("SELECT firm_id, emails_json FROM pitch_emails"):
+        pitch.setdefault(fid, set()).update(json.loads(ej))
+    chans = {}
+    for fid, pj, xj in conn.execute("SELECT firm_id, pitch_json, x_json FROM channels"):
+        chans[fid] = (json.loads(pj), json.loads(xj))
+
+    rows = []
+    for r in conn.execute("SELECT firm_id, data_json FROM extractions WHERE status='done' ORDER BY firm_id"):
+        d = json.loads(r["data_json"])
+        f = firms.get(r["firm_id"])
+        if not f:
+            continue
+        team = [m for m in (d.get("team") or []) if isinstance(m, dict) and (m.get("name") or "").strip()]
+        crawl_emails = sorted(set(d.get("emails") or []))
+        pitch_emails = sorted(pitch.get(r["firm_id"], set()))
+        all_emails = sorted(set(crawl_emails) | set(pitch_emails))
+        pitch_urls, x_handles = chans.get(r["firm_id"], ([], []))
+        rows.append({
+            "firm_id": r["firm_id"], "name": f["name"], "website": f["website"],
+            "city": f["city"], "region": f["region"], "country": f["country"],
+            "investor_type": d.get("investor_type") or "",
+            "invests_in_startups": d.get("invests_in_startups"),
+            "description": (d.get("description") or "").replace("\n", " "),
+            "stages": join(d.get("stages") or []),
+            "sectors": join(d.get("sectors") or []),
+            "geographies": join(d.get("geographies") or []),
+            "n_team": len(team),
+            "n_team_linkedin": sum(1 for m in team if m.get("linkedin")),
+            "n_team_email": sum(1 for m in team if m.get("email")),
+            "emails_crawl": join(crawl_emails),
+            "emails_pitch": join(pitch_emails),
+            "emails_all": join(all_emails),
+            "contact_url": d.get("contact_url") or "",
+            "pitch_urls": join(pitch_urls),
+            "x_handles": join(x_handles),
+        })
+    conn.close()
+    return rows
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", type=Path, default=Path("data/vc_engine.db"))
+    ap.add_argument("--out", type=Path, default=Path("data/vc_master_export.csv"))
+    a = ap.parse_args()
+    rows = build_rows(a.db)
+    with a.out.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    with_email = sum(1 for r in rows if r["emails_all"])
+    print(f"master export: {len(rows)} firms, {with_email} with at least one email -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

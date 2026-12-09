@@ -311,3 +311,7 @@ SubQ Snap/Savant showed price "Free" in the live docs (promo reported until 13 D
 ## 21. Mining pitch pages for published emails (9 Dec)
 
 `vc_engine/pitchmine.py` mined the 742 pitch/apply/contact URLs from section 20 for published emails: regex over pruned text plus mailto: links, junk filtered (noreply, example, sentry, image filenames), no LLM, no spend. Result: 725 pages mined (17 fetch failures), 274 firms have at least one pitch email, 365 distinct addresses, of which 294 were not already captured by the LLM extraction on homepages/team pages. Table `pitch_emails` (firm_id, url, emails); export `data/vc_pitch_emails.csv` (private data repo). Retries: the 13 pitchlinks fetch failures failed again (persistent, dead/blocking sites); firm 1099 (neoteny.com) still answers HTTP 429 to our UA — left for a browser-based pass. vc_engine.db is now backed up in the private data repo. 27 tests pass.
+
+## 22. Master per-firm export (9 Dec, afternoon)
+
+`vc_engine/master_export.py` joins everything we hold about a firm into one row: identity and location (SEC ADV), investor_type and invests_in_startups, description/stages/sectors/geographies, team counts (with LinkedIn, with email), emails merged from the LLM crawl and the pitch-page mining (provenance kept in separate columns), contact/pitch URLs and X handles. Output: `data/vc_master_export.csv` (gitignored; private data repo only). First export: 1,551 firms, 534 with at least one email. Spot-checked against source tables. 28 tests pass.
