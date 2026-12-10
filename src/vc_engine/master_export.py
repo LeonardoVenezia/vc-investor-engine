@@ -20,6 +20,7 @@ COLUMNS = [
     "n_team", "n_team_linkedin", "n_team_email",
     "emails_crawl", "emails_pitch", "emails_all",
     "contact_url", "pitch_urls", "x_handles",
+    "family_id", "family_size", "is_canonical",
 ]
 
 
@@ -38,6 +39,12 @@ def build_rows(db_path: Path) -> list[dict]:
     chans = {}
     for fid, pj, xj in conn.execute("SELECT firm_id, pitch_json, x_json FROM channels"):
         chans[fid] = (json.loads(pj), json.loads(xj))
+    fam = {}
+    try:  # firm_families is built by vc_engine.dedupe; absent on a fresh base
+        for fid, family, size in conn.execute("SELECT firm_id, family_id, family_size FROM firm_families"):
+            fam[fid] = (family, size)
+    except sqlite3.OperationalError:
+        pass
 
     rows = []
     for r in conn.execute("SELECT firm_id, data_json FROM extractions WHERE status='done' ORDER BY firm_id"):
@@ -68,6 +75,9 @@ def build_rows(db_path: Path) -> list[dict]:
             "contact_url": d.get("contact_url") or "",
             "pitch_urls": join(pitch_urls),
             "x_handles": join(x_handles),
+            "family_id": fam.get(r["firm_id"], (r["firm_id"], 1))[0],
+            "family_size": fam.get(r["firm_id"], (r["firm_id"], 1))[1],
+            "is_canonical": int(fam.get(r["firm_id"], (r["firm_id"], 1))[0] == r["firm_id"]),
         })
     conn.close()
     return rows
@@ -84,7 +94,10 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
     with_email = sum(1 for r in rows if r["emails_all"])
-    print(f"master export: {len(rows)} firms, {with_email} with at least one email -> {a.out}")
+    families = len({r["family_id"] for r in rows})
+    canon = sum(1 for r in rows if r["is_canonical"])
+    print(f"master export: {len(rows)} firms in {families} families ({canon} canonical), "
+          f"{with_email} with at least one email -> {a.out}")
 
 
 if __name__ == "__main__":

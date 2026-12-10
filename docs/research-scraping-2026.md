@@ -315,3 +315,16 @@ SubQ Snap/Savant showed price "Free" in the live docs (promo reported until 13 D
 ## 22. Master per-firm export (9 Dec, afternoon)
 
 `vc_engine/master_export.py` joins everything we hold about a firm into one row: identity and location (SEC ADV), investor_type and invests_in_startups, description/stages/sectors/geographies, team counts (with LinkedIn, with email), emails merged from the LLM crawl and the pitch-page mining (provenance kept in separate columns), contact/pitch URLs and X handles. Output: `data/vc_master_export.csv` (gitignored; private data repo only). First export: 1,551 firms, 534 with at least one email. Spot-checked against source tables. 28 tests pass.
+
+## 23. Scheduling the queue and a health report (10 Dec)
+
+Two operational gaps closed before the base could honestly be called "maintained":
+
+- `vc_engine/retier.py` assigns a staleness tier from firm value (team, emails, contact/pitch links, investor_type) and re-schedules every page from its own last fetch. Until now `crawl_run` stamped `next_due_at = now` on every page, so the whole base was queued at once and the first maintenance run would have re-crawled 2,301 pages. After retiering: 0 due now, tiers A 1,349 / B 610 / C 342, with tier A (30 days) holding the firms that actually change.
+- `vc_engine/health.py` writes a JSON snapshot plus a Markdown report: coverage, people, investor types, page queue and tiers, change events, failure classes and integrity checks (orphan rows, duplicate websites, invalid emails, blank names). This is the daily "is it healthy" artifact.
+
+Change detection was proved end to end on a throwaway copy of the database with the clock moved 31 days: 18 pages checked, 15 unchanged, 1 changed (`interplay.vc/about`), 2 failed (delphi.io serves a 31-character page), events recorded and the changed page queued for extraction. 39 tests pass.
+
+## 24. Fund families: one website, several SEC entities (10 Dec)
+
+SEC ADV registers one row per legal entity, so a fund family appears several times: Pitango has 6 entities, Headline 6, IVP 5, 500 Startups 5. `vc_engine/dedupe.py` groups firms by normalized website (scheme, www., case, query and trailing slash ignored) and maps each to a canonical firm — the one with the most extracted people, then emails, then the oldest id. Nothing is deleted. Result: 3,315 entities → 3,161 families; among the 1,551 extracted firms, 1,551 rows → 1,446 families (75 families have more than one extracted entity). Name similarity is emitted as a 51-pair review list (`data/vc_name_candidates.csv`) and never applied automatically. The master export gained `family_id`, `family_size` and `is_canonical`.
