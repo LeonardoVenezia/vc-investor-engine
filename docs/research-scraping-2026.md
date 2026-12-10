@@ -340,3 +340,16 @@ The health report showed 302 of the 418 fetch failures were `empty page`, not de
 Separately, the classifier analysis showed 122 firms with a real website that had never been crawled because they scored `unlikely`. `crawl_run --buckets` was added and the sweep run: 116 firms processed (6 still pending, 3 answered HTTP 429). Result: 76 new `done` rows, 38 with a team, 17 with a published email, and 13 that are genuine startup investors the classifier had demoted (venture_capital 8, family_office 3, angel_or_syndicate 2) — the rest confirmed as PE, wealth management or other, which is also useful: the label now comes from the page, not from a name heuristic. Estimated spend US$0.074 at list price; billed US$0 during the SubQ free window.
 
 Also fixed: `merge()` dropped "unknown" when no page stated an investor type, leaving nulls that looked like the old schema. It now records "unknown", and 26 existing rows were backfilled. Base after the session: 1,627 firms extracted (49.1%), 12,558 people, 551 firms with a published email, 2,414 pages scheduled across tiers A 1,380 / B 656 / C 378.
+
+## 26. Can a search engine recover the missing domains? (10 Dec, measured)
+
+The 723 firms with no crawlable website are the biggest coverage gap. Measured whether a plain web search recovers their site, on a reproducible sample of 50 (seed 7, `random.sample` over the 723), with strict acceptance:
+
+1. one query per firm: `"<legal name>" venture capital fund site`, top 8 results;
+2. drop aggregators and social platforms (LinkedIn, Crunchbase, PitchBook, Bloomberg, SEC, RocketReach, ...);
+3. keep candidates whose domain contains a distinctive token of the firm name;
+4. fetch the page and accept only if it names the firm AND talks about investing (invest/portfolio/fund/venture/capital/equity/partners).
+
+Result: **27 of 50 accepted (54%)**, at **124 calls** (50 searches + 74 fetches, about 2.5 calls and 1.1 s per firm). After checking every accepted domain against the base, **22 are genuinely new**; 5 belong to fund families already crawled (Headline, Pearl Energy, DCVC, Gilde, Basis Set), which the family map can attach instead of re-crawling. Precision is good but not perfect: 1 clear false positive (CASTELLAN in Louisville resolved to a "biblical stewardship" wealth adviser of the same name) and 2 unverified name matches (Valley Capital Management -> valleycapital.vc, True Equity Management -> trueequityinvestments.com). Homonyms are the failure mode, exactly as expected for common fund names.
+
+Projected over the 723: about 320 new firm sites, roughly 15 minutes of calls. Whether to run it is a product decision, not a technical one.
