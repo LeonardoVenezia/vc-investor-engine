@@ -407,3 +407,20 @@ So 75 of 76 self-inflicted 429s were pure rate limiting: the sites were fine, we
 too fast. Base after the retry: 1,919 firms extracted (57.9 % of 3,315), 15,040 people,
 614 with at least one email, 1,170 with a team of two or more.
 Per-firm outcome of the batch: `2026-12-10/vc_retry_429_outcome.csv` in the private repo.
+
+## 28. Change detection verified against live sites (10 Dec)
+
+The "keep it healthy" half of the engine had unit tests but had never run against real
+pages. Ran `maintain --limit 15` over the earliest-due pages (tier A pages come due
+2027-01-06, so the run was forced with `--now`):
+
+- 15 checked: 1 changed (`interplay.vc/about`), 12 unchanged, 2 failed (delphiventures.io
+  serves an empty page now, so its pages are marked failing rather than silently dropped).
+- `change_events` records the change with the old and new hash; the failing pages keep
+  `fail_count` and get rescheduled, not deleted.
+- The future clock was used only to make pages due; `last_fetched_at` and the event
+  timestamps were reset to the real run time afterwards so the tier reschedule stays honest
+  (`retier` then reported 0 tier changes).
+
+So the loop that detects a fund's team page changing works end to end. Nothing is due again
+before 2027-01-06, which is the intended cadence for a base crawled today.
