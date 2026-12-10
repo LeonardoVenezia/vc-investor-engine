@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from vc_engine.discover import harvest_links
-from vc_engine.prune import content_hash, prune_html
+from vc_engine.prune import THIN_PRUNE_CHARS, content_hash, prune_html
 
 # urllib's robots.txt reader has no timeout of its own; without this one dead host can hang a run.
 socket.setdefaulttimeout(20)
@@ -129,6 +129,10 @@ def fetch(url: str, user_agent: str = DEFAULT_UA, timeout: int = 30) -> FetchRes
             body = resp.read(2_000_000)
             html = body.decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
             text = prune_html(html, base_url=str(resp.url))
+            if len(text) < THIN_PRUNE_CHARS:
+                alt = prune_html(html, base_url=str(resp.url), drop_boilerplate=False)
+                if len(alt) > len(text):
+                    text = alt
             return FetchResult(
                 url=url,
                 ok=True,

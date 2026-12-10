@@ -29,42 +29,58 @@ BLOCK_TAGS = {
 
 
 class _Pruner(HTMLParser):
-    def __init__(self) -> None:
+    """Stack-based pruner.
+
+    Suppression is tracked per open element, so a skipped region ends exactly where its
+    element ends. The earlier counter version drifted on void tags (img, br, input): every
+    <img> inside a header bumped the counter without a matching close, and from there the
+    rest of the page was thrown away. That silently cost us whole team pages.
+    """
+
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+            "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self, drop_boilerplate: bool = True) -> None:
         super().__init__(convert_charrefs=True)
+        self.drop_boilerplate = drop_boilerplate
         self.parts: list[str] = []
-        self._drop_depth = 0
-        self._skip_depth = 0
+        self._tags: list[str] = []
+        self._supp: list[bool] = []
         self._anchor_href: str | None = None
         self._anchor_text: list[str] = []
 
+    def _suppressed(self) -> bool:
+        return bool(self._supp) and self._supp[-1]
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if self._drop_depth:
-            self._drop_depth += int(tag in DROP_TAGS)
+        if tag in self.VOID:
             return
-        if tag in DROP_TAGS:
-            self._drop_depth = 1
-            return
-        attr = dict(attrs)
-        classes = attr.get("class") or ""
-        role = attr.get("role") or ""
-        if self._skip_depth:
-            self._skip_depth += 1
-            return
-        if SKIP_CLASSES.search(classes) or role in ("navigation", "banner", "contentinfo"):
-            self._skip_depth = 1
+        parent = self._suppressed()
+        skip = tag in DROP_TAGS
+        if not skip and not parent and self.drop_boilerplate:
+            attr = dict(attrs)
+            classes = attr.get("class") or ""
+            role = attr.get("role") or ""
+            skip = bool(SKIP_CLASSES.search(classes)) or role in ("navigation", "banner", "contentinfo")
+        self._tags.append(tag)
+        self._supp.append(parent or skip)
+        if parent or skip:
             return
         if tag == "a":
-            self._anchor_href = attr.get("href") or None
+            self._anchor_href = dict(attrs).get("href") or None
             self._anchor_text = []
         elif tag in BLOCK_TAGS:
             self.parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if self._drop_depth:
-            self._drop_depth -= 1
+        if tag in self.VOID or tag not in self._tags:
             return
-        if self._skip_depth:
-            self._skip_depth -= 1
+        while self._tags:
+            t = self._tags.pop()
+            was = self._supp.pop()
+            if t == tag:
+                break
+        if was:
             return
         if tag == "a":
             text = " ".join("".join(self._anchor_text).split())
@@ -79,7 +95,7 @@ class _Pruner(HTMLParser):
             self.parts.append("\n")
 
     def handle_data(self, data: str) -> None:
-        if self._drop_depth or self._skip_depth:
+        if self._suppressed():
             return
         if self._anchor_href is not None:
             self._anchor_text.append(data)
@@ -87,9 +103,17 @@ class _Pruner(HTMLParser):
             self.parts.append(data)
 
 
-def prune_html(html: str, base_url: str | None = None) -> str:
-    """Raw HTML -> dense text. Relative links resolve against base_url."""
-    parser = _Pruner()
+THIN_PRUNE_CHARS = 300
+
+
+def prune_html(html: str, base_url: str | None = None, drop_boilerplate: bool = True) -> str:
+    """Raw HTML -> dense text. Relative links resolve against base_url.
+
+    drop_boilerplate=False keeps nav/menu/header blocks. Use it as a fallback when the
+    aggressive pass leaves almost nothing: a wrapper div whose class happens to contain
+    "menu" or "header" otherwise swallows the entire page, team section included.
+    """
+    parser = _Pruner(drop_boilerplate)
     parser.feed(html)
     parser.close()
     text = unescape("".join(parser.parts))

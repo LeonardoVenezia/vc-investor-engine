@@ -55,3 +55,53 @@ if __name__ == "__main__":
     test_keeps_content_and_links()
     test_hash_is_stable_and_sensitive()
     print("all prune tests passed")
+
+
+VOID_TAG_SAMPLE = """
+<html><body>
+<header class="site-header"><img src="/logo.png" alt="logo"><br>
+  <a href="/">Acme</a></header>
+<main><h1>Our Team</h1>
+<p>Jane Doe, Managing Partner.</p>
+<p>John Smith, Principal.</p></main>
+<footer><p>Copyright 2026</p></footer>
+</body></html>
+"""
+
+
+def test_void_tags_inside_skipped_block_do_not_swallow_the_page():
+    """Regression: an <img>/<br> in a skipped header used to leave the skip counter stuck,
+    so everything after the header (the team) was dropped."""
+    text = prune_html(VOID_TAG_SAMPLE)
+    assert "Our Team" in text
+    assert "Jane Doe, Managing Partner." in text
+    assert "John Smith, Principal." in text
+    assert "Copyright" not in text
+
+
+def test_unclosed_void_tags_do_not_shift_block_boundaries():
+    text = prune_html("<div>first<br>second<img src='x.png'>third</div><p>after</p>")
+    assert "first" in text and "second" in text and "third" in text and "after" in text
+
+
+WRAPPER_SAMPLE = """
+<html><body>
+<div class="page-header-wrapper"><div class="menu-canvas">
+  <h1>Acme Capital</h1>
+  <p>We back early stage founders in Latin America.</p>
+  <h2>Our Team</h2>
+  <p>Jane Doe, Managing Partner.</p>
+</div></div>
+</body></html>
+"""
+
+
+def test_wrapper_class_can_swallow_the_page_unless_fallback_is_used():
+    """A wrapper div whose class contains 'menu'/'header' hides the whole page. The
+    aggressive pass is empty; the fallback keeps it. This is what left 367 firms with
+    'empty page' even though their HTML was 150k+ chars."""
+    aggressive = prune_html(WRAPPER_SAMPLE)
+    assert len(aggressive) < 50
+    fallback = prune_html(WRAPPER_SAMPLE, drop_boilerplate=False)
+    assert "Jane Doe, Managing Partner." in fallback
+    assert "early stage founders" in fallback
