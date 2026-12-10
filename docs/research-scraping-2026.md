@@ -387,3 +387,23 @@ timestamp and fire at the same host together. The gate is now atomic (`_host_slo
 around the check-and-reserve), the delay is configurable (`set_host_delay`, `crawl_run
 --delay-per-domain`), and `tests/test_fetch_delay.py` covers both the spacing and the
 no-wait-across-hosts case. The retry pass runs at 8 workers with `--delay-per-domain 4`.
+
+### Retry of the 429 batch (10 Dec, 16:40)
+
+The 76 firms that hit 429 in the morning pass were re-run at 8 workers with
+`--delay-per-domain 4`, after making the per-host gate atomic. Result:
+
+| | firms |
+|---|---|
+| re-run | 77 (76 from the 429 list + the one that had hung) |
+| extracted (`done`) | 75 |
+| with a team | 54 |
+| with an email | 8 |
+| with any real data | 71 |
+| people added | 731 |
+| still 429 | 1 |
+
+So 75 of 76 self-inflicted 429s were pure rate limiting: the sites were fine, we were
+too fast. Base after the retry: 1,919 firms extracted (57.9 % of 3,315), 15,040 people,
+614 with at least one email, 1,170 with a team of two or more.
+Per-firm outcome of the batch: `2026-12-10/vc_retry_429_outcome.csv` in the private repo.
