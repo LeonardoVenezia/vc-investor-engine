@@ -1,7 +1,12 @@
 """Tests for the pruning layer. Fixtures are synthetic (repo rule: code, docs
-and synthetic data only)."""
+and synthetic data only).
+
+Written as unittest.TestCase on purpose: `python3 -m unittest discover` is the runner this
+repo documents, and pytest-style module functions were silently not being run at all.
+"""
 
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -25,38 +30,6 @@ SAMPLE = """
 </body></html>
 """
 
-
-def test_drops_scripts_styles_nav_footer():
-    text = prune_html(SAMPLE, base_url="https://acme-capital.example/")
-    assert "tracker.beacon" not in text
-    assert "color: red" not in text
-    assert "Blog" not in text  # nav skipped by class
-    assert "Copyright" not in text  # footer skipped by class
-
-
-def test_keeps_content_and_links():
-    text = prune_html(SAMPLE, base_url="https://acme-capital.example/")
-    assert "Our Team" in text
-    assert "Jane Doe, Partner" in text
-    assert "John Smith, Principal" in text
-    assert "Jane on LinkedIn <https://www.linkedin.com/in/janedoe-example>" in text
-    assert "Contact us <https://acme-capital.example/contact>" in text
-
-
-def test_hash_is_stable_and_sensitive():
-    t1 = prune_html(SAMPLE)
-    t2 = prune_html(SAMPLE)
-    assert content_hash(t1) == content_hash(t2)
-    assert content_hash(t1) != content_hash(t1 + "x")
-
-
-if __name__ == "__main__":
-    test_drops_scripts_styles_nav_footer()
-    test_keeps_content_and_links()
-    test_hash_is_stable_and_sensitive()
-    print("all prune tests passed")
-
-
 VOID_TAG_SAMPLE = """
 <html><body>
 <header class="site-header"><img src="/logo.png" alt="logo"><br>
@@ -67,22 +40,6 @@ VOID_TAG_SAMPLE = """
 <footer><p>Copyright 2026</p></footer>
 </body></html>
 """
-
-
-def test_void_tags_inside_skipped_block_do_not_swallow_the_page():
-    """Regression: an <img>/<br> in a skipped header used to leave the skip counter stuck,
-    so everything after the header (the team) was dropped."""
-    text = prune_html(VOID_TAG_SAMPLE)
-    assert "Our Team" in text
-    assert "Jane Doe, Managing Partner." in text
-    assert "John Smith, Principal." in text
-    assert "Copyright" not in text
-
-
-def test_unclosed_void_tags_do_not_shift_block_boundaries():
-    text = prune_html("<div>first<br>second<img src='x.png'>third</div><p>after</p>")
-    assert "first" in text and "second" in text and "third" in text and "after" in text
-
 
 WRAPPER_SAMPLE = """
 <html><body>
@@ -96,12 +53,52 @@ WRAPPER_SAMPLE = """
 """
 
 
-def test_wrapper_class_can_swallow_the_page_unless_fallback_is_used():
-    """A wrapper div whose class contains 'menu'/'header' hides the whole page. The
-    aggressive pass is empty; the fallback keeps it. This is what left 367 firms with
-    'empty page' even though their HTML was 150k+ chars."""
-    aggressive = prune_html(WRAPPER_SAMPLE)
-    assert len(aggressive) < 50
-    fallback = prune_html(WRAPPER_SAMPLE, drop_boilerplate=False)
-    assert "Jane Doe, Managing Partner." in fallback
-    assert "early stage founders" in fallback
+class PruneTest(unittest.TestCase):
+    def test_drops_scripts_styles_nav_footer(self):
+        text = prune_html(SAMPLE, base_url="https://acme-capital.example/")
+        self.assertNotIn("tracker.beacon", text)
+        self.assertNotIn("color: red", text)
+        self.assertNotIn("Blog", text)  # nav skipped by class
+        self.assertNotIn("Copyright", text)  # footer skipped by class
+
+    def test_keeps_content_and_links(self):
+        text = prune_html(SAMPLE, base_url="https://acme-capital.example/")
+        self.assertIn("Our Team", text)
+        self.assertIn("Jane Doe, Partner", text)
+        self.assertIn("John Smith, Principal", text)
+        self.assertIn("Jane on LinkedIn <https://www.linkedin.com/in/janedoe-example>", text)
+        self.assertIn("Contact us <https://acme-capital.example/contact>", text)
+
+    def test_hash_is_stable_and_sensitive(self):
+        t1 = prune_html(SAMPLE)
+        t2 = prune_html(SAMPLE)
+        self.assertEqual(content_hash(t1), content_hash(t2))
+        self.assertNotEqual(content_hash(t1), content_hash(t1 + "x"))
+
+    def test_void_tags_inside_skipped_block_do_not_swallow_the_page(self):
+        """Regression: an <img>/<br> in a skipped header used to leave the skip counter stuck,
+        so everything after the header (the team) was dropped."""
+        text = prune_html(VOID_TAG_SAMPLE)
+        self.assertIn("Our Team", text)
+        self.assertIn("Jane Doe, Managing Partner.", text)
+        self.assertIn("John Smith, Principal.", text)
+        self.assertNotIn("Copyright", text)
+
+    def test_unclosed_void_tags_do_not_shift_block_boundaries(self):
+        text = prune_html("<div>first<br>second<img src='x.png'>third</div><p>after</p>")
+        for word in ("first", "second", "third", "after"):
+            self.assertIn(word, text)
+
+    def test_wrapper_class_can_swallow_the_page_unless_fallback_is_used(self):
+        """A wrapper div whose class contains 'menu'/'header' hides the whole page. The
+        aggressive pass is empty; the fallback keeps it. This is what left 367 firms with
+        'empty page' even though their HTML was 150k+ chars."""
+        aggressive = prune_html(WRAPPER_SAMPLE)
+        self.assertLess(len(aggressive), 50)
+        fallback = prune_html(WRAPPER_SAMPLE, drop_boilerplate=False)
+        self.assertIn("Jane Doe, Managing Partner.", fallback)
+        self.assertIn("early stage founders", fallback)
+
+
+if __name__ == "__main__":
+    unittest.main()

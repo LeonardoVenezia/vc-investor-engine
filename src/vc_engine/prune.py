@@ -21,6 +21,7 @@ SKIP_CLASSES = re.compile(
     r"nav|menu|footer|header|cookie|banner|popup|modal|sidebar|newsletter|subscribe",
     re.IGNORECASE,
 )
+TAG_SKIP = {"nav", "footer"}  # boilerplate by definition, class or not
 BLOCK_TAGS = {
     "p", "div", "section", "article", "main", "li", "ul", "ol", "table", "tr",
     "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "td", "th",
@@ -56,7 +57,7 @@ class _Pruner(HTMLParser):
         if tag in self.VOID:
             return
         parent = self._suppressed()
-        skip = tag in DROP_TAGS
+        skip = tag in DROP_TAGS or (tag in TAG_SKIP and self.drop_boilerplate)
         if not skip and not parent and self.drop_boilerplate:
             attr = dict(attrs)
             classes = attr.get("class") or ""
