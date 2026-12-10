@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from vc_engine import extract as ex
+from vc_engine import fetch as fetch_mod
 from vc_engine.classify import SOCIAL, classify_all
 from vc_engine.discover import rank_team_links
 from vc_engine.fetch import fetch_ladder
@@ -162,8 +163,12 @@ def main() -> None:
     ap.add_argument("--firm-timeout", type=float, default=240, help="hard seconds per firm")
     ap.add_argument("--buckets", default="likely_vc,review",
                     help="classifier buckets to crawl (e.g. 'unlikely' to sweep the long tail)")
+    ap.add_argument("--delay-per-domain", type=float, default=0.0,
+                    help="seconds between requests to the same host (0 keeps the built-in 2s)")
     a = ap.parse_args()
     ex.use_provider(a.provider)
+    if a.delay_per_domain:
+        fetch_mod.set_host_delay(a.delay_per_domain)
     key = a.api_key_file.read_text().strip()
     conn = sqlite3.connect(a.db, check_same_thread=False)
     conn.executescript(SCHEMA)

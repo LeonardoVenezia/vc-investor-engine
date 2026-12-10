@@ -359,3 +359,31 @@ Projected over the 723: about 320 new firm sites, roughly 15 minutes of calls. W
 Same method, no relaxation. Result: **388 of 723 resolved (53.7%)** in **1,792 calls** (about 2.5 calls per firm, 18 minutes). Of the 388, **366 are domains not previously in the base**; the other 22 point at sites we already crawl, so those firms are attached to the existing family instead of re-crawled. Every recovered URL is written to `firms.website` with a `website_overrides` row (old value kept, `source='search'`) so the change is reversible per firm.
 
 Homonyms: reviewed all 12 domains claimed by more than one firm (all sister entities: Gaingels/Gaingels 10X, Newfund x2, Creandum V/Fund Manager, Toba Fund I/II, ...), the 18 cases where the page does not contain the firm's longest distinctive token (16 are abbreviations: Epsilon Health -> epsilonhi.com, Jibe -> jibevc.com, Fannin -> fannininnovation.com), and a random sample of 20. **3 suspected homonyms out of 388 (~0.8%)**: Aspect Acquisition -> aspectinvestors.com, Spire Atlas Studio -> spireventures.io, and Northpoint Investment Management -> northpointvc.com. Well under the 15% stop threshold. Crawl and extraction of the 366 new sites is the next step.
+
+## 27. Crawling the 366 recovered domains (10 Dec, SubQ)
+
+Ran the 366 search-recovered sites through `crawl_run --provider subq`. Result: 365 of 366
+processed, 217 extracted (`done`), 207 with real data (95 % of the ones that extracted):
+
+| what we got | firms |
+|---|---|
+| team with at least one named person | 150 |
+| at least one email | 55 |
+| thesis (description, sectors or stages) | 204 |
+| any of the three | 207 (57 % of the 366) |
+| substantive: team >= 2 or email | 158 |
+| people added to the base | 1,751 |
+
+Base after the batch: 1,844 firms extracted, 606 with at least one email.
+Cost: US$0.240 at list price (~US$0.0011 per extraction), billed 0 inside the free window.
+
+The other 149 are not "empty pages": 76 were **HTTP 429 from the sites themselves**, 58 were
+dead/empty/SSL/DNS, 17 are `robots.txt` refusals (a decision, not a backlog), 1 hung.
+The 429 list with its reason is in the private repo (`2026-12-10/vc_retry_429.csv`).
+
+**Root cause of the 429s, and the fix.** We caused them: at 16 workers the per-host delay in
+`fetch.py` was a check-then-set on a shared dict, so two workers could read the same stale
+timestamp and fire at the same host together. The gate is now atomic (`_host_slot`, one lock
+around the check-and-reserve), the delay is configurable (`set_host_delay`, `crawl_run
+--delay-per-domain`), and `tests/test_fetch_delay.py` covers both the spacing and the
+no-wait-across-hosts case. The retry pass runs at 8 workers with `--delay-per-domain 4`.

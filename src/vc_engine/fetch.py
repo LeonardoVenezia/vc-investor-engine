@@ -34,6 +34,29 @@ DEFAULT_UA = "vc-investor-engine/0.1 (research; contact: leovenezia@outlook.com.
 MIN_HOST_DELAY_S = 2.0
 _robots: dict[str, urllib.robotparser.RobotFileParser] = {}
 _last_hit: dict[str, float] = {}
+_gate = threading.Lock()
+
+
+def set_host_delay(seconds: float) -> None:
+    """Widen (or narrow) the per-host spacing for a whole run."""
+    global MIN_HOST_DELAY_S
+    MIN_HOST_DELAY_S = max(0.0, float(seconds))
+
+
+def _host_slot(host: str) -> None:
+    """Reserve this host's next request slot, atomically.
+
+    The old check-then-set let two workers read the same stale timestamp and fire
+    together, which is how a batch of 366 sites produced 76 HTTP 429s at 16 workers.
+    """
+    while True:
+        with _gate:
+            now = time.monotonic()
+            wait = MIN_HOST_DELAY_S - (now - _last_hit.get(host, 0.0))
+            if wait <= 0:
+                _last_hit[host] = now
+                return
+        time.sleep(min(wait, 1.0))
 
 
 @dataclass
@@ -99,11 +122,7 @@ def allowed_by_robots(url: str, user_agent: str) -> bool:
 def fetch(url: str, user_agent: str = DEFAULT_UA, timeout: int = 30) -> FetchResult:
     if not allowed_by_robots(url, user_agent):
         return FetchResult(url=url, ok=False, error="disallowed by robots.txt")
-    host = _host(url)
-    wait = MIN_HOST_DELAY_S - (time.monotonic() - _last_hit.get(host, 0))
-    if wait > 0:
-        time.sleep(wait)
-    _last_hit[host] = time.monotonic()
+    _host_slot(_host(url))
     req = urllib.request.Request(url, headers={"User-Agent": user_agent})
     try:
         with _opener.open(req, timeout=timeout) as resp:
@@ -140,11 +159,7 @@ def fetch_rendered(url: str, user_agent: str = DEFAULT_UA, timeout: int = 40) ->
     exe = shutil.which("google-chrome") or shutil.which("chromium")
     if not exe:
         return FetchResult(url=url, ok=False, error="no Chrome/Chromium installed")
-    host = _host(url)
-    wait = MIN_HOST_DELAY_S - (time.monotonic() - _last_hit.get(host, 0))
-    if wait > 0:
-        time.sleep(wait)
-    _last_hit[host] = time.monotonic()
+    _host_slot(_host(url))
     cmd = [exe, "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-agent={user_agent}",
            "--virtual-time-budget=8000", "--dump-dom", url]
     try:
