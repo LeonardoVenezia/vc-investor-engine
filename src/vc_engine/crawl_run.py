@@ -45,10 +45,11 @@ _lock = threading.Lock()
 _spent = 0.0
 
 
-def candidates(db: Path, conn: sqlite3.Connection) -> list[dict]:
+def candidates(db: Path, conn: sqlite3.Connection,
+               buckets: tuple[str, ...] = ("likely_vc", "review")) -> list[dict]:
     done = {r[0] for r in conn.execute("SELECT firm_id FROM extractions")}
     out = [r for r in classify_all(db)
-           if r["bucket"] in ("likely_vc", "review") and r["website"]
+           if r["bucket"] in buckets and r["website"]
            and r["website"].lower().startswith("http") and not SOCIAL.search(r["website"])
            and r["id"] not in done]
     out.sort(key=lambda r: -r["score"])
@@ -72,6 +73,10 @@ def merge(results: list[dict]) -> dict:
             seen.add(key); team.append(m)
     merged["team"] = team
     merged["emails"] = sorted(set(merged["emails"]))
+    if merged.get("investor_type") is None:
+        # merge() drops "unknown" so a later page can win; if nothing won, record the
+        # honest "unknown" instead of leaving a null that looks like an old schema.
+        merged["investor_type"] = "unknown"
     return merged
 
 
@@ -155,12 +160,14 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--firm-timeout", type=float, default=240, help="hard seconds per firm")
+    ap.add_argument("--buckets", default="likely_vc,review",
+                    help="classifier buckets to crawl (e.g. 'unlikely' to sweep the long tail)")
     a = ap.parse_args()
     ex.use_provider(a.provider)
     key = a.api_key_file.read_text().strip()
     conn = sqlite3.connect(a.db, check_same_thread=False)
     conn.executescript(SCHEMA)
-    todo = candidates(a.db, conn)
+    todo = candidates(a.db, conn, tuple(b.strip() for b in a.buckets.split(",") if b.strip()))
     if a.limit:
         todo = todo[:a.limit]
     print(f"{len(todo)} firms to process, ceiling US${a.max_cost}", flush=True)

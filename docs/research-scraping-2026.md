@@ -328,3 +328,15 @@ Change detection was proved end to end on a throwaway copy of the database with 
 ## 24. Fund families: one website, several SEC entities (10 Dec)
 
 SEC ADV registers one row per legal entity, so a fund family appears several times: Pitango has 6 entities, Headline 6, IVP 5, 500 Startups 5. `vc_engine/dedupe.py` groups firms by normalized website (scheme, www., case, query and trailing slash ignored) and maps each to a canonical firm — the one with the most extracted people, then emails, then the oldest id. Nothing is deleted. Result: 3,315 entities → 3,161 families; among the 1,551 extracted firms, 1,551 rows → 1,446 families (75 families have more than one extracted entity). Name similarity is emitted as a 51-pair review list (`data/vc_name_candidates.csv`) and never applied automatically. The master export gained `family_id`, `family_size` and `is_canonical`.
+
+## 25. Why 302 firms "fetch" but yield nothing, and a long-tail sweep (10 Dec)
+
+The health report showed 302 of the 418 fetch failures were `empty page`, not dead sites. Investigated:
+
+- Plain HTTP and headless Chrome return the same thing: `dfj.com` prunes to "Venture Capital" (15 chars). The DOM is a wall of logo images linking out, not a JavaScript shell, so the render fallback is not the missing piece.
+- Measured 20 such firms: 16 have outbound links to other hosts, but almost all point at portfolio companies (orthogonal.vc -> earnest.com, deepgram.com; highcape.com -> elutia.com) or junk (carta, typeform, lu.ma). Only a few are the firm's real site (dfj.com -> dfjgrowth.com, draper.vc, threshold.vc; brightventures.io -> thebrightgroup.io). Following outbound links automatically would mostly import portfolio companies as if they were the fund, so it was rejected as unsafe. These firms' public content is simply not text on their homepage.
+- Decision: leave them as `fetch_failed`, do not build a heuristic that guesses. A future browser-screenshot + vision pass is the honest way to recover them, and it is not worth the cost today.
+
+Separately, the classifier analysis showed 122 firms with a real website that had never been crawled because they scored `unlikely`. `crawl_run --buckets` was added and the sweep run: 116 firms processed (6 still pending, 3 answered HTTP 429). Result: 76 new `done` rows, 38 with a team, 17 with a published email, and 13 that are genuine startup investors the classifier had demoted (venture_capital 8, family_office 3, angel_or_syndicate 2) — the rest confirmed as PE, wealth management or other, which is also useful: the label now comes from the page, not from a name heuristic. Estimated spend US$0.074 at list price; billed US$0 during the SubQ free window.
+
+Also fixed: `merge()` dropped "unknown" when no page stated an investor type, leaving nulls that looked like the old schema. It now records "unknown", and 26 existing rows were backfilled. Base after the session: 1,627 firms extracted (49.1%), 12,558 people, 551 firms with a published email, 2,414 pages scheduled across tiers A 1,380 / B 656 / C 378.
