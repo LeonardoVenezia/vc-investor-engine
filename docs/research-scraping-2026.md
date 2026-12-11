@@ -454,3 +454,28 @@ The case that motivated it: a team block inside `<aside class="sidebar-team">` o
 long page used to be dropped (no rescue, the page was not "almost empty"). Now the block is
 kept because it carries a team heading and a `Name, Role` line, while the nav strip of the same
 page stays out.
+
+## 30. Extraction bench and the deterministic floor (11 Dec)
+
+`tests/bench_extract.py` scores extraction on 8 labelled HTML fixtures: which people (name and
+role) and which emails should come out of each page, plus pages that carry portfolio company
+names and news mentions that must NOT become team members. Precision and recall are reported
+separately. Everything runs offline: no network, no credential, no charge.
+
+The floor is `src/vc_engine/heuristic_extract.py`, a pattern extractor with no model at all:
+
+| field | precision | recall |
+|---|---|---|
+| people (name) | 86 % (12 tp, 2 fp) | 100 % |
+| role matches the label | 11 of 11 | - |
+| emails | 100 % (7 tp, 0 fp) | 100 % |
+
+The two false positives are the interesting part, and they are why the bench exists: on a page
+whose news section says "Maria Lopez, CEO of Acme Robotics" and "David Chen, Founder of
+Bluepeak Health", the pattern extractor cannot tell a portfolio founder quoted in the news from
+the fund's own team. Both get in. No regex fixes that without context, which is the argument for
+the model step, and now there is a number to beat instead of an opinion.
+
+What this bench does NOT measure: the LLM path itself. It cannot run while extraction runs are
+paused (credential and spend), so the model side of the comparison is the next thing to score
+when a run is authorised, with the same fixtures and the same scoring.

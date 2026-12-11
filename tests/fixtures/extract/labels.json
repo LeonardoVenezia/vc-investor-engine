@@ -1,0 +1,119 @@
+{
+ "e1_simple_roles.html": {
+  "people": [
+   [
+    "Maria Fernandez",
+    "Managing Partner"
+   ],
+   [
+    "James Okafor",
+    "Principal"
+   ],
+   [
+    "Lucia Bermudez",
+    "Associate"
+   ]
+  ],
+  "emails": [
+   "info@northline.vc"
+  ],
+  "not_people": []
+ },
+ "e2_dash_and_caps.html": {
+  "people": [
+   [
+    "Ana Martinez",
+    "General Partner"
+   ],
+   [
+    "Peter Hall",
+    "Partner"
+   ]
+  ],
+  "emails": [
+   "partners@ridgecap.com"
+  ],
+  "not_people": []
+ },
+ "e3_role_on_next_line.html": {
+  "people": [
+   [
+    "Sofia Duarte",
+    "Managing Director"
+   ],
+   [
+    "Ben Whitaker",
+    "Investment Director"
+   ]
+  ],
+  "emails": [],
+  "not_people": []
+ },
+ "e4_negative_portfolio.html": {
+  "people": [],
+  "emails": [
+   "hello@kestrel.vc"
+  ],
+  "not_people": [
+   "Acme Robotics",
+   "Bluepeak Health",
+   "Nimbus AI"
+  ]
+ },
+ "e5_linkedin_only.html": {
+  "people": [
+   [
+    "Nadia Rossi",
+    "Partner"
+   ],
+   [
+    "Tom Lee",
+    null
+   ]
+  ],
+  "emails": [],
+  "not_people": []
+ },
+ "e6_email_variants.html": {
+  "people": [
+   [
+    "Carla Mendez",
+    "Founder & CEO"
+   ]
+  ],
+  "emails": [
+   "carla@vegafund.com",
+   "team@vegafund.com",
+   "press@vegafund.com"
+  ],
+  "not_people": []
+ },
+ "e7_negative_news.html": {
+  "people": [
+   [
+    "Elena Vargas",
+    "General Partner"
+   ]
+  ],
+  "emails": [
+   "press@altair.vc"
+  ],
+  "not_people": [
+   "Maria Lopez",
+   "David Chen"
+  ]
+ },
+ "e8_negative_news_short.html": {
+  "people": [
+   [
+    "Ines Molina",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Maria Lopez",
+   "David Chen"
+  ]
+ }
+}
