@@ -595,3 +595,19 @@ Adopting the evidence contract on the data we already hold means re-extracting, 
 rows carry no quote: 2.181 pages (~US$2,40 at list price) or only the 1.458 pages that produced
 a team (~US$1,60). Free while the provider's published prices stay at zero, but it is a real
 decision, not a cleanup.
+
+## 34. Verified vs auditable in the export (11 Dec)
+
+The master export now separates three things per firm:
+
+- `n_team`: everyone the row holds, kept for audit;
+- `n_team_verified`: people whose quote was checked against the page text;
+- `n_team_unverified`: everyone else, which today is everybody;
+- `evidence_scheme`: `quote` for rows produced under the contract, `legacy` for rows extracted
+  before it existed.
+
+State of the current base, measured: 2.181 rows, **all `legacy`**, 16.981 people auditable and
+**0 verified**, 1.372 firms with two or more people that are not yet confirmed. That is the
+honest number: the base is auditable, not verified, and the export says so per row instead of
+blending the two. `tests/test_export_evidence.py` covers the split, including the case where a
+model returns a person with no quote.

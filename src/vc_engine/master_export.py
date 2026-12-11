@@ -17,7 +17,8 @@ COLUMNS = [
     "firm_id", "name", "website", "city", "region", "country",
     "investor_type", "invests_in_startups", "description",
     "stages", "sectors", "geographies",
-    "n_team", "n_team_linkedin", "n_team_email",
+    "n_team", "n_team_verified", "n_team_unverified", "evidence_scheme",
+    "n_team_linkedin", "n_team_email",
     "emails_crawl", "emails_pitch", "emails_all",
     "contact_url", "pitch_urls", "x_handles",
     "family_id", "family_size", "is_canonical",
@@ -53,6 +54,15 @@ def build_rows(db_path: Path) -> list[dict]:
         if not f:
             continue
         team = [m for m in (d.get("team") or []) if isinstance(m, dict) and (m.get("name") or "").strip()]
+        # People without a quote are kept in the row for audit but are NOT verified team:
+        # rows extracted before the evidence contract carry no evidence keys at all, and they
+        # are labelled legacy instead of being silently counted as verified.
+        scheme = "quote" if any(("evidence" in m or "evidence_missing" in m) for m in team) else "legacy"
+        verified = [m for m in team
+                    if scheme == "quote" and m.get("evidence") and not m.get("evidence_missing")]
+        # anything without a verified quote is unverified, including every legacy row: those
+        # people stay in the row for audit and never count as confirmed team.
+        unverified = [m for m in team if m not in verified]
         crawl_emails = sorted(set(d.get("emails") or []))
         pitch_emails = sorted(pitch.get(r["firm_id"], set()))
         all_emails = sorted(set(crawl_emails) | set(pitch_emails))
@@ -67,6 +77,9 @@ def build_rows(db_path: Path) -> list[dict]:
             "sectors": join(d.get("sectors") or []),
             "geographies": join(d.get("geographies") or []),
             "n_team": len(team),
+            "n_team_verified": len(verified),
+            "n_team_unverified": len(unverified),
+            "evidence_scheme": scheme,
             "n_team_linkedin": sum(1 for m in team if m.get("linkedin")),
             "n_team_email": sum(1 for m in team if m.get("email")),
             "emails_crawl": join(crawl_emails),
