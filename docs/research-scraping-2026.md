@@ -521,3 +521,11 @@ No trap produced a false positive; every loss is a miss. The misses, by pattern 
 Items 1 to 3 are the concrete case for a model step, and item 3 is the one where the model
 also has to be held to a precision bar, because it is the shape that invites invented names.
 Item 4 is a small deterministic fix and does not need a model.
+
+### First change measured against the frozen set (11 Dec)
+
+Obfuscated emails ("nora [at] pinewood [dot] vc") are a deterministic fix, not a model job.
+After adding the rule, the frozen eval set went from emails precision 100 % / recall 75 % to
+**precision 100 % / recall 100 %** (4 tp, 0 fp), and the dev set stayed at 100 %/100 %. The
+name recall on that same set did not move (60 %), as expected: the three remaining causes are
+the ones that need context, not another regex.

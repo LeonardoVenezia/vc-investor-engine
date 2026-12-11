@@ -26,6 +26,10 @@ NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
 NAME_CONNECTOR = r"(?:de|da|do|dos|das|del|la|van|von|der|y|e)"
 NAME_LINE = re.compile(rf"^{NAME_TOKEN}(?:\s+(?:(?:{NAME_CONNECTOR})\s+)*{NAME_TOKEN}){{1,4}}$")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# "nora [at] pinewood [dot] vc" -> nora@pinewood.vc
+OBFUSCATED_EMAIL = re.compile(
+    r"([\w.+-]+)\s*(?:\[|\()?\s*(?:at|arroba)\s*(?:\]|\))?\s*([\w-]+(?:\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*[\w-]+)+)",
+    re.IGNORECASE)
 BAD_EMAIL_HOSTS = ("example.com", "sentry.io", "wixpress.com", "domain.com", "email.com")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 # "CEO of Acme Robotics" / "Founder at Bluepeak" is somebody else's team, usually quoted in a
@@ -110,6 +114,11 @@ def extract(text: str) -> dict:
                 cand = cands[-1].strip()
                 role_m = ROLE_RE.search(head[: head.find(cand)] if cand in head else "")
                 team.append({"name": cand, "role": role_m.group(0) if role_m else None})
+        for local, host in OBFUSCATED_EMAIL.findall(line):
+            host = re.sub(r"\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*", ".", host.strip())
+            cand = f"{local}@{host}".lower()
+            if EMAIL_RE.fullmatch(cand) and cand not in emails:
+                emails.append(cand)
         for m in EMAIL_RE.findall(line):
             low = m.lower()
             if low.endswith(IMAGE_EXT) or any(h in low for h in BAD_EMAIL_HOSTS):
