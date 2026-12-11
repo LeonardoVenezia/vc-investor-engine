@@ -26,6 +26,21 @@ NAME_LINE = re.compile(r"^[A-ZÁÉÍÓÚÑÜ][\w'’´-]+(?:\s+[A-ZÁÉÍÓÚÑ�
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 BAD_EMAIL_HOSTS = ("example.com", "sentry.io", "wixpress.com", "domain.com", "email.com")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
+# "CEO of Acme Robotics" / "Founder at Bluepeak" is somebody else's team, usually quoted in a
+# news or portfolio block. It is the one false positive that shows up on real fund pages.
+# "de Inversiones" is a Spanish role, not another company; "de Nimbus AI" is a company.
+ROLE_CONTEXT = {"inversiones", "inversión", "inversion", "operaciones", "finanzas", "tecnología",
+                "tecnologia", "capital", "riesgo", "portafolio", "patrimonio", "negocio", "negocios"}
+EXTERNAL_ROLE = re.compile(r"\b(?:of|at)\s+[A-ZÁÉÍÓÚÑÜ]|\b(?:de|del)\s+([A-ZÁÉÍÓÚÑÜ][\wáéíóúñ]+)", re.UNICODE)
+
+
+def _external(s: str) -> bool:
+    m = EXTERNAL_ROLE.search(s or "")
+    if not m:
+        return False
+    if m.group(1):
+        return m.group(1).lower() not in ROLE_CONTEXT
+    return True
 ROLE_ONLY = re.compile(r"^(?:%s)\b[\w\s&/,-]{0,40}$" % ROLE_RE.pattern, re.I)
 
 
@@ -46,7 +61,10 @@ def _name_ok(s: str) -> bool:
 
 
 def _role_ok(s: str) -> bool:
-    return bool(ROLE_RE.search(s or "")) and len((s or "").split()) <= 6
+    s = s or ""
+    if _external(s):                     # role of somebody at another company
+        return False
+    return bool(ROLE_RE.search(s)) and len(s.split()) <= 6
 
 
 def extract(text: str) -> dict:
@@ -54,6 +72,11 @@ def extract(text: str) -> dict:
     team, emails = [], []
     for i, line in enumerate(lines):
         plain = re.sub(r"\s*<[^>]+>\s*$", "", line)          # drop trailing <url> from anchors
+        if ":" in plain:
+            left, _, right = plain.partition(":")
+            if _role_ok(left.strip()) and _name_ok(right.strip()):
+                team.append({"name": " ".join(right.split()), "role": " ".join(left.split())})
+                continue
         for sep in (",", " - ", " — ", " – "):
             if sep in plain:
                 left, _, right = plain.partition(sep)

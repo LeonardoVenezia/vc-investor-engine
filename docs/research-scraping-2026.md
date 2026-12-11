@@ -479,3 +479,14 @@ the model step, and now there is a number to beat instead of an opinion.
 What this bench does NOT measure: the LLM path itself. It cannot run while extraction runs are
 paused (credential and spend), so the model side of the comparison is the next thing to score
 when a run is authorised, with the same fixtures and the same scoring.
+
+### What the floor does and does not generalise to (11 Dec, same day)
+
+The deterministic extractor scores 100 % precision and 100 % recall on the bench set. That
+number is not trustworthy on its own: the first reserved set (`heldout/`) found two real gaps,
+a Spanish role ("Director de Inversiones") being mistaken for another company, and the
+role-first shape ("Partner: Ana Gil"). Both were fixed, but that set is burned as a fair test.
+
+A second, untouched set (`heldout2/`) then gave: names precision 100 %, recall 75 % (misses
+"J. R. Whitfield", initials with periods), roles 3/3, emails 100 %. That is the honest number
+for the pattern extractor today, and the next gap to close.

@@ -1,0 +1,34 @@
+{
+ "g1_mixed.html": {
+  "people": [
+   [
+    "Ruth Adeyemi",
+    "Partner"
+   ],
+   [
+    "Iker Salaverri",
+    "Socio Director"
+   ]
+  ],
+  "emails": [
+   "media@halcyonpartners.com"
+  ],
+  "not_people": [
+   "Grace Lin"
+  ]
+ },
+ "g2_initials.html": {
+  "people": [
+   [
+    "J. R. Whitfield",
+    "Managing Partner"
+   ],
+   [
+    "Ana Paula Souza",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": []
+ }
+}

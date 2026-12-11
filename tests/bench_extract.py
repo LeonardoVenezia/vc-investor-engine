@@ -25,12 +25,12 @@ def norm(s: str | None) -> str:
     return " ".join(s.lower().replace("’", "'").split()).strip(" .,;:-")
 
 
-def main() -> None:
-    labels = json.loads((FIX / "labels.json").read_text())
+def score(folder: Path) -> None:
+    labels = json.loads((folder / "labels.json").read_text())
     tp_name = fp_name = fn_name = tp_role = fn_role = 0
     tp_mail = fp_mail = fn_mail = 0
     for name, spec in sorted(labels.items()):
-        html = (FIX / name).read_text()
+        html = (folder / name).read_text()
         got = extract(prune_html(html, base_url="https://example.test/"))
         got_names = {norm(p["name"]): norm(p.get("role") or "") for p in got["team"]}
         want = {norm(n): norm(r) for n, r in spec["people"]}
@@ -62,6 +62,15 @@ def main() -> None:
     print("\nPERSONAS (nombre)  ", pr(tp_name, fp_name, fn_name))
     print("ROLES              ", f"{tp_role} correctos, {fn_role} no coinciden")
     print("EMAILS             ", pr(tp_mail, fp_mail, fn_mail))
+
+
+def main() -> None:
+    print("== BANCO ==")
+    score(FIX)
+    for extra in ("heldout", "heldout2"):
+        if (FIX / extra / "labels.json").exists():
+            print(f"\n== RESERVADOS ({extra}) ==")
+            score(FIX / extra)
 
 
 if __name__ == "__main__":
