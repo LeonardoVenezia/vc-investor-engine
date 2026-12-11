@@ -611,3 +611,19 @@ State of the current base, measured: 2.181 rows, **all `legacy`**, 16.981 people
 honest number: the base is auditable, not verified, and the export says so per row instead of
 blending the two. `tests/test_export_evidence.py` covers the split, including the case where a
 model returns a person with no quote.
+
+### Two different kinds of "not verified" (for the next status)
+
+These must never be reported as one number:
+
+1. **No quote saved** (`evidence_scheme = legacy`). The row predates the evidence contract, so
+   there is nothing to check the contact against. We do not know whether the person is right;
+   we know nobody looked. Today: all 2.181 rows.
+2. **A quote that does not back the claim** (`dropped_quote_mismatch` in `keep_evidenced`, or a
+   person kept only because no quote was returned, `evidence_missing`). Here something was
+   checked and failed, which is a different and much more serious signal. Today: zero, because
+   no row has been produced under the contract yet.
+
+A wrong contact is a third category again: the quote supports the name and role, but the person
+is not the fund's team (a portfolio founder in a news item is the classic case, and the section
+check is what catches it). Keeping the three apart is the point of counting them separately.
