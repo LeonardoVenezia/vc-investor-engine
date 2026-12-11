@@ -89,15 +89,19 @@ class PruneTest(unittest.TestCase):
         for word in ("first", "second", "third", "after"):
             self.assertIn(word, text)
 
-    def test_wrapper_class_can_swallow_the_page_unless_fallback_is_used(self):
-        """A wrapper div whose class contains 'menu'/'header' hides the whole page. The
-        aggressive pass is empty; the fallback keeps it. This is what left 367 firms with
-        'empty page' even though their HTML was 150k+ chars."""
-        aggressive = prune_html(WRAPPER_SAMPLE)
-        self.assertLess(len(aggressive), 50)
-        fallback = prune_html(WRAPPER_SAMPLE, drop_boilerplate=False)
-        self.assertIn("Jane Doe, Managing Partner.", fallback)
-        self.assertIn("early stage founders", fallback)
+    def test_wrapper_class_block_is_kept_because_it_is_the_content(self):
+        """A wrapper div whose class contains 'menu'/'header' used to hide the whole page.
+        Now the block is buffered and kept when it is a large share of the page."""
+        text = prune_html(WRAPPER_SAMPLE)
+        self.assertIn("Jane Doe, Managing Partner.", text)
+        self.assertIn("early stage founders", text)
+
+    def test_small_class_matched_block_is_still_dropped(self):
+        html = ("<html><body><div class='site-header'><a href='/'>Home</a><a href='/x'>About</a></div>"
+                "<main><p>" + "Real content about the fund and its team. " * 20 + "</p></main></body></html>")
+        text = prune_html(html)
+        self.assertIn("Real content about the fund", text)
+        self.assertNotIn("About", text)
 
 
 if __name__ == "__main__":

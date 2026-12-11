@@ -424,3 +424,33 @@ pages. Ran `maintain --limit 15` over the earliest-due pages (tier A pages come 
 
 So the loop that detects a fund's team page changing works end to end. Nothing is due again
 before 2027-01-06, which is the intended cadence for a base crawled today.
+
+## 29. Pruning bench and the block-level rule (11 Dec)
+
+`tests/bench_prune.py` scores the pruning step alone, offline, against synthetic HTML fixtures
+with labels: content that must survive ("contenido recuperado") and boilerplate that must not
+leak ("ruido"). It says nothing about whether the LLM then extracts correctly; that is a
+different bench, still missing. Two fixtures live in `tests/fixtures/prune/heldout/` and are
+never scored while iterating, only to judge a proposed change.
+
+Rule before (10 Dec): drop any block whose class matches nav/menu/header/sidebar..., and if the
+filtered text came out under 300 characters, use the unfiltered text instead.
+
+Rule now:
+- a class-matched block is buffered, not dropped, and kept when it is >= 10 % of the page text
+  or when it carries a content signal (a team/about/contact heading, an email, or a
+  `Name Surname, Role` line);
+- the whole-page rescue by character count is gone. It was the reason short pages leaked their
+  entire nav and footer, and the block logic now covers what it was rescuing.
+
+| set | rule | contenido | ruido |
+|---|---|---|---|
+| bench (10 fixtures) | vieja | 13/14 | 7/12 |
+| bench (10 fixtures) | nueva | 14/14 | 0/12 |
+| heldout (2, unseen) | vieja | 3/3 | 1/2 |
+| heldout (2, unseen) | nueva | 3/3 | 0/2 |
+
+The case that motivated it: a team block inside `<aside class="sidebar-team">` on an otherwise
+long page used to be dropped (no rescue, the page was not "almost empty"). Now the block is
+kept because it carries a team heading and a `Name, Role` line, while the nav strip of the same
+page stays out.

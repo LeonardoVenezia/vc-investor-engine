@@ -1,0 +1,19 @@
+{
+ "hold1_long_team.html": {
+  "must_have": [
+   "Elena Prieto, Partner.",
+   "Raul Benitez, Associate."
+  ],
+  "must_not": [
+   "Privacy Policy"
+  ]
+ },
+ "hold2_long_no_team.html": {
+  "must_have": [
+   "founder-led companies"
+  ],
+  "must_not": [
+   "Privacy Policy"
+  ]
+ }
+}

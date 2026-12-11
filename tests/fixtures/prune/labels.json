@@ -1,0 +1,86 @@
+{
+ "case1_clean.html": {
+  "must_have": [
+   "Jane Doe, Managing Partner.",
+   "John Smith, Principal.",
+   "early stage founders"
+  ],
+  "must_not": [
+   "Copyright",
+   "Home"
+  ]
+ },
+ "case2_wrapper_trap.html": {
+  "must_have": [
+   "Ana Ruiz, General Partner.",
+   "Luis Paz, Analyst."
+  ],
+  "must_not": []
+ },
+ "case3_void_in_nav.html": {
+  "must_have": [
+   "Marta Gil, Partner."
+  ],
+  "must_not": [
+   "All rights reserved"
+  ]
+ },
+ "case4_negative_no_team.html": {
+  "must_have": [
+   "We are a growth equity firm."
+  ],
+  "must_not": [
+   "Privacy Policy",
+   "Blog"
+  ]
+ },
+ "case5_team_in_sidebar_class.html": {
+  "must_have": [
+   "Pablo Rey, Founder."
+  ],
+  "must_not": [
+   "Home"
+  ]
+ },
+ "case6_long_clean.html": {
+  "must_have": [
+   "Carla Nunez, Managing Partner.",
+   "Tomas Iriarte, Partner."
+  ],
+  "must_not": [
+   "Privacy Policy",
+   "Portfolio 3"
+  ]
+ },
+ "case7_long_no_team.html": {
+  "must_have": [
+   "founder-led companies"
+  ],
+  "must_not": [
+   "Privacy Policy",
+   "Portfolio 5"
+  ]
+ },
+ "case8_long_wrapper_trap.html": {
+  "must_have": [
+   "Sofia Ledesma, Founder."
+  ],
+  "must_not": [
+   "Privacy Policy"
+  ]
+ },
+ "case9_long_sidebar_team.html": {
+  "must_have": [
+   "Diego Sosa, General Partner."
+  ],
+  "must_not": [
+   "Portfolio 2"
+  ]
+ },
+ "case10_short_team.html": {
+  "must_have": [
+   "Ana Vidal, Partner."
+  ],
+  "must_not": []
+ }
+}
