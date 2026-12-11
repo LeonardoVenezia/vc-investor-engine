@@ -718,7 +718,8 @@ larger than 6 lines (a page section, not a card), the pair is kept but marked
 `pairing_unverified`, because sharing a container says nothing about ownership. The new fixture
 `e18_big_generic_block.html` (6 people inside one `div.content`) produces 6 people, all flagged.
 
-Dev set: 100 % precision, 97 % recall (59 of 61), 59 of 59 with evidence, 6 people flagged as
-unverified pairing. Frozen eval: 13 of 15 (87 %), 0 false positives; its two misses are
+Dev set: 100 % precision, 88 % recall counted strictly (59 of 67; the 8 misses are 2 on the
+two-column page, which abstains, and 6 inside the big generic block, which are kept but flagged),
+65 of 65 with evidence, 6 people flagged as unverified pairing. Frozen eval: 13 of 15 (87 %), 0 false positives; its two misses are
 `v2_prose_only.html`, Marta Quiroga and Ben Ashford, both names in running text. The two-column
 page is in the dev set, not in eval, and the earlier note that mixed them up was wrong.
