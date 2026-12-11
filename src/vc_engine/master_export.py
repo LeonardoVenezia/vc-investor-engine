@@ -59,7 +59,8 @@ def build_rows(db_path: Path) -> list[dict]:
         # are labelled legacy instead of being silently counted as verified.
         scheme = "quote" if any(("evidence" in m or "evidence_missing" in m) for m in team) else "legacy"
         verified = [m for m in team
-                    if scheme == "quote" and m.get("evidence") and not m.get("evidence_missing")]
+                    if scheme == "quote" and m.get("evidence") and not m.get("evidence_missing")
+                    and not m.get("pairing_unverified")]
         # anything without a verified quote is unverified, including every legacy row: those
         # people stay in the row for audit and never count as confirmed team.
         unverified = [m for m in team if m not in verified]

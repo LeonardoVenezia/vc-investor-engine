@@ -37,8 +37,9 @@ class EvidenceTest(unittest.TestCase):
         ]
         kept, stats = keep_evidenced(team, [PAGE])
         self.assertEqual(sorted(m["name"] for m in kept), ["Ana Ruiz", "Luis Paz"])
-        self.assertEqual(stats, {"kept": 1, "dropped_unverifiable": 1, "dropped_quote_mismatch": 0,
-                                 "dropped_wrong_section": 0, "missing_evidence": 1})
+        self.assertEqual(stats, {"kept": 1, "kept_pairing_unverified": 0, "dropped_unverifiable": 1,
+                                 "dropped_quote_mismatch": 0, "dropped_wrong_section": 0,
+                                 "missing_evidence": 1})
 
 
 if __name__ == "__main__":

@@ -335,5 +335,33 @@
   "emails": [],
   "not_people": [],
   "negative_kind": "long_roster"
+ },
+ "e13_columns_shuffled.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "columns_shuffled",
+  "expect": "abstain or unverified: order cannot be trusted"
+ },
+ "e14_columns_missing_role.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "columns_count_mismatch",
+  "expect": "abstain: 3 names, 2 roles"
+ },
+ "e15_columns_with_heading_between.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "columns_heading_between",
+  "expect": "abstain: a heading separates the columns"
+ },
+ "e16_adjacent_unrelated_lists.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "unrelated_lists",
+  "expect": "abstain: hiring list is not a person's role"
  }
 }

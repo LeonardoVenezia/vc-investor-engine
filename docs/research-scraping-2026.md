@@ -649,3 +649,30 @@ evidence. Frozen eval unchanged at 13 of 15 names (87 %), 0 false positives.
 (68 % of the raw HTML instead of 71 %) while keeping one more labelled item and leaking no
 boilerplate. On the held-out fixtures: 2.580 instead of 2.962 characters. Better and cheaper,
 which is the only direction that matters when the model is paid by the token.
+
+## 36. Column pairing is not proof (11 Dec, corrección)
+
+Order-based pairing was tested against four adversarial cases and it does not hold up:
+
+| case | result |
+|---|---|
+| two equal columns, roles shuffled | pairs Ana Ruiz with "Associate" and Beto Salas with "Managing Partner"; the correct pairing is indistinguishable from it |
+| 3 names, 2 roles | used to pair the tail by luck (Elena Paz with "Partner"); now abstains and blocks the adjacent roles |
+| a heading between the columns | abstains |
+| two unrelated adjacent lists (portfolio founders, then roles being hired) | abstains |
+
+The lesson is the one worth writing down: two quotes prove that both texts exist, not that the
+role belongs to that person. So the rule changed:
+
+- a column pair is kept but marked `pairing_unverified`, and it is never counted as verified
+  team, in the bench or in the export;
+- when the name run and the role run do not match in length, the whole run is blocked, so the
+  adjacency fallback cannot pair a name with a role from the other column.
+
+Dev set after the change: 57 of 59 verified people found (97 % recall), 100 % precision, 4 people
+flagged as column-paired and unverified. Frozen eval unchanged: 13 of 15 (87 %), 0 false
+positives. Evidence: 61 of 61.
+
+**Correction on cost.** The character counts in section 35 are a size proxy, not a measured
+token saving: they show how much text reaches the model, and nothing about tokens, caching or
+billing. Calling it "cheaper" was wrong until the provider run measures it.

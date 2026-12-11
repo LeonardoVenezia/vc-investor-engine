@@ -90,6 +90,12 @@ def section_of(text: str, needle: str) -> str:
     return "unknown"
 
 
+def clean_emails(values):
+    from vc_engine.emails import clean_emails as _clean
+
+    return _clean(values)
+
+
 def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
     """The evidence contract, applied to a model's team list.
 
@@ -102,8 +108,9 @@ def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
     would zero out team extraction the first time a model ignores the instruction, and the flag
     measures that instead of hiding it.
     """
-    kept, stats = [], {"kept": 0, "dropped_unverifiable": 0, "dropped_quote_mismatch": 0,
-                       "dropped_wrong_section": 0, "missing_evidence": 0}
+    kept, stats = [], {"kept": 0, "kept_pairing_unverified": 0, "dropped_unverifiable": 0,
+                       "dropped_quote_mismatch": 0, "dropped_wrong_section": 0,
+                       "missing_evidence": 0}
     for m in team:
         if not isinstance(m, dict):
             continue
@@ -131,7 +138,10 @@ def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
             stats["dropped_wrong_section"] += 1
             continue
         kept.append(m)
-        stats["kept"] += 1
+        if m.get("pairing_unverified"):
+            stats["kept_pairing_unverified"] += 1   # kept for audit, never counted as verified
+        else:
+            stats["kept"] += 1
     return kept, stats
 
 

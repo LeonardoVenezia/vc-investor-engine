@@ -108,6 +108,7 @@ def process(firm: dict, conn: sqlite3.Connection, key: str, max_cost: float) -> 
                     results.append(d)
             if results:
                 data = merge(results)
+                data["emails"] = ex.clean_emails(data.get("emails", []))
                 data["team"], data["_evidence"] = ex.keep_evidenced(
                     data.get("team", []), [f.pruned_text for f in pages.values()])
                 row.update(status="done", data=data, pages=list(pages))

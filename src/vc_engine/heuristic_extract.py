@@ -12,6 +12,8 @@ Emails: plain text emails, minus image filenames and vendor noise.
 from __future__ import annotations
 
 import re
+
+from vc_engine.emails import clean_emails
 import unicodedata
 
 ROLE_WORDS = {
@@ -97,7 +99,7 @@ def _role_ok(s: str) -> bool:
     return bool(ROLE_RE.search(_norm(s))) and len(s.split()) <= 6
 
 
-def _column_pairs(lines: list[str]) -> dict[int, str]:
+def _column_pairs(lines: list[str]) -> tuple[dict[int, str], set[int]]:
     """Names stacked in one column and roles stacked in another.
 
     HTML order puts all the names first and then all the roles, so pairing by adjacency
@@ -105,6 +107,7 @@ def _column_pairs(lines: list[str]) -> dict[int, str]:
     roles, pair them in order instead.
     """
     pairs: dict[int, str] = {}
+    blocked: set[int] = set()
     i = 0
     while i < len(lines):
         if _name_ok(lines[i]):
@@ -115,13 +118,22 @@ def _column_pairs(lines: list[str]) -> dict[int, str]:
             while k < len(lines) and _role_ok(lines[k]) and not _name_ok(lines[k]):
                 k += 1
             names, roles = list(range(i, j)), lines[j:k]
+            # Exact counts are required: with 3 names and 2 roles, pairing the tail is a guess.
             if len(names) > 1 and len(names) == len(roles):
                 for idx, role in zip(names, roles):
                     pairs[idx] = role
                 i = k
                 continue
+            if len(names) > 1:
+                # a name run whose role run does not match in length: abstain for the whole
+                # run, and block the adjacent roles too so the fallback rule cannot pair a
+                # name with a role that belongs to somebody else in the other column
+                blocked.update(names)
+                blocked.update(range(j, k))
+                i = max(j, k)
+                continue
         i += 1
-    return pairs
+    return pairs, blocked
 
 
 def extract(text: str) -> dict:
@@ -132,14 +144,19 @@ def extract(text: str) -> dict:
     the contract the model path has to satisfy too, and it is what stops invented names.
     """
     lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
-    column_roles = _column_pairs(lines)
+    column_roles, blocked = _column_pairs(lines)
     team, emails = [], []
     for i, line in enumerate(lines):
         plain = re.sub(r"\s*<[^>]+>\s*$", "", line)          # drop trailing <url> from anchors
+        if i in blocked:
+            continue
         if i in column_roles:
             # the role sits in a different column, so it carries its own quote
+            # Two separate quotes prove both texts exist, not that the role belongs to this
+            # person: order is the only signal here, so the pairing is marked unverified.
             team.append({"name": " ".join(plain.split()), "role": column_roles[i],
-                         "evidence": line, "role_evidence": column_roles[i]})
+                         "evidence": line, "role_evidence": column_roles[i],
+                         "pairing": "column", "pairing_unverified": True})
             continue
         if " | " in plain:
             cells = [c.strip() for c in plain.split("|") if c.strip()]
@@ -194,7 +211,7 @@ def extract(text: str) -> dict:
         if key and key not in seen:
             seen.add(key)
             out.append(p)
-    return {"team": out, "emails": emails}
+    return {"team": out, "emails": clean_emails(emails)}
 
 
 if __name__ == "__main__":  # tiny manual check
