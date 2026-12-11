@@ -583,3 +583,15 @@ Denominator for the frozen set, so the recall number cannot be misread: **15 peo
 across the 10 fixtures, **13 recovered (87 %)**, 0 false positives. The 2 misses are both in
 `v2_prose_only.html`, names in running text with no title and no profile link, which is the case
 reserved for the model.
+
+### Ready to compare, not yet run (11 Dec)
+
+`tests/bench_extract.py --model --api-key-file KEY --folder eval2` scores the model path on the
+same fixtures with the same scoring and the same evidence filter. It refuses to run without an
+explicit key file, so nothing can spend by accident. Cost per run is printed from the same
+per-page estimate the crawler uses (US$0,0011 a page at list price).
+
+Adopting the evidence contract on the data we already hold means re-extracting, because the old
+rows carry no quote: 2.181 pages (~US$2,40 at list price) or only the 1.458 pages that produced
+a team (~US$1,60). Free while the provider's published prices stay at zero, but it is a real
+decision, not a cleanup.

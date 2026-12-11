@@ -14,7 +14,9 @@ Layout
 
 No network, no credentials, no cost.     PYTHONPATH=src python3 tests/bench_extract.py
 """
+import argparse
 import json
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -83,10 +85,58 @@ def report(title: str, t: dict) -> None:
         print("  falsos positivos por tipo de trampa:", t["fp_by_kind"])
 
 
+def model_run(api_key_file: Path, folder: Path, provider: str) -> None:
+    """Score the LLM path on the same fixtures. Costs money, so it only runs on request."""
+    from vc_engine import extract as ex
+
+    ex.use_provider(provider)
+    key = api_key_file.read_text().strip()
+    labels = json.loads((folder / "labels.json").read_text())
+    log: list[dict] = []
+    t = {"name_tp": 0, "name_fp": 0, "name_fn": 0, "role_ok": 0, "role_miss": 0,
+         "mail_tp": 0, "mail_fp": 0, "mail_fn": 0, "people": 0, "evidenced": 0}
+    for name, spec in sorted(labels.items()):
+        text = prune_html((folder / name).read_text(), base_url="https://example.test/")
+        data = ex.extract_page(key, name, text, log) or {}
+        team, stats = ex.keep_evidenced(data.get("team", []), [text])
+        got_names = {norm(p["name"]): norm(p.get("role") or "") for p in team}
+        want = {norm(n): norm(r) for n, r in spec["people"]}
+        hits = [n for n in want if n in got_names]
+        t["name_tp"] += len(hits); t["name_fn"] += len(want) - len(hits)
+        t["name_fp"] += sum(1 for n in got_names if n not in want)
+        for n in hits:
+            if want[n] and want[n] in got_names[n]:
+                t["role_ok"] += 1
+            elif want[n]:
+                t["role_miss"] += 1
+        got_mail = {m.lower() for m in (data.get("emails") or [])}
+        want_mail = {m.lower() for m in spec["emails"]}
+        t["mail_tp"] += len(got_mail & want_mail)
+        t["mail_fp"] += len(got_mail - want_mail)
+        t["mail_fn"] += len(want_mail - got_mail)
+        t["people"] += len(team)
+        t["evidenced"] += sum(1 for p in team if (p.get("evidence") or "") in text)
+        print(f"   {name:30s} personas {len(hits)}/{len(want)}  evidencia {stats}")
+    report(f"MODELO ({provider}) sobre {folder.name}", t)
+    booked = sum(e.get("cost_usd_est", 0) for e in log)
+    print(f"  costo de esta corrida: US${booked:.4f} por {len(labels)} páginas")
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", action="store_true", help="puntúa el camino con IA (gasta: requiere key)")
+    ap.add_argument("--api-key-file", type=Path)
+    ap.add_argument("--provider", default="subq")
+    ap.add_argument("--folder", default="eval2", help="conjunto a puntuar con el modelo")
+    a = ap.parse_args()
     print("Conjunto sintético chico: línea base sobre este banco, no estimación del mundo real.")
     report("DEV (usado para corregir)", score(BASE / "dev", verbose=True))
     report("EVAL (congelado, se puntúa al proponer un cambio)", score(BASE / "eval", verbose=True))
+    if a.model:
+        if not a.api_key_file:
+            print("\n--model necesita --api-key-file: no se ejecuta nada sin credencial explícita.")
+            sys.exit(2)
+        model_run(a.api_key_file, BASE / a.folder, a.provider)
 
 
 if __name__ == "__main__":
