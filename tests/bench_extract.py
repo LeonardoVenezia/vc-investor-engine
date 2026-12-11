@@ -33,10 +33,13 @@ def norm(s: str | None) -> str:
 def score(folder: Path, verbose: bool) -> dict:
     labels = json.loads((folder / "labels.json").read_text())
     t = {"name_tp": 0, "name_fp": 0, "name_fn": 0, "role_ok": 0, "role_miss": 0,
-         "mail_tp": 0, "mail_fp": 0, "mail_fn": 0}
+         "mail_tp": 0, "mail_fp": 0, "mail_fn": 0, "people": 0, "evidenced": 0}
     fp_by_kind: dict[str, int] = {}
     for name, spec in sorted(labels.items()):
-        got = extract(prune_html((folder / name).read_text(), base_url="https://example.test/"))
+        page_text = prune_html((folder / name).read_text(), base_url="https://example.test/")
+        got = extract(page_text)
+        t["people"] += len(got["team"])
+        t["evidenced"] += sum(1 for p in got["team"] if (p.get("evidence") or "") in page_text)
         got_names = {norm(p["name"]): norm(p.get("role") or "") for p in got["team"]}
         want = {norm(n): norm(r) for n, r in spec["people"]}
         hits = [n for n in want if n in got_names]
@@ -75,6 +78,7 @@ def report(title: str, t: dict) -> None:
     print("  nombres ", pr(t["name_tp"], t["name_fp"], t["name_fn"]))
     print(f"  roles    {t['role_ok']} correctos, {t['role_miss']} no coinciden")
     print("  emails  ", pr(t["mail_tp"], t["mail_fp"], t["mail_fn"]))
+    print(f"  evidencia: {t['evidenced']}/{t['people']} personas con su línea de origen verificada en el texto")
     if t["fp_by_kind"]:
         print("  falsos positivos por tipo de trampa:", t["fp_by_kind"])
 

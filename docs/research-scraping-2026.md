@@ -529,3 +529,32 @@ After adding the rule, the frozen eval set went from emails precision 100 % / re
 **precision 100 % / recall 100 %** (4 tp, 0 fp), and the dev set stayed at 100 %/100 %. The
 name recall on that same set did not move (60 %), as expected: the three remaining causes are
 the ones that need context, not another regex.
+
+## 32. Table structure, and the evidence rule (11 Dec)
+
+**Table structure kept.** The pruner used to flatten a `<table>` into one line per cell, so a
+person and their title were only paired by luck of adjacency. A row now comes out as one line
+("Ines Duarte | Partner | Climate"), the extractor reads the cells, and the pairing is
+structural. A header row ("Name | Title | Focus") is not a person and is not taken as one: the
+dev fixture `e9_row_three_cells.html` checks both, and no false positive appears.
+
+**Evidence rule, for prose and for titles the vocabulary does not know.** Every extracted person
+carries `evidence`: the exact source line they were read from. Consumers drop any person whose
+evidence string is not found verbatim in the page text, and `heuristic_extract.extract` applies
+that filter to its own output so the contract is enforced in one place. For the model path the
+rule is the same: the model must return the source line per person, and anything it cannot
+quote is discarded. The practical effect on prose is deliberate: a name mentioned in running
+text with no title and no profile link is *not* extracted today (2 misses on the frozen set),
+because the alternative is inventing people. Prose extraction is exactly the case where a model
+has to earn its place, and the evidence rule is how it will be held to it.
+
+Frozen-set progression of the no-AI extractor, all measured on the same 10 fixtures:
+
+| change | names (P/R) | emails (P/R) | evidence |
+|---|---|---|---|
+| baseline | 100 % / 60 % | 100 % / 75 % | n/a |
+| obfuscated emails | 100 % / 60 % | 100 % / 100 % | n/a |
+| word-boundary roles + external-title fix + vocabulary | 100 % / 87 % | 100 % / 100 % | n/a |
+| table rows + evidence field | 100 % / 87 % | 100 % / 100 % | 13/13 |
+
+`eval2/` (5 fixtures) stays untouched for the final comparison against the model.

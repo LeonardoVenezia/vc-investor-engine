@@ -63,6 +63,10 @@ class _Pruner(HTMLParser):
         self.block_signals = block_signals
         # Text of a class-matched block is buffered, not dropped: at the end we keep it when it
         # is big enough to be content (a team list inside a "sidebar" wrapper) instead of chrome.
+        # table rows are kept as one line ("name | role"): the pairing of a person with their
+        # title is structural information that flattening throws away.
+        self._row: list[str] | None = None
+        self._cell: list[str] | None = None
         self._buf: list[str] | None = None
         self._buf_depth = 0
         self._buf_signal = False
@@ -77,6 +81,10 @@ class _Pruner(HTMLParser):
         return bool(self._supp) and self._supp[-1]
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "tr":
+            self._row = []
+        elif tag in ("td", "th"):
+            self._cell = []
         if tag in self.VOID:
             return
         parent = self._suppressed()
@@ -105,6 +113,18 @@ class _Pruner(HTMLParser):
             self.parts.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in ("td", "th") and self._cell is not None:
+            cell = " ".join(" ".join(self._cell).split())
+            if self._row is not None:
+                self._row.append(cell)
+            self._cell = None
+            return
+        if tag == "tr" and self._row is not None:
+            cells = [c for c in self._row if c]
+            if cells:
+                self.parts.append("\n" + " | ".join(cells) + "\n")
+            self._row = None
+            return
         if self._buf is not None:
             self._buf_depth -= 1
             if tag in ("h1", "h2", "h3", "h4") and self._buf_heading:
@@ -142,6 +162,9 @@ class _Pruner(HTMLParser):
             self.parts.append("\n")
 
     def handle_data(self, data: str) -> None:
+        if self._cell is not None:
+            self._cell.append(data)
+            return
         if self._buf is not None:
             self._buf.append(data)
             if self._buf_heading and BLOCK_SIGNAL_HEADING.search(data):

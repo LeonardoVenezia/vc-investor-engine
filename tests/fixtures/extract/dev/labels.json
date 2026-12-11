@@ -115,5 +115,24 @@
    "Maria Lopez",
    "David Chen"
   ]
+ },
+ "e9_row_three_cells.html": {
+  "people": [
+   [
+    "Ines Duarte",
+    "Partner"
+   ],
+   [
+    "Owen Blake",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Name",
+   "Title",
+   "Focus"
+  ],
+  "negative_kind": "table_header"
  }
 }

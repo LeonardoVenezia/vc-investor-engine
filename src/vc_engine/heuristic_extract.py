@@ -20,8 +20,12 @@ ROLE_WORDS = {
     "investment director", "founder", "co-founder", "ceo", "cto", "coo", "cfo", "chairman",
     "head", "chief", "vice president", "vp", "socio", "socia", "directora", "director general",
     "analista", "gerente", "presidente",
+    # titles funds invent that still show up as a short role line
+    "lead", "manager", "entrepreneur in residence", "investor",
+    "venture partner", "platform", "talent", "operations", "finance",
 }
-ROLE_RE = re.compile("|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True)), re.I)
+ROLE_RE = re.compile(
+    r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True)) + r")\b", re.I)
 NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
 NAME_CONNECTOR = r"(?:de|da|do|dos|das|del|la|van|von|der|y|e)"
 NAME_LINE = re.compile(rf"^{NAME_TOKEN}(?:\s+(?:(?:{NAME_CONNECTOR})\s+)*{NAME_TOKEN}){{1,4}}$")
@@ -34,7 +38,10 @@ BAD_EMAIL_HOSTS = ("example.com", "sentry.io", "wixpress.com", "domain.com", "em
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 # "CEO of Acme Robotics" / "Founder at Bluepeak" is somebody else's team, usually quoted in a
 # news or portfolio block. It is the one false positive that shows up on real fund pages.
-# "de Inversiones" is a Spanish role, not another company; "de Nimbus AI" is a company.
+# Only the titles that news and portfolio blocks actually use for somebody else's team.
+# "Head of Platform" or "Director de Inversiones" are our own roles and must survive.
+EXTERNAL_HEADS = {"ceo", "cto", "coo", "cfo", "founder", "co-founder", "cofounder", "president",
+                  "chairman", "chief"}
 ROLE_CONTEXT = {"inversiones", "inversión", "inversion", "operaciones", "finanzas", "tecnología",
                 "tecnologia", "capital", "riesgo", "portafolio", "patrimonio", "negocio", "negocios"}
 EXTERNAL_ROLE = re.compile(
@@ -42,6 +49,10 @@ EXTERNAL_ROLE = re.compile(
 
 
 def _external(s: str) -> bool:
+    n = _norm(s)
+    head = n.split()[0].strip(",") if n.split() else ""
+    if head not in EXTERNAL_HEADS:
+        return False
     m = EXTERNAL_ROLE.search(s or "")
     if not m:
         return False
@@ -86,26 +97,41 @@ def _role_ok(s: str) -> bool:
 
 
 def extract(text: str) -> dict:
+    """Return {"team": [{"name", "role", "evidence"}], "emails": [...]}.
+
+    `evidence` is the exact source line a person was read from. Every consumer must require it:
+    a person whose evidence string is not found verbatim in the page text is dropped. That is
+    the contract the model path has to satisfy too, and it is what stops invented names.
+    """
     lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
     team, emails = [], []
     for i, line in enumerate(lines):
         plain = re.sub(r"\s*<[^>]+>\s*$", "", line)          # drop trailing <url> from anchors
+        if " | " in plain:
+            cells = [c.strip() for c in plain.split("|") if c.strip()]
+            for i, c in enumerate(cells):
+                if _name_ok(c):
+                    role = next((x for x in cells[i + 1:] if _role_ok(x)), None)
+                    team.append({"name": " ".join(c.split()), "role": " ".join(role.split()) if role else None,
+                                 "evidence": line})
+                    break
+            continue
         if ":" in plain:
             left, _, right = plain.partition(":")
             if _role_ok(left.strip()) and _name_ok(right.strip()):
-                team.append({"name": " ".join(right.split()), "role": " ".join(left.split())})
+                team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
                 continue
         for sep in (",", " - ", " — ", " – "):
             if sep in plain:
                 left, _, right = plain.partition(sep)
                 if _name_ok(left) and _role_ok(right):
-                    team.append({"name": " ".join(left.split()), "role": " ".join(right.split())})
+                    team.append({"name": " ".join(left.split()), "role": " ".join(right.split()), "evidence": line})
                 break
         else:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
-                    team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split())})
+                    team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split()), "evidence": line})
         if "linkedin.com/in/" in line:
             # "and our analyst Tom Lee <https://linkedin.com/in/tom-lee>" -> Tom Lee
             head = line.split("<")[0]
@@ -113,7 +139,7 @@ def extract(text: str) -> dict:
             if cands:
                 cand = cands[-1].strip()
                 role_m = ROLE_RE.search(head[: head.find(cand)] if cand in head else "")
-                team.append({"name": cand, "role": role_m.group(0) if role_m else None})
+                team.append({"name": cand, "role": role_m.group(0) if role_m else None, "evidence": line})
         for local, host in OBFUSCATED_EMAIL.findall(line):
             host = re.sub(r"\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*", ".", host.strip())
             cand = f"{local}@{host}".lower()
@@ -125,6 +151,7 @@ def extract(text: str) -> dict:
                 continue
             if low not in emails:
                 emails.append(low)
+    team = [p for p in team if (p.get("evidence") or "") in text]
     seen, out = set(), []
     for p in team:
         key = _norm(p["name"])
