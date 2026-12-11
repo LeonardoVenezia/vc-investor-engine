@@ -108,6 +108,8 @@ def process(firm: dict, conn: sqlite3.Connection, key: str, max_cost: float) -> 
                     results.append(d)
             if results:
                 data = merge(results)
+                data["team"], data["_evidence"] = ex.keep_evidenced(
+                    data.get("team", []), [f.pruned_text for f in pages.values()])
                 row.update(status="done", data=data, pages=list(pages))
             elif pages:
                 row.update(status="extract_failed", note="no valid JSON after retry")

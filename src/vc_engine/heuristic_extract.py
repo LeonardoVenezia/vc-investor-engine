@@ -131,7 +131,9 @@ def extract(text: str) -> dict:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
-                    team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split()), "evidence": line})
+                    # the role is on the next line, so the quote has to cover both lines
+                    team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
+                                 "evidence": line + "\n" + lines[i + 1]})
         if "linkedin.com/in/" in line:
             # "and our analyst Tom Lee <https://linkedin.com/in/tom-lee>" -> Tom Lee
             head = line.split("<")[0]

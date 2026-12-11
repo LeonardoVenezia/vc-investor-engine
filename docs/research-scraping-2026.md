@@ -558,3 +558,28 @@ Frozen-set progression of the no-AI extractor, all measured on the same 10 fixtu
 | table rows + evidence field | 100 % / 87 % | 100 % / 100 % | 13/13 |
 
 `eval2/` (5 fixtures) stays untouched for the final comparison against the model.
+
+## 33. The evidence contract, applied to the model path (11 Dec)
+
+The quote has to do four things, not one (`extract.keep_evidenced`):
+
+1. appear verbatim in the page text (an invented quote is dropped);
+2. contain the person's name;
+3. contain the role being claimed, when one is claimed;
+4. not sit under a news, press, portfolio, advisor or board heading.
+
+Each rejection reason is counted separately (`dropped_unverifiable`, `dropped_quote_mismatch`,
+`dropped_wrong_section`), so a model that starts inventing quotes shows up as a number rather
+than as quietly cleaner data. A person returned with no quote at all is kept and flagged
+`evidence_missing`, because dropping them all would zero out team extraction the first time a
+model ignores the instruction.
+
+The production prompt now asks for `evidence` on every team member, and `crawl_run` applies the
+filter with the fetched page texts. The rule also caught its own over-strictness during
+development: when a name and its role sit on two lines, the quote has to cover both, otherwise a
+legitimate person is rejected for a role that is in fact on the page.
+
+Denominator for the frozen set, so the recall number cannot be misread: **15 people expected**
+across the 10 fixtures, **13 recovered (87 %)**, 0 false positives. The 2 misses are both in
+`v2_prose_only.html`, names in running text with no title and no profile link, which is the case
+reserved for the model.

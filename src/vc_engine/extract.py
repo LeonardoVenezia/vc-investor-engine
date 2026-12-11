@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import time
 import urllib.error
@@ -50,11 +51,86 @@ Reply with ONLY a JSON object, no markdown, with exactly these keys:
 - "stages": list of strings (e.g. "pre-seed", "seed", "Series A")
 - "sectors": list of strings
 - "geographies": list of strings (where they invest, not where companies sit)
-- "team": list of objects {"name": string, "role": string or null, "linkedin": string or null, "email": string or null}
+- "team": list of objects {"name": string, "role": string or null, "linkedin": string or null, "email": string or null, "evidence": string}
 - "emails": list of strings (any contact emails on the page)
 - "contact_url": string or null (absolute URL of a contact/apply page linked from the page)
 Rules: use only what the page literally says; never guess names, emails or URLs;
-empty list or null when absent; team only for people presented as the fund's own team."""
+empty list or null when absent; team only for people presented as the fund's own team.
+"evidence" must be the exact line of the page you read the person from, copied verbatim.
+A person you cannot quote a line for does not go in the list. People quoted in news items or
+listed as portfolio or advisor names are not the fund's team."""
+
+def _norm_ev(s: str) -> str:
+    import unicodedata
+
+    s = unicodedata.normalize("NFKD", s or "")
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return " ".join(s.lower().split())
+
+
+# Sections whose people are not the fund's own investment team.
+NON_TEAM_SECTION = re.compile(
+    r"news|press|portfolio|companies|board|advisor|adviser|noticias|notícias|conselho|"
+    r"conselho consultivo|speaking|events|blog", re.IGNORECASE)
+TEAM_SECTION = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are", re.IGNORECASE)
+
+
+def section_of(text: str, needle: str) -> str:
+    """Return the heading a quoted line sits under ('team', 'news', 'portfolio', 'board', ...)."""
+    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+    heading = ""
+    for ln in lines:
+        if len(ln.split()) <= 5 and " | " not in ln:
+            if TEAM_SECTION.search(ln):
+                heading = "team"
+            elif NON_TEAM_SECTION.search(ln):
+                heading = _norm_ev(NON_TEAM_SECTION.search(ln).group(0))
+        if needle and needle in ln:
+            return heading or "unknown"
+    return "unknown"
+
+
+def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
+    """The evidence contract, applied to a model's team list.
+
+    A person survives only when all of this holds:
+      1. the quoted line appears verbatim in the page text (not invented);
+      2. the quote contains the person's name;
+      3. if a role is claimed, the quote contains that role;
+      4. the quote does not sit under a news, portfolio, advisor or board heading.
+    A person with no quote at all is kept but flagged: dropping every member without evidence
+    would zero out team extraction the first time a model ignores the instruction, and the flag
+    measures that instead of hiding it.
+    """
+    kept, stats = [], {"kept": 0, "dropped_unverifiable": 0, "dropped_quote_mismatch": 0,
+                       "dropped_wrong_section": 0, "missing_evidence": 0}
+    for m in team:
+        if not isinstance(m, dict):
+            continue
+        ev = (m.get("evidence") or "").strip()
+        if not ev:
+            kept.append({**m, "evidence_missing": True})
+            stats["missing_evidence"] += 1
+            continue
+        page = next((t for t in page_texts if ev in t), None)
+        if page is None:
+            stats["dropped_unverifiable"] += 1
+            continue
+        nev = _norm_ev(ev)
+        if _norm_ev(m.get("name") or "") not in nev:
+            stats["dropped_quote_mismatch"] += 1
+            continue
+        role = _norm_ev(m.get("role") or "")
+        if role and role not in nev:
+            stats["dropped_quote_mismatch"] += 1
+            continue
+        if section_of(page, ev) not in ("team", "unknown"):
+            stats["dropped_wrong_section"] += 1
+            continue
+        kept.append(m)
+        stats["kept"] += 1
+    return kept, stats
+
 
 INVESTOR_TYPES = {"venture_capital", "private_equity", "wealth_management", "family_office",
                   "angel_or_syndicate", "corporate_vc", "other", "unknown"}
