@@ -22,7 +22,9 @@ ROLE_WORDS = {
     "analista", "gerente", "presidente",
 }
 ROLE_RE = re.compile("|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True)), re.I)
-NAME_LINE = re.compile(r"^[A-ZÁÉÍÓÚÑÜ][\w'’´-]+(?:\s+[A-ZÁÉÍÓÚÑÜ][\w'’´.-]+){1,3}$")
+NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
+NAME_CONNECTOR = r"(?:de|da|do|dos|das|del|la|van|von|der|y|e)"
+NAME_LINE = re.compile(rf"^{NAME_TOKEN}(?:\s+(?:(?:{NAME_CONNECTOR})\s+)*{NAME_TOKEN}){{1,4}}$")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 BAD_EMAIL_HOSTS = ("example.com", "sentry.io", "wixpress.com", "domain.com", "email.com")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
@@ -31,7 +33,8 @@ IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 # "de Inversiones" is a Spanish role, not another company; "de Nimbus AI" is a company.
 ROLE_CONTEXT = {"inversiones", "inversión", "inversion", "operaciones", "finanzas", "tecnología",
                 "tecnologia", "capital", "riesgo", "portafolio", "patrimonio", "negocio", "negocios"}
-EXTERNAL_ROLE = re.compile(r"\b(?:of|at)\s+[A-ZÁÉÍÓÚÑÜ]|\b(?:de|del)\s+([A-ZÁÉÍÓÚÑÜ][\wáéíóúñ]+)", re.UNICODE)
+EXTERNAL_ROLE = re.compile(
+    r"\b(?:of|at)\s+[A-ZÁÉÍÓÚÑÜ]|\b(?:de|del|da|do|dos|das)\s+([A-ZÁÉÍÓÚÑÜ][\wáéíóúñãõç]+)", re.UNICODE)
 
 
 def _external(s: str) -> bool:
@@ -50,12 +53,22 @@ def _norm(s: str) -> str:
     return " ".join(s.lower().replace("’", "'").split()).strip(" .,;:-")
 
 
+# Headings are capitalised like names ("Our Team"), so they need an explicit stop list.
+NAME_STOP = {"team", "people", "about", "contact", "portfolio", "equipo", "nosotros", "contacto",
+             "equipe", "time", "leadership", "liderazgo", "firm", "fund", "company", "fondo",
+             "home", "inicio", "news", "noticias", "notícias", "careers", "carreras"}
+
+
 def _name_ok(s: str) -> bool:
     s = s.strip()
     if not NAME_LINE.match(s):
         return False
     words = s.split()
-    if len(words) < 2 or len(words) > 4:
+    if len(words) < 2 or len(words) > 6:
+        return False
+    if any(_norm(w).strip(".") in NAME_STOP for w in words):
+        return False
+    if ROLE_RE.search(_norm(s)):
         return False
     return not ROLE_RE.fullmatch(s)
 
@@ -64,7 +77,8 @@ def _role_ok(s: str) -> bool:
     s = s or ""
     if _external(s):                     # role of somebody at another company
         return False
-    return bool(ROLE_RE.search(s)) and len(s.split()) <= 6
+    # accents are stripped before matching so "Sócio" hits the role list
+    return bool(ROLE_RE.search(_norm(s))) and len(s.split()) <= 6
 
 
 def extract(text: str) -> dict:
@@ -86,7 +100,7 @@ def extract(text: str) -> dict:
         else:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
-                if ROLE_ONLY.match(nxt) and not _name_ok(nxt):
+                if _role_ok(nxt) and not _name_ok(nxt):
                     team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split())})
         if "linkedin.com/in/" in line:
             # "and our analyst Tom Lee <https://linkedin.com/in/tom-lee>" -> Tom Lee

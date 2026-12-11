@@ -1,0 +1,71 @@
+{
+ "w1_hyphen_roles.html": {
+  "people": [
+   [
+    "Nina Okafor",
+    "Managing Partner"
+   ],
+   [
+    "Peter Lund",
+    "Venture Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "w2_grid_cards.html": {
+  "people": [
+   [
+    "Camila Restrepo",
+    "Partner"
+   ],
+   [
+    "Owen Price",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "w3_mixed_negative.html": {
+  "people": [
+   [
+    "Grace Kim",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Juno Labs"
+  ],
+  "negative_kind": "portfolio_news"
+ },
+ "w4_no_email_anywhere.html": {
+  "people": [
+   [
+    "Marco Bianchi",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "w5_accents_and_initials.html": {
+  "people": [
+   [
+    "M.\u00aa Jos\u00e9 Ibarra",
+    "Socia"
+   ],
+   [
+    "\u00cd\u00f1igo Echeverr\u00eda",
+    "Director"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ }
+}

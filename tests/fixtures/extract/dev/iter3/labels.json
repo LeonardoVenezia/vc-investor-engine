@@ -1,0 +1,38 @@
+{
+ "k1_initials_compound.html": {
+  "people": [
+   [
+    "J. R. Whitfield",
+    "Managing Partner"
+   ],
+   [
+    "Ana de la Cruz",
+    "Partner"
+   ],
+   [
+    "Luis Miguel Ferrer-Soto",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": []
+ },
+ "k2_portuguese.html": {
+  "people": [
+   [
+    "Jo\u00e3o Silva",
+    "S\u00f3cio"
+   ],
+   [
+    "Beatriz Nunes",
+    "Analista"
+   ]
+  ],
+  "emails": [
+   "contato@atlanticosul.com.br"
+  ],
+  "not_people": [
+   "Carlos Melo"
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "m1_headings.html": {
+  "people": [
+   [
+    "Priya Raman",
+    "Managing Partner"
+   ],
+   [
+    "Owen Blake",
+    "Partner"
+   ]
+  ],
+  "emails": [
+   "hello@corvuspartners.com"
+  ],
+  "not_people": [
+   "Who we are",
+   "Leadership",
+   "Contact"
+  ]
+ },
+ "m2_portuguese_team.html": {
+  "people": [
+   [
+    "Renata Alves",
+    "S\u00f3cia"
+   ],
+   [
+    "Tiago Moraes",
+    "Analista"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Helena Duarte",
+   "Nosso time"
+  ]
+ }
+}

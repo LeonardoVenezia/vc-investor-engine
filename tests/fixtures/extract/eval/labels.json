@@ -1,0 +1,148 @@
+{
+ "v1_table_grid.html": {
+  "people": [
+   [
+    "Elena Marsh",
+    "Partner"
+   ],
+   [
+    "Victor Hale",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "v2_prose_only.html": {
+  "people": [
+   [
+    "Marta Quiroga",
+    null
+   ],
+   [
+    "Ben Ashford",
+    null
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "prose_no_role"
+ },
+ "v3_board_vs_team.html": {
+  "people": [
+   [
+    "Dana Whitmore",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Robert Klein",
+   "Susan Vega"
+  ],
+  "negative_kind": "advisor_section"
+ },
+ "v4_obfuscated_email.html": {
+  "people": [
+   [
+    "Nora Feld",
+    "Partner"
+   ]
+  ],
+  "emails": [
+   "nora@pinewood.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "obfuscated_email"
+ },
+ "v5_bullets.html": {
+  "people": [
+   [
+    "Iris Cole",
+    "Managing Partner"
+   ],
+   [
+    "Sam Ortiz",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "v6_duplicate_mentions.html": {
+  "people": [
+   [
+    "Alex Turner",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "duplicate"
+ },
+ "v7_no_team_at_all.html": {
+  "people": [],
+  "emails": [
+   "info@quietharbor.vc"
+  ],
+  "not_people": [
+   "We write first cheques"
+  ],
+  "negative_kind": "no_team"
+ },
+ "v8_news_and_portfolio.html": {
+  "people": [
+   [
+    "Hugo Marin",
+    "Partner"
+   ]
+  ],
+  "emails": [
+   "press@stonebridge.vc"
+  ],
+  "not_people": [
+   "Clara Diaz",
+   "Lumen Health",
+   "Orbit Freight"
+  ],
+  "negative_kind": "portfolio_news"
+ },
+ "v9_titles_in_spanish.html": {
+  "people": [
+   [
+    "Valentina Rossi",
+    "Socia Fundadora"
+   ],
+   [
+    "Mat\u00edas Ferraro",
+    "Analista de Inversiones"
+   ]
+  ],
+  "emails": [
+   "hola@rioclaro.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "v10_roles_not_in_vocab.html": {
+  "people": [
+   [
+    "Rita Solano",
+    "Entrepreneur in Residence"
+   ],
+   [
+    "Ken Adebayo",
+    "Head of Platform"
+   ],
+   [
+    "Jo Park",
+    "Talent Lead"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "role_not_in_vocab"
+ }
+}

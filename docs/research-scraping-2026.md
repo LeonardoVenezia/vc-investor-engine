@@ -490,3 +490,34 @@ role-first shape ("Partner: Ana Gil"). Both were fixed, but that set is burned a
 A second, untouched set (`heldout2/`) then gave: names precision 100 %, recall 75 % (misses
 "J. R. Whitfield", initials with periods), roles 3/3, emails 100 %. That is the honest number
 for the pattern extractor today, and the next gap to close.
+
+## 31. Extraction baseline on a frozen synthetic set (11 Dec)
+
+The extraction bench is now split so the numbers mean something:
+`tests/fixtures/extract/dev/` holds the cases used while iterating (`dev/iter1..iter4` were
+burned that way), and `tests/fixtures/extract/eval/` is a frozen set of 10 fixtures with
+format variety and traps: table grid, prose without roles, board-of-advisors section,
+obfuscated email, bullets, duplicate mentions, a page with no team at all, portfolio and news
+mentions, Spanish titles, and roles outside the vocabulary. `eval2/` exists and is untouched.
+
+Baseline of the no-AI extractor, scored once on the frozen set:
+
+| field | precision | recall |
+|---|---|---|
+| people (name) | 100 % (9 tp, 0 fp) | 60 % (6 fn) |
+| role matches the label | 9 of 9 | - |
+| emails | 100 % (3 tp, 0 fp) | 75 % (1 fn) |
+
+No trap produced a false positive; every loss is a miss. The misses, by pattern limitation:
+
+1. **Roles outside the vocabulary** (3 of 6 misses): "Entrepreneur in Residence", "Head of
+   Platform", "Talent Lead". A word list will always lag the titles funds invent.
+2. **Name and role in separate table cells** (1 miss): the pair never appears on one line.
+3. **Names only in prose** (2 misses): "led by Marta Quiroga and supported by Ben Ashford".
+   Recovering these means deciding which nouns are people, which is also where false
+   positives would come from.
+4. **Obfuscated email** (1 email miss): "nora [at] pinewood [dot] vc".
+
+Items 1 to 3 are the concrete case for a model step, and item 3 is the one where the model
+also has to be held to a precision bar, because it is the shape that invites invented names.
+Item 4 is a small deterministic fix and does not need a model.
