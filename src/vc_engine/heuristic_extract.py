@@ -136,33 +136,38 @@ def _column_pairs(lines: list[str]) -> tuple[dict[int, str], set[int]]:
     return pairs, blocked
 
 
-def extract(text: str) -> dict:
-    """Return {"team": [{"name", "role", "evidence"}], "emails": [...]}.
+def _blocks(text: str) -> list[list[str]]:
+    """Split the pruned text on blank lines: one list of lines per visual block."""
+    blocks, cur = [], []
+    for ln in text.split("\n"):
+        ln = ln.strip()
+        if ln:
+            cur.append(ln)
+        elif cur:
+            blocks.append(cur); cur = []
+    if cur:
+        blocks.append(cur)
+    return blocks
 
-    `evidence` is the exact source line a person was read from. Every consumer must require it:
-    a person whose evidence string is not found verbatim in the page text is dropped. That is
-    the contract the model path has to satisfy too, and it is what stops invented names.
-    """
-    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+
+def _extract_block(lines: list[str]) -> tuple[list[dict], list[str]]:
     column_roles, blocked = _column_pairs(lines)
-    team, emails = [], []
+    team: list[dict] = []
+    emails: list[str] = []
     for i, line in enumerate(lines):
-        plain = re.sub(r"\s*<[^>]+>\s*$", "", line)          # drop trailing <url> from anchors
+        plain = re.sub(r"\s*<[^>]+>\s*$", "", line)
         if i in blocked:
             continue
         if i in column_roles:
-            # the role sits in a different column, so it carries its own quote
-            # Two separate quotes prove both texts exist, not that the role belongs to this
-            # person: order is the only signal here, so the pairing is marked unverified.
             team.append({"name": " ".join(plain.split()), "role": column_roles[i],
                          "evidence": line, "role_evidence": column_roles[i],
                          "pairing": "column", "pairing_unverified": True})
             continue
         if " | " in plain:
             cells = [c.strip() for c in plain.split("|") if c.strip()]
-            for i, c in enumerate(cells):
+            for j, c in enumerate(cells):
                 if _name_ok(c):
-                    role = next((x for x in cells[i + 1:] if _role_ok(x)), None)
+                    role = next((x for x in cells[j + 1:] if _role_ok(x)), None)
                     team.append({"name": " ".join(c.split()), "role": " ".join(role.split()) if role else None,
                                  "evidence": line})
                     break
@@ -172,7 +177,7 @@ def extract(text: str) -> dict:
             if _role_ok(left.strip()) and _name_ok(right.strip()):
                 team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
                 continue
-        for sep in (",", " - ", " — ", " – "):
+        for sep in (",", " - ", " \u2014 ", " \u2013 "):
             if sep in plain:
                 left, _, right = plain.partition(sep)
                 if _name_ok(left) and _role_ok(right):
@@ -182,13 +187,11 @@ def extract(text: str) -> dict:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
-                    # the role is on the next line, so the quote has to cover both lines
                     team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
                                  "evidence": line + "\n" + lines[i + 1]})
         if "linkedin.com/in/" in line:
-            # "and our analyst Tom Lee <https://linkedin.com/in/tom-lee>" -> Tom Lee
             head = line.split("<")[0]
-            cands = re.findall(r"[A-ZÁÉÍÓÚÑÜ][\w'’-]+(?:\s+[A-ZÁÉÍÓÚÑÜ][\w'’-]+){1,3}", head)
+            cands = re.findall(r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+(?:\s+[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+){1,3}", head)
             if cands:
                 cand = cands[-1].strip()
                 role_m = ROLE_RE.search(head[: head.find(cand)] if cand in head else "")
@@ -204,6 +207,22 @@ def extract(text: str) -> dict:
                 continue
             if low not in emails:
                 emails.append(low)
+    return team, emails
+
+
+def extract(text: str) -> dict:
+    """Return {"team": [{"name", "role", "evidence"}], "emails": [...]}.
+
+    Each visual block is read on its own: a name and a role only belong together when they sit
+    in the same block. `evidence` is the exact source line, and any consumer drops a person whose
+    quote is not in the page text.
+    """
+    team: list[dict] = []
+    emails: list[str] = []
+    for block in _blocks(text):
+        t, e = _extract_block(block)
+        team += t
+        emails += e
     team = [p for p in team if (p.get("evidence") or "") in text]
     seen, out = set(), []
     for p in team:

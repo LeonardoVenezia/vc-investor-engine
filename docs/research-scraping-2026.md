@@ -676,3 +676,30 @@ positives. Evidence: 61 of 61.
 **Correction on cost.** The character counts in section 35 are a size proxy, not a measured
 token saving: they show how much text reaches the model, and nothing about tokens, caching or
 billing. Calling it "cheaper" was wrong until the provider run measures it.
+
+## 37. Same-block pairing: the fix the objection actually asked for (11 Dec)
+
+Two quotes prove both texts exist, not that they belong together. So the pruner now keeps
+**visual block boundaries** (a container closing emits a block separator), and the extractor
+pairs a name with a role only when both sit in the same block.
+
+| case | before | now |
+|---|---|---|
+| name in `<h3>`, role in the next `<p>`, same `<div>` | paired (verified) | paired (verified) |
+| two equal columns, roles in the other column | paired by order, wrong | **abstains** |
+| two equal columns, roles shuffled | paired by order, wrong | **abstains** |
+| 3 names, 2 roles | paired the tail by luck | abstains |
+| heading between the columns | abstains | abstains |
+| two unrelated adjacent lists | paired | abstains |
+
+Dev set: 100 % precision, 97 % recall (57 of 59), 0 unverified pairings, 57 of 57 with verified
+evidence. Frozen eval unchanged at 13 of 15 (87 %), 0 false positives. The two misses are the
+two-column page, where the extractor now says nothing instead of guessing.
+
+**Tried and reverted:** emitting name-only people for column layouts. The firm's own name in the
+`<h1>` is name-shaped, so precision fell to 81 % on dev and 72 % on the frozen set. Making that
+safe needs a team-section signal for name-only blocks, which is the next piece of work, not
+something to ship because it raises recall.
+
+The pruned text format changed (block separators), so page content hashes will change on the next
+pass; no data was regenerated or uploaded for this.

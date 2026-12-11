@@ -22,6 +22,12 @@ SKIP_CLASSES = re.compile(
     re.IGNORECASE,
 )
 TAG_SKIP = {"nav", "footer"}  # boilerplate by definition, class or not
+# Closing one of these ends a visual block: two lines inside the same block belong together,
+# two lines in different blocks do not. That is the difference between "Ana Ruiz" followed by
+# her role and "Ana Ruiz" followed by a role that belongs to somebody else's column.
+LINE_BREAK = "\x01"   # a new line inside the same block
+BLOCK_BREAK = "\x02"  # end of a visual block
+CONTAINER_TAGS = {"div", "section", "article", "li", "tr", "td", "th", "aside", "header", "footer"}
 BLOCK_TAGS = {
     "p", "div", "section", "article", "main", "li", "ul", "ol", "table", "tr",
     "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "td", "th",
@@ -110,7 +116,7 @@ class _Pruner(HTMLParser):
             self._anchor_href = dict(attrs).get("href") or None
             self._anchor_text = []
         elif tag in BLOCK_TAGS:
-            self.parts.append("\n")
+            self.parts.append(LINE_BREAK)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("td", "th") and self._cell is not None:
@@ -158,8 +164,10 @@ class _Pruner(HTMLParser):
                 self.parts.append(text)
             self._anchor_href = None
             self._anchor_text = []
+        elif tag in CONTAINER_TAGS:
+            self.parts.append(BLOCK_BREAK)
         elif tag in BLOCK_TAGS:
-            self.parts.append("\n")
+            self.parts.append(LINE_BREAK)
 
     def handle_data(self, data: str) -> None:
         if self._cell is not None:
@@ -195,8 +203,19 @@ def prune_html(html: str, base_url: str | None = None, drop_boilerplate: bool = 
         parser.feed(html)
         parser.close()
         text = unescape("".join(parser.parts))
-        lines = [" ".join(line.split()) for line in text.split("\n")]
-        out = "\n".join(line for line in lines if line)
+        # adjacent block tags emit a break on both open and close; collapse those first, then
+        # turn a container boundary into a blank line (the block separator)
+        text = re.sub(re.escape(LINE_BREAK) + "+", LINE_BREAK, text)
+        text = text.replace(BLOCK_BREAK, LINE_BREAK * 2)
+        lines = [" ".join(line.split()) for line in text.split(LINE_BREAK)]
+        # blank lines are block separators and are kept (one at most)
+        kept: list[str] = []
+        for ln in lines:
+            if ln:
+                kept.append(ln)
+            elif kept and kept[-1] != "":
+                kept.append("")
+        out = "\n".join(kept).strip()
         return _absolutize(out, base_url) if base_url else out
 
     full = run(False)
