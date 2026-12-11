@@ -22,6 +22,7 @@ ROLE_WORDS = {
     "analista", "gerente", "presidente",
     # titles funds invent that still show up as a short role line
     "lead", "manager", "entrepreneur in residence", "investor",
+    "md", "gp", "eir", "lp", "cio", "cto", "coo", "cfo",
     "venture partner", "platform", "talent", "operations", "finance",
 }
 ROLE_RE = re.compile(
@@ -96,6 +97,33 @@ def _role_ok(s: str) -> bool:
     return bool(ROLE_RE.search(_norm(s))) and len(s.split()) <= 6
 
 
+def _column_pairs(lines: list[str]) -> dict[int, str]:
+    """Names stacked in one column and roles stacked in another.
+
+    HTML order puts all the names first and then all the roles, so pairing by adjacency
+    attaches the first role to the last name. When a run of k names is followed by a run of k
+    roles, pair them in order instead.
+    """
+    pairs: dict[int, str] = {}
+    i = 0
+    while i < len(lines):
+        if _name_ok(lines[i]):
+            j = i
+            while j < len(lines) and _name_ok(lines[j]):
+                j += 1
+            k = j
+            while k < len(lines) and _role_ok(lines[k]) and not _name_ok(lines[k]):
+                k += 1
+            names, roles = list(range(i, j)), lines[j:k]
+            if len(names) > 1 and len(names) == len(roles):
+                for idx, role in zip(names, roles):
+                    pairs[idx] = role
+                i = k
+                continue
+        i += 1
+    return pairs
+
+
 def extract(text: str) -> dict:
     """Return {"team": [{"name", "role", "evidence"}], "emails": [...]}.
 
@@ -104,9 +132,15 @@ def extract(text: str) -> dict:
     the contract the model path has to satisfy too, and it is what stops invented names.
     """
     lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+    column_roles = _column_pairs(lines)
     team, emails = [], []
     for i, line in enumerate(lines):
         plain = re.sub(r"\s*<[^>]+>\s*$", "", line)          # drop trailing <url> from anchors
+        if i in column_roles:
+            # the role sits in a different column, so it carries its own quote
+            team.append({"name": " ".join(plain.split()), "role": column_roles[i],
+                         "evidence": line, "role_evidence": column_roles[i]})
+            continue
         if " | " in plain:
             cells = [c.strip() for c in plain.split("|") if c.strip()]
             for i, c in enumerate(cells):

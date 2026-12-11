@@ -122,8 +122,11 @@ def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
             continue
         role = _norm_ev(m.get("role") or "")
         if role and role not in nev:
-            stats["dropped_quote_mismatch"] += 1
-            continue
+            # the role may be quoted from a different line (two-column layout)
+            rev = (m.get("role_evidence") or "").strip()
+            if not (rev and rev in page and role in _norm_ev(rev)):
+                stats["dropped_quote_mismatch"] += 1
+                continue
         if section_of(page, ev) not in ("team", "unknown"):
             stats["dropped_wrong_section"] += 1
             continue

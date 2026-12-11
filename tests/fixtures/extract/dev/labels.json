@@ -134,5 +134,206 @@
    "Focus"
   ],
   "negative_kind": "table_header"
+ },
+ "e10_two_columns.html": {
+  "people": [
+   [
+    "Anna Kovacs",
+    "Managing Partner"
+   ],
+   [
+    "Peter Nagy",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "two_column"
+ },
+ "e11_abbreviations.html": {
+  "people": [
+   [
+    "Dana Levi",
+    "MD"
+   ],
+   [
+    "Ori Ben-Ami",
+    "GP"
+   ],
+   [
+    "Yael Shore",
+    "EIR"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "abbreviation"
+ },
+ "e12_roster_40.html": {
+  "people": [
+   [
+    "Person01 Family01",
+    "Partner"
+   ],
+   [
+    "Person02 Family02",
+    "Partner"
+   ],
+   [
+    "Person03 Family03",
+    "Partner"
+   ],
+   [
+    "Person04 Family04",
+    "Partner"
+   ],
+   [
+    "Person05 Family05",
+    "Partner"
+   ],
+   [
+    "Person06 Family06",
+    "Partner"
+   ],
+   [
+    "Person07 Family07",
+    "Partner"
+   ],
+   [
+    "Person08 Family08",
+    "Partner"
+   ],
+   [
+    "Person09 Family09",
+    "Partner"
+   ],
+   [
+    "Person10 Family10",
+    "Partner"
+   ],
+   [
+    "Person11 Family11",
+    "Partner"
+   ],
+   [
+    "Person12 Family12",
+    "Partner"
+   ],
+   [
+    "Person13 Family13",
+    "Partner"
+   ],
+   [
+    "Person14 Family14",
+    "Partner"
+   ],
+   [
+    "Person15 Family15",
+    "Partner"
+   ],
+   [
+    "Person16 Family16",
+    "Partner"
+   ],
+   [
+    "Person17 Family17",
+    "Partner"
+   ],
+   [
+    "Person18 Family18",
+    "Partner"
+   ],
+   [
+    "Person19 Family19",
+    "Partner"
+   ],
+   [
+    "Person20 Family20",
+    "Partner"
+   ],
+   [
+    "Person21 Family21",
+    "Partner"
+   ],
+   [
+    "Person22 Family22",
+    "Partner"
+   ],
+   [
+    "Person23 Family23",
+    "Partner"
+   ],
+   [
+    "Person24 Family24",
+    "Partner"
+   ],
+   [
+    "Person25 Family25",
+    "Partner"
+   ],
+   [
+    "Person26 Family26",
+    "Partner"
+   ],
+   [
+    "Person27 Family27",
+    "Partner"
+   ],
+   [
+    "Person28 Family28",
+    "Partner"
+   ],
+   [
+    "Person29 Family29",
+    "Partner"
+   ],
+   [
+    "Person30 Family30",
+    "Partner"
+   ],
+   [
+    "Person31 Family31",
+    "Partner"
+   ],
+   [
+    "Person32 Family32",
+    "Partner"
+   ],
+   [
+    "Person33 Family33",
+    "Partner"
+   ],
+   [
+    "Person34 Family34",
+    "Partner"
+   ],
+   [
+    "Person35 Family35",
+    "Partner"
+   ],
+   [
+    "Person36 Family36",
+    "Partner"
+   ],
+   [
+    "Person37 Family37",
+    "Partner"
+   ],
+   [
+    "Person38 Family38",
+    "Partner"
+   ],
+   [
+    "Person39 Family39",
+    "Partner"
+   ],
+   [
+    "Person40 Family40",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "long_roster"
  }
 }

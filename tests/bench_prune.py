@@ -44,6 +44,17 @@ def nueva_sin_ratio(html: str) -> str:
     return prune_html(html, base_url=BASE, keep_ratio=0.0)
 
 
+def chars(folder: Path, rule) -> tuple[int, int]:
+    """(chars handed to the model, chars of raw HTML) across the folder: a cost proxy."""
+    labels = json.loads((folder / "labels.json").read_text())
+    out = raw = 0
+    for name in labels:
+        html = (folder / name).read_text()
+        out += len(rule(html))
+        raw += len(html)
+    return out, raw
+
+
 def score(folder: Path, rule) -> tuple[int, int, int, int]:
     labels = json.loads((folder / "labels.json").read_text())
     hit = need = leak = forbid = 0
@@ -62,7 +73,9 @@ def main() -> None:
         for label, rule in (("vieja", vieja), ("nueva", nueva), ("nueva sin ratio", nueva_sin_ratio)):
             print(f"-- regla {label} --")
             h, n, l, m = score(folder, rule)
-            print(f"   contenido {h}/{n} = {h/n*100:.0f}%   ruido {l}/{m}")
+            c, raw = chars(folder, rule)
+            print(f"   contenido {h}/{n} = {h/n*100:.0f}%   ruido {l}/{m}"
+                  f"   texto entregado {c} chars de {raw} de HTML ({c/raw*100:.0f}%)")
 
 
 if __name__ == "__main__":

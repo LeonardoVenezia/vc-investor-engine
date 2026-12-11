@@ -627,3 +627,25 @@ These must never be reported as one number:
 A wrong contact is a third category again: the quote supports the name and role, but the person
 is not the fund's team (a portfolio founder in a news item is the classic case, and the section
 check is what catches it). Keeping the three apart is the point of counting them separately.
+
+## 35. Three shapes that broke the pairing, and the cost side (11 Dec, tarde)
+
+Three realistic fixtures were added to the dev set, and two of them failed:
+
+1. **Two-column layout** (names stacked in one column, roles in the other). HTML order puts all
+   names first and then all roles, so adjacency attached the *first* role to the *last* name:
+   "Peter Nagy, Managing Partner" when that title belonged to Anna Kovacs, and Anna was dropped
+   entirely. A wrong pairing is worse than a miss: it looks fine in a CSV. Fixed by detecting a
+   run of k names followed by a run of k roles and pairing them in order, with the role quoted
+   from its own line (`role_evidence`), which the evidence contract now accepts.
+2. **Abbreviations** ("Dana Levi, MD", "Ori Ben-Ami, GP", "Yael Shore, EIR"): 0 of 3 before,
+   3 of 3 after adding them to the vocabulary.
+3. **A 40-person roster**: 40 of 40, no duplicates, no drift. This one never was a problem.
+
+Dev set now: 59 people, 100 % precision, 100 % recall, 58 of 58 roles, 59 of 59 with verified
+evidence. Frozen eval unchanged at 13 of 15 names (87 %), 0 false positives.
+
+**Cost proxy, same fixtures:** the pruner now hands the model 5.544 characters instead of 5.776
+(68 % of the raw HTML instead of 71 %) while keeping one more labelled item and leaking no
+boilerplate. On the held-out fixtures: 2.580 instead of 2.962 characters. Better and cheaper,
+which is the only direction that matters when the model is paid by the token.
