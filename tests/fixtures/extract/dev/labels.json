@@ -363,5 +363,53 @@
   "not_people": [],
   "negative_kind": "unrelated_lists",
   "expect": "abstain: hiring list is not a person's role"
+ },
+ "e17_generic_big_block.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "Managing Partner"
+   ],
+   [
+    "Beto Salas",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Lumen Health"
+  ],
+  "negative_kind": "generic_block"
+ },
+ "e18_big_generic_block.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "Managing Partner"
+   ],
+   [
+    "Beto Salas",
+    "Associate"
+   ],
+   [
+    "Caro Diaz",
+    "Principal"
+   ],
+   [
+    "Dani Sosa",
+    "Analyst"
+   ],
+   [
+    "Ema Vidal",
+    "Partner"
+   ],
+   [
+    "Fede Paz",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "generic_block_big"
  }
 }

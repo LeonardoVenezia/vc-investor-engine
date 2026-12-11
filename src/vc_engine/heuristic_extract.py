@@ -150,6 +150,11 @@ def _blocks(text: str) -> list[list[str]]:
     return blocks
 
 
+# A block this big is a page section, not a person's card: sharing it says nothing about
+# whether the role belongs to the name, so such pairs are kept but marked unverified.
+MAX_CARD_LINES = 6
+
+
 def _extract_block(lines: list[str]) -> tuple[list[dict], list[str]]:
     column_roles, blocked = _column_pairs(lines)
     team: list[dict] = []
@@ -187,8 +192,12 @@ def _extract_block(lines: list[str]) -> tuple[list[dict], list[str]]:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
-                    team.append({"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
-                                 "evidence": line + "\n" + lines[i + 1]})
+                    person = {"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
+                              "evidence": line + "\n" + lines[i + 1]}
+                    if len(lines) > MAX_CARD_LINES:
+                        person["pairing"] = "generic_block"
+                        person["pairing_unverified"] = True
+                    team.append(person)
         if "linkedin.com/in/" in line:
             head = line.split("<")[0]
             cands = re.findall(r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+(?:\s+[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+){1,3}", head)

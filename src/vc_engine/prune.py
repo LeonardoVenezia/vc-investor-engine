@@ -35,6 +35,9 @@ BLOCK_TAGS = {
 }
 
 
+# Bumped whenever the pruned text representation changes. Hashes are only comparable within one
+# version: maintain re-baselines instead of reporting a site change on the first pass after a bump.
+PRUNE_VERSION = 2
 THIN_PRUNE_CHARS = 300
 KEEP_RATIO = 0.0      # whole-page rescue to the unfiltered text; 0 = off, the block logic below
                       # covers the cases that needed it, without letting nav and footers back in

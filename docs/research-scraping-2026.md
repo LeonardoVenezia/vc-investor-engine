@@ -703,3 +703,22 @@ something to ship because it raises recall.
 
 The pruned text format changed (block separators), so page content hashes will change on the next
 pass; no data was regenerated or uploaded for this.
+
+## 38. Hash version, and generic blocks (11 Dec, cierre)
+
+**A representation change must not look like a site change.** `PRUNE_VERSION` now tags the pruned
+text format, the `pages` table carries `hash_version`, and `maintain` re-baselines a page whose
+stored hash belongs to another version instead of emitting a "changed" event. Five tests cover it
+(`tests/test_hash_version.py`): same HTML twice gives the same hash; a real content change gives a
+different one; a version bump re-baselines with no change event; same version plus new content is
+a real change; an identical page under the same version is unchanged. No data was migrated.
+
+**A generic block is not a person card.** When a name and a role are adjacent inside a block
+larger than 6 lines (a page section, not a card), the pair is kept but marked
+`pairing_unverified`, because sharing a container says nothing about ownership. The new fixture
+`e18_big_generic_block.html` (6 people inside one `div.content`) produces 6 people, all flagged.
+
+Dev set: 100 % precision, 97 % recall (59 of 61), 59 of 59 with evidence, 6 people flagged as
+unverified pairing. Frozen eval: 13 of 15 (87 %), 0 false positives; its two misses are
+`v2_prose_only.html`, Marta Quiroga and Ben Ashford, both names in running text. The two-column
+page is in the dev set, not in eval, and the earlier note that mixed them up was wrong.

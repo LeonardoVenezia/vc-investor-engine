@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from vc_engine.fetch import FetchResult, fetch_ladder
+from vc_engine.prune import PRUNE_VERSION
 
 TIER_DAYS = {"A": 30, "B": 90, "C": 180}
 FAIL_REVIEW = 3
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS pages (
     firm_id INTEGER NOT NULL,
     tier TEXT NOT NULL DEFAULT 'B',
     content_hash TEXT,
+    hash_version INTEGER,                     -- pruning representation the hash belongs to
     fetch_method TEXT,                        -- plain | rendered: hashes are only comparable within one method
     last_fetched_at TEXT,
     last_changed_at TEXT,
@@ -56,6 +58,9 @@ def now_iso() -> str:
 
 def ensure(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(pages)")}
+    if "hash_version" not in cols:          # existing databases get the column, no data migration
+        conn.execute("ALTER TABLE pages ADD COLUMN hash_version INTEGER")
 
 
 def seed_pages(conn: sqlite3.Connection, firm_ids: list[int], now: str, tier: str = "B") -> int:
@@ -133,6 +138,16 @@ def run(conn: sqlite3.Connection, limit: int = 20, now: str | None = None,
             continue
         streak = 0
         old = p["content_hash"]
+        old_version = p["hash_version"] if "hash_version" in p.keys() else None
+        if old is not None and old_version != PRUNE_VERSION:
+            # the representation changed, not the site: re-baseline quietly
+            _event(conn, p["url"], now, "rebaselined", old, r.hash,
+                   f"prune v{old_version} -> v{PRUNE_VERSION}")
+            conn.execute("UPDATE pages SET content_hash=?, hash_version=?, fetch_method=?, "
+                         "last_fetched_at=?, fail_count=0, last_error=NULL, status='ok', next_due_at=? WHERE url=?",
+                         (r.hash, PRUNE_VERSION, method, now, nxt, p["url"]))
+            stats["rebaselined"] = stats.get("rebaselined", 0) + 1
+            continue
         if old is not None and p["fetch_method"] not in (None, method):
             _event(conn, p["url"], now, "rebaselined", old, r.hash, f"{p['fetch_method']} -> {method}")
             conn.execute("UPDATE pages SET content_hash=?, fetch_method=?, last_fetched_at=?, fail_count=0, "
@@ -149,10 +164,10 @@ def run(conn: sqlite3.Connection, limit: int = 20, now: str | None = None,
             kind = None; stats["unchanged"] += 1
         if kind:
             _event(conn, p["url"], now, kind, old, r.hash)
-            conn.execute("UPDATE pages SET content_hash=?, fetch_method=?, last_changed_at=?, needs_extraction=1 WHERE url=?",
-                         (r.hash, method, now, p["url"]))
-        conn.execute("UPDATE pages SET last_fetched_at=?, fail_count=0, last_error=NULL, status='ok', next_due_at=? WHERE url=?",
-                     (now, nxt, p["url"]))
+            conn.execute("UPDATE pages SET content_hash=?, hash_version=?, fetch_method=?, last_changed_at=?, needs_extraction=1 WHERE url=?",
+                         (r.hash, PRUNE_VERSION, method, now, p["url"]))
+        conn.execute("UPDATE pages SET hash_version=?, last_fetched_at=?, fail_count=0, last_error=NULL, status='ok', next_due_at=? WHERE url=?",
+                     (PRUNE_VERSION, now, nxt, p["url"]))
     conn.commit()
     return stats
 
