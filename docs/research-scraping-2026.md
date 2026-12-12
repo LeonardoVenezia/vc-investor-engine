@@ -793,3 +793,32 @@ reserved folders; it stays as the set for the model comparison and will not be t
 And a fix made during this round (`re.IGNORECASE` on the name pattern, added for suffixes) briefly
 let "nadia on linkedin" through as a person; the case-insensitivity was removed and the suffix is
 spelled out instead, which the dev set caught.
+
+## 42. A fresh set with harder shapes: 50 % precision, 54 % recall (12 Dec, tarde)
+
+After the fixes that took `eval4` to 100 %, a new set of 8 fixtures (`eval5`) was written with
+shapes still not covered, and scored once:
+
+| field | precision | recall |
+|---|---|---|
+| people (name) | **50 %** (7 tp, 7 fp) | **54 %** (6 fn) |
+| role matches the label | 7 of 7 | - |
+| emails | 100 % (2 tp) | 50 % (2 fn) |
+
+Five concrete failures, all reproduced and none fixed yet:
+
+1. **`·` as separator** ("Ines Duarte · Partner"): not in the separator list, so nothing is read.
+2. **A heading read as a person**: "Investment Professionals" is taken by the title-above-name rule
+   and becomes a person whose role is the next line.
+3. **Portfolio company teams under a "Team" heading** ("Acme Robotics" then "Maria Lopez, CEO"):
+   four false positives, because the section stays "team" while the content is another company's.
+   This is the most serious one: it is exactly the kind of name that should never reach a
+   directory as the fund's team.
+4. **Name with an email instead of a title** ("Ana Ruiz — ana@vega.vc"): nothing is read, although
+   the name alone is a person with no title.
+5. **Inline markup glued together** (`Grace Kim<small>Principal</small>`): the pruner joins the
+   two without a separator, giving "Grace KimPrincipal".
+
+The honest reading: the pattern extractor is precise on the shapes it has seen and unreliable on
+shapes it has not. The floor to beat is now 50 % / 54 % on unseen formats, and failure 3 is a
+reason to keep the model in the loop rather than replace it.

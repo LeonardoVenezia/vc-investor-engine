@@ -1,0 +1,118 @@
+{
+ "u1_table_four_cols.html": {
+  "people": [
+   [
+    "Nora Feld",
+    "Partner"
+   ],
+   [
+    "Sam Ortiz",
+    "Principal"
+   ]
+  ],
+  "emails": [
+   "nora@halcyon.vc",
+   "sam@halcyon.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "u2_dot_separator.html": {
+  "people": [
+   [
+    "Ines Duarte",
+    "Partner"
+   ],
+   [
+    "Owen Blake",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "dot_separator"
+ },
+ "u3_investment_professionals.html": {
+  "people": [
+   [
+    "Carla Mendez",
+    "Founder"
+   ],
+   [
+    "Luis Paz",
+    "Analyst"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "synonym_heading"
+ },
+ "u4_portfolio_teams.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [
+   "Maria Lopez",
+   "Dan Wu"
+  ],
+  "negative_kind": "portfolio_teams"
+ },
+ "u5_name_and_email_line.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    null
+   ],
+   [
+    "Beto Salas",
+    null
+   ]
+  ],
+  "emails": [
+   "ana@vega.vc",
+   "beto@vega.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "name_email"
+ },
+ "u6_plural_roles.html": {
+  "people": [
+   [
+    "Renata Alves",
+    "S\u00f3cia"
+   ],
+   [
+    "Tiago Moraes",
+    "S\u00f3cios"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "plural_roles"
+ },
+ "u7_ampersand_firm.html": {
+  "people": [
+   [
+    "Rita Solano",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "ampersand"
+ },
+ "u8_nested_small.html": {
+  "people": [
+   [
+    "Grace Kim",
+    "Principal"
+   ],
+   [
+    "Paul Reid",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "inline_small"
+ }
+}

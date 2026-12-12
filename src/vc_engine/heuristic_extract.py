@@ -25,12 +25,21 @@ ROLE_WORDS = {
     "analista", "gerente", "presidente",
     # titles funds invent that still show up as a short role line
     "lead", "manager", "entrepreneur in residence", "investor",
-    "diretor", "diretora", "coordenador", "coordenadora",
+    "diretor", "diretora", "coordenador", "coordenadora", "associe", "associee", "associes",
     "md", "gp", "eir", "lp", "cio", "cto", "coo", "cfo",
     "venture partner", "platform", "talent", "operations", "finance",
 }
 ROLE_RE = re.compile(
-    r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True)) + r")\b", re.I)
+    r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True))
+    + r")(?:s|es)?\b", re.I)   # "Partners" is the same role as "Partner"
+HONORIFIC = re.compile(r"^(?:Dr|Dra|Mr|Mrs|Ms|Mme|Mlle|Prof|Sr|Sra|Srta|Ing|Lic)\.\s+", re.IGNORECASE)
+NAME_SEPARATORS = (",", " - ", " \u2014 ", " \u2013 ", " | ")   # tried in text order
+
+
+def _strip_honorific(s: str) -> str:
+    return HONORIFIC.sub("", s.strip()).strip()
+
+
 NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
 NAME_CONNECTOR = r"(?:de|da|do|dos|das|del|la|van|von|der|y|e)"
 # Case matters: NAME_LINE must not accept "nadia on linkedin" as a name, so the suffix is
@@ -84,7 +93,7 @@ NAME_STOP = {"team", "people", "about", "contact", "portfolio", "equipo", "nosot
 
 
 def _name_ok(s: str) -> bool:
-    s = s.strip()
+    s = _strip_honorific(s.strip())
     if not NAME_LINE.match(s):
         return False
     words = s.split()
@@ -209,6 +218,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         # becomes a person, whatever the line looks like
         return [], _emails_only(lines)
     column_roles, blocked = _column_pairs(lines)
+    consumed: set[int] = set()
     team: list[dict] = []
     emails: list[str] = []
     for i, line in enumerate(lines):
@@ -234,16 +244,24 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             if _role_ok(left.strip()) and _name_ok(right.strip()):
                 team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
                 continue
-        for sep in (",", " - ", " \u2014 ", " \u2013 "):
-            if sep in plain:
-                left, _, right = plain.partition(sep)
-                if _name_ok(left) and _role_ok(right):
-                    team.append({"name": " ".join(left.split()), "role": " ".join(right.split()), "evidence": line})
-                break
+        # the separator that appears first in the line is the one that splits it
+        found = [(plain.find(sep), sep) for sep in NAME_SEPARATORS if sep in plain]
+        if found:
+            _, sep = min(found)
+            left, _, right = plain.partition(sep)
+            # "Ana Ruiz and Beto Salas, Partners": two people, one title
+            parts = re.split(r"\s+(?:and|y|&)\s+", left) if not _name_ok(left) else [left]
+            people = [x for x in parts if _name_ok(x)]
+            if people and _role_ok(right):
+                for person in people:
+                    team.append({"name": " ".join(_strip_honorific(person).split()),
+                                 "role": " ".join(right.split()), "evidence": line})
+                consumed.add(i)
         else:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
+                    consumed.add(i + 1)   # this role line is taken; do not read it as a header
                     person = {"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
                               "evidence": line + "\n" + lines[i + 1]}
                     if len(lines) > MAX_CARD_LINES:
@@ -265,7 +283,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             # unknown, and no role is invented for them
             team.append({"name": " ".join(plain.split()), "role": None,
                          "evidence": line, "role_missing": True})
-        if (_role_ok(plain) and not _name_ok(plain) and "," not in plain
+        if (i not in consumed and _role_ok(plain) and not _name_ok(plain) and "," not in plain
                 and len(plain.split()) <= 5 and i + 1 < len(lines)
                 and len(lines) <= MAX_CARD_LINES):
             nxt_name = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
