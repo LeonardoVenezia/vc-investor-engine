@@ -21,6 +21,9 @@ SKIP_CLASSES = re.compile(
     r"nav|menu|footer|header|cookie|banner|popup|modal|sidebar|newsletter|subscribe",
     re.IGNORECASE,
 )
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+HEADING_MARK = "## "      # a line starting with this is a heading, not content
+INLINE_TAGS = {"small", "span", "b", "strong", "em", "i", "u", "sup", "sub", "abbr"}
 TAG_SKIP = {"nav", "footer"}  # boilerplate by definition, class or not
 # Closing one of these ends a visual block: two lines inside the same block belong together,
 # two lines in different blocks do not. That is the difference between "Ana Ruiz" followed by
@@ -80,6 +83,7 @@ class _Pruner(HTMLParser):
         self._buf_depth = 0
         self._buf_signal = False
         self._buf_heading = 0
+        self._in_heading = False
         self.parts: list[str] = []
         self._tags: list[str] = []
         self._supp: list[bool] = []
@@ -90,6 +94,10 @@ class _Pruner(HTMLParser):
         return bool(self._supp) and self._supp[-1]
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in HEADING_TAGS:
+            self._in_heading = True
+        if tag in INLINE_TAGS:
+            self.parts.append(" ")
         if tag == "tr":
             self._row = []
         elif tag in ("td", "th"):
@@ -122,6 +130,11 @@ class _Pruner(HTMLParser):
             self.parts.append(LINE_BREAK)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in HEADING_TAGS:
+            self._in_heading = False
+            self.parts.append(LINE_BREAK)    # the heading stays with the block it introduces
+        if tag in INLINE_TAGS:
+            self.parts.append(" ")           # keep "Grace Kim<small>Principal</small>" readable
         if tag in ("td", "th") and self._cell is not None:
             cell = " ".join(" ".join(self._cell).split())
             if self._row is not None:
@@ -173,6 +186,8 @@ class _Pruner(HTMLParser):
             self.parts.append(LINE_BREAK)
 
     def handle_data(self, data: str) -> None:
+        if self._in_heading and data.strip():
+            self.parts.append(HEADING_MARK)
         if self._cell is not None:
             self._cell.append(data)
             return

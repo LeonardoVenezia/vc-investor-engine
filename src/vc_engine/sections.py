@@ -8,10 +8,21 @@ from __future__ import annotations
 
 import re
 
-TEAM = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are|staff|firm|about us",
+TEAM = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are|staff|firm|about us|"
+                  r"professionals|investors|investment team|our people|partners",
                   re.IGNORECASE)
 OTHER = re.compile(r"news|press|portfolio|companies|board|advisor|adviser|noticias|notícias|"
                    r"conselho|speaking|events|blog|jobs|careers|hiring", re.IGNORECASE)
+
+
+HEADING_MARK = "## "
+
+
+def strip_mark(line: str) -> tuple[str, bool]:
+    """Return (text, is_heading) for a pruned line."""
+    if line.startswith(HEADING_MARK):
+        return line[len(HEADING_MARK):].strip(), True
+    return line.strip(), False
 
 
 def heading_kind(line: str) -> str | None:

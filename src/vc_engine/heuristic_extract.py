@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 
 from vc_engine.emails import clean_emails
-from vc_engine.sections import heading_kind
+from vc_engine.sections import heading_kind, strip_mark
 import unicodedata
 
 ROLE_WORDS = {
@@ -191,6 +191,7 @@ def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
 
+SUB_SECTION = "sub"   # a heading inside the page that is not a team heading
 NON_TEAM_SECTIONS = {"board", "news", "press", "portfolio", "careers", "hiring", "advisor",
                      "adviser", "speaking", "events", "blog", "companies"}
 
@@ -217,12 +218,24 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         # a board, press, portfolio or careers list is not the fund's team: nothing on it
         # becomes a person, whatever the line looks like
         return [], _emails_only(lines)
+    if section == SUB_SECTION and not any(TEAM_HINT.search(ln) for ln in lines):
+        # a sub-section (another company's page) is not our team either, unless a line says
+        # in so many words that the team being described is ours
+        return [], _emails_only(lines)
     column_roles, blocked = _column_pairs(lines)
     consumed: set[int] = set()
     team: list[dict] = []
     emails: list[str] = []
     for i, line in enumerate(lines):
-        plain = re.sub(r"\s*<[^>]+>\s*$", "", line)
+        plain, is_heading = strip_mark(line)
+        plain = re.sub(r"\s*<[^>]+>\s*$", "", plain)
+        if is_heading:
+            nxt = strip_mark(lines[i + 1])[0] if i + 1 < len(lines) else ""
+            nxt = re.sub(r"\s*<[^>]+>\s*$", "", nxt)
+            # "## Sofia Duarte" followed by her title is a person; "## Acme Robotics" followed
+            # by "Maria Lopez, CEO" is another company's section, not our team
+            if not (_name_ok(plain) and _role_ok(nxt) and not _name_ok(nxt)):
+                continue
         if i in blocked:
             continue
         if i in column_roles:
@@ -323,9 +336,18 @@ def extract(text: str) -> dict:
     section = ""
     for block in _blocks(text):
         # a heading can be its own block or the first line of the block it introduces
-        kind = heading_kind(block[0]) if block else None
-        if kind:
-            section = kind
+        head_text, is_head = strip_mark(block[0]) if block else ("", False)
+        if is_head:
+            kind = heading_kind(head_text)
+            if kind:
+                section = kind
+            elif not (_name_ok(head_text) and len(block) > 1
+                      and _role_ok(strip_mark(block[1])[0]) and not _name_ok(strip_mark(block[1])[0])
+                      and "," not in strip_mark(block[1])[0]):
+                # a heading that is neither team nor a known section and is not somebody's name
+                # over their title (a portfolio company name, say) means we have left the fund's
+                # own team: nobody in this block is attributed to it
+                section = SUB_SECTION
         t, e = _extract_block(block, section)
         team += t
         emails += e
