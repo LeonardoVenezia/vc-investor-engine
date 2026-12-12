@@ -1,0 +1,93 @@
+{
+ "t1_emdash_location.html": {
+  "people": [
+   [
+    "Nora Feld",
+    "Partner, London"
+   ],
+   [
+    "Sam Ortiz",
+    "Analyst, Berlin"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "t2_honorifics.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "Partner"
+   ],
+   [
+    "Claire Dupont",
+    "Associ\u00e9e"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "honorific"
+ },
+ "t3_definition_list.html": {
+  "people": [
+   [
+    "Iris Cole",
+    "Managing Partner"
+   ],
+   [
+    "Owen Price",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "definition_list"
+ },
+ "t4_two_people_one_line.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "Partners"
+   ],
+   [
+    "Beto Salas",
+    "Partners"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "two_per_line"
+ },
+ "t5_testimonials.html": {
+  "people": [
+   [
+    "Hugo Marin",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Maria Lopez"
+  ],
+  "negative_kind": "testimonials"
+ },
+ "t6_cards_with_email.html": {
+  "people": [
+   [
+    "Grace Kim",
+    "Principal"
+   ],
+   [
+    "Paul Reid",
+    "Associate"
+   ]
+  ],
+  "emails": [
+   "grace@foxglove.vc",
+   "paul@foxglove.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "none"
+ }
+}

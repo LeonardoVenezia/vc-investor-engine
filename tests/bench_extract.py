@@ -140,6 +140,10 @@ def main() -> None:
     print("Conjunto sintético chico: línea base sobre este banco, no estimación del mundo real.")
     report("DEV (usado para corregir)", score(BASE / "dev", verbose=True))
     report("EVAL (congelado, se puntúa al proponer un cambio)", score(BASE / "eval", verbose=True))
+    for extra in ("eval2", "eval3", "eval4"):
+        folder = BASE / extra
+        if (folder / "labels.json").exists():
+            report(f"RESERVADO {extra}", score(folder, verbose=True))
     if a.model:
         if not a.api_key_file:
             print("\n--model necesita --api-key-file: no se ejecuta nada sin credencial explícita.")

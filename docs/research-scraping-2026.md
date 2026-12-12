@@ -765,3 +765,31 @@ correct, emails 4 of 4, evidence 15 of 15. The dev set stays at precision 100 % 
 Two honest caveats. The eval set has now been scored several times, so it is a "measure a proposed
 change" set, not a clean hold-out; `eval2/` remains untouched for the model comparison. And a cue
 list is a list: "started by" deliberately does not count, which the test suite pins down.
+
+## 41. A fresh set, and what the floor really generalises to (12 Dec)
+
+A new set of 12 fixtures (`eval3`) was written with shapes the dev set did not have. It scored
+93 % precision and 88 % recall on the first try, and the five failures were concrete: role above
+the name in cards, names with a suffix (`Robert Klein Jr.`), Portuguese roles (`Diretor`), a
+board section that still yielded a person, and ALL-CAPS names returned as-is. All five were
+fixed, and `eval3` then scored 100 % / 100 %, which is expected and proves nothing: it is now a
+dev set.
+
+So a sixth set (`eval4`, 6 fixtures, never used while fixing) was written and scored **once**:
+
+| field | precision | recall |
+|---|---|---|
+| people (name) | 100 % (5 tp, 0 fp) | **45 %** (6 misses) |
+| role matches the label | 4 of 5 | - |
+| emails | 100 % | 100 % |
+
+That is the honest number for the pattern extractor on unseen formats: it does not invent
+people, and it misses more than half. The misses are a list, not a mystery: honorific prefixes
+("Dr.", "Mme."), definition lists (`dl`/`dt`/`dd`), two people on one line, and "Name — Role,
+City" with a location after the title.
+
+Two notes for the record. `eval2` was scored once by accident when the bench grew a loop over the
+reserved folders; it stays as the set for the model comparison and will not be tuned against.
+And a fix made during this round (`re.IGNORECASE` on the name pattern, added for suffixes) briefly
+let "nadia on linkedin" through as a person; the case-insensitivity was removed and the suffix is
+spelled out instead, which the dev set caught.

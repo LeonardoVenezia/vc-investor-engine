@@ -25,6 +25,7 @@ ROLE_WORDS = {
     "analista", "gerente", "presidente",
     # titles funds invent that still show up as a short role line
     "lead", "manager", "entrepreneur in residence", "investor",
+    "diretor", "diretora", "coordenador", "coordenadora",
     "md", "gp", "eir", "lp", "cio", "cto", "coo", "cfo",
     "venture partner", "platform", "talent", "operations", "finance",
 }
@@ -32,7 +33,11 @@ ROLE_RE = re.compile(
     r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True)) + r")\b", re.I)
 NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
 NAME_CONNECTOR = r"(?:de|da|do|dos|das|del|la|van|von|der|y|e)"
-NAME_LINE = re.compile(rf"^{NAME_TOKEN}(?:\s+(?:(?:{NAME_CONNECTOR})\s+)*{NAME_TOKEN}){{1,4}}$")
+# Case matters: NAME_LINE must not accept "nadia on linkedin" as a name, so the suffix is
+# spelled out in both cases instead of compiling the whole pattern case-insensitively.
+NAME_SUFFIX = r"(?:[Jj]r|[Ss]r|[Ii][Ii]|[Ii][Ii][Ii]|[Ii][Vv]|[Pp]h[Dd]|[Mm][Bb][Aa]|[Ee]sq)\.?"
+NAME_LINE = re.compile(
+    rf"^{NAME_TOKEN}(?:\s+(?:(?:{NAME_CONNECTOR})\s+)*{NAME_TOKEN}){{1,4}}(?:\s+{NAME_SUFFIX})?$")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # "nora [at] pinewood [dot] vc" -> nora@pinewood.vc
 OBFUSCATED_EMAIL = re.compile(
@@ -177,7 +182,32 @@ def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
 
+NON_TEAM_SECTIONS = {"board", "news", "press", "portfolio", "careers", "hiring", "advisor",
+                     "adviser", "speaking", "events", "blog", "companies"}
+
+
+def _emails_only(lines: list[str]) -> list[str]:
+    out: list[str] = []
+    for line in lines:
+        for local, host in OBFUSCATED_EMAIL.findall(line):
+            host = re.sub(r"\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*", ".", host.strip())
+            cand = f"{local}@{host}".lower()
+            if EMAIL_RE.fullmatch(cand) and cand not in out:
+                out.append(cand)
+        for m in EMAIL_RE.findall(line):
+            low = m.lower()
+            if low.endswith(IMAGE_EXT) or any(h in low for h in BAD_EMAIL_HOSTS):
+                continue
+            if low not in out:
+                out.append(low)
+    return out
+
+
 def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], list[str]]:
+    if section in NON_TEAM_SECTIONS:
+        # a board, press, portfolio or careers list is not the fund's team: nothing on it
+        # becomes a person, whatever the line looks like
+        return [], _emails_only(lines)
     column_roles, blocked = _column_pairs(lines)
     team: list[dict] = []
     emails: list[str] = []
@@ -235,6 +265,13 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             # unknown, and no role is invented for them
             team.append({"name": " ".join(plain.split()), "role": None,
                          "evidence": line, "role_missing": True})
+        if (_role_ok(plain) and not _name_ok(plain) and "," not in plain
+                and len(plain.split()) <= 5 and i + 1 < len(lines)
+                and len(lines) <= MAX_CARD_LINES):
+            nxt_name = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
+            if _name_ok(nxt_name) and not _role_ok(nxt_name):
+                team.append({"name": " ".join(nxt_name.split()), "role": " ".join(plain.split()),
+                             "evidence": line + "\n" + lines[i + 1]})
         if "linkedin.com/in/" in line:
             head = line.split("<")[0]
             cands = re.findall(r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+(?:\s+[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+){1,3}", head)

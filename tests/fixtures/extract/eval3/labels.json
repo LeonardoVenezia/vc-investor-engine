@@ -1,0 +1,155 @@
+{
+ "s1_cards_role_above.html": {
+  "people": [
+   [
+    "Nora Feld",
+    "Partner"
+   ],
+   [
+    "Sam Ortiz",
+    "Analyst"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s2_credentials.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "CFA, Partner"
+   ],
+   [
+    "Robert Klein Jr.",
+    "Managing Director"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "credentials"
+ },
+ "s3_department_in_role.html": {
+  "people": [
+   [
+    "Ines Duarte",
+    "Partner, Climate"
+   ],
+   [
+    "Owen Blake",
+    "Principal, Fintech"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s4_press_release.html": {
+  "people": [
+   [
+    "Dana Whitmore",
+    "CEO"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "press"
+ },
+ "s5_careers.html": {
+  "people": [
+   [
+    "Iris Cole",
+    "Managing Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "careers"
+ },
+ "s6_emails_plus.html": {
+  "people": [
+   [
+    "Carla Mendez",
+    "Founder"
+   ]
+  ],
+  "emails": [
+   "carla+invest@vega.vc",
+   "team@vega.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s7_portuguese_roles.html": {
+  "people": [
+   [
+    "Renata Alves",
+    "S\u00f3cia Diretora"
+   ],
+   [
+    "Tiago Moraes",
+    "Diretor de Investimentos"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s8_caps_same_line.html": {
+  "people": [
+   [
+    "John Smith",
+    "General Partner"
+   ],
+   [
+    "Maria Lopez",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s9_image_only.html": {
+  "people": [],
+  "emails": [
+   "hello@silentfund.vc"
+  ],
+  "not_people": [],
+  "negative_kind": "no_text_team"
+ },
+ "s10_board_and_team.html": {
+  "people": [
+   [
+    "Grace Kim",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Paul Reid"
+  ],
+  "negative_kind": "board"
+ },
+ "s11_hyphen_surname.html": {
+  "people": [
+   [
+    "Luis Miguel Ferrer-Soto",
+    "Principal"
+   ],
+   [
+    "Ana de la Cruz",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "none"
+ },
+ "s12_no_team.html": {
+  "people": [],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "no_team"
+ }
+}
