@@ -50,3 +50,25 @@ class SectionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+PROSE = """<html><body><main><h1>Harbor West</h1>
+<p>We back technical founders building durable companies.</p>
+<p>Our team is led by Marta Quiroga and supported by Ben Ashford, who joined in 2019.</p>
+<p>Portfolio companies include Lumen Health and Orbit Freight.</p></main></body></html>"""
+
+
+class ProseTest(unittest.TestCase):
+    def test_names_after_a_team_cue_are_people_without_a_title(self):
+        team = extract(prune_html(PROSE, base_url="https://x.test/"))["team"]
+        names = {p["name"] for p in team}
+        self.assertEqual(names, {"Marta Quiroga", "Ben Ashford"})
+        self.assertTrue(all(p.get("role_source") == "prose" for p in team))
+
+    def test_portfolio_companies_are_not_people(self):
+        team = extract(prune_html(PROSE, base_url="https://x.test/"))["team"]
+        self.assertNotIn("Lumen Health", {p["name"] for p in team})
+
+    def test_a_prose_line_without_a_team_cue_yields_nobody(self):
+        html = PROSE.replace("Our team is led by", "The firm was started by")
+        self.assertEqual(extract(prune_html(html, base_url="https://x.test/"))["team"], [])

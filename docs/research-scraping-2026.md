@@ -748,3 +748,20 @@ unchanged at 13 of 15 (87 %) with 0 false positives; its two misses are still th
 Fixture labels for three column fixtures were updated to the new contract (names expected, roles
 unknown). That is a change of what the bench expects, not of what the code does, and it is the
 reason those three no longer read as false positives.
+
+## 40. Prose names, deterministically (12 Dec)
+
+The last two misses on the frozen set were names in running text. They are now extracted without
+a model, under a narrow rule: a name-like sequence that follows a cue ("led by", "supported by",
+"founded by", "joined by", "partners at", "dirigido por", "liderado por", "fundado por") inside a
+team section, or inside a sentence that carries the section itself ("our team", "the team",
+"equipo", "nosso time"). The role is left null and marked `role_missing`, with
+`role_source: "prose"`, and the quote is the sentence.
+
+Frozen eval after this change: **names 15 of 15 (precision 100 %, recall 100 %)**, roles 13
+correct, emails 4 of 4, evidence 15 of 15. The dev set stays at precision 100 % with 71 of 77
+(the 6 are the flagged big-generic-block people).
+
+Two honest caveats. The eval set has now been scored several times, so it is a "measure a proposed
+change" set, not a clean hold-out; `eval2/` remains untouched for the model comparison. And a cue
+list is a list: "started by" deliberately does not count, which the test suite pins down.

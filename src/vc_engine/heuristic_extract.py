@@ -159,6 +159,14 @@ MAX_CARD_LINES = 6
 
 # A firm's own name is name-shaped ("Two Rivers", "Northline Ventures"). Under a team heading a
 # line is only a person if it does not carry one of these words.
+# "led by X", "founded by X": a cue that the next name-like sequence is a person. Used only for
+# names, never for roles, and only inside a team section.
+# "our team is led by ..." carries the section signal inside the sentence itself, which is the
+# only way a page with no team heading can still yield its people.
+TEAM_HINT = re.compile(r"\b(?:our|the)\s+team\b|\bequipo\b|\bnosso time\b", re.IGNORECASE)
+PROSE_CUE = re.compile(
+    r"\b(?:led by|joined by|supported by|founded by|run by|headed by|partners? at|"
+    r"dirigido por|liderado por|fundado por)\b", re.IGNORECASE)
 FIRM_TOKENS = {"ventures", "capital", "partners", "partner", "fund", "funds", "management",
                "group", "holdings", "holding", "vc", "llc", "lp", "inc", "advisors", "advisers",
                "investments", "equity", "asset", "assets", "company", "co", "gmbh", "sarl",
@@ -212,6 +220,15 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                         person["pairing"] = "generic_block"
                         person["pairing_unverified"] = True
                     team.append(person)
+        if section == "team" or TEAM_HINT.search(plain):
+            for m in PROSE_CUE.finditer(plain):
+                tail = plain[m.end():]
+                cands = re.findall(r"[A-ZÁÉÍÓÚÑÜ][\w'’-]+(?:\s+[A-ZÁÉÍÓÚÑÜ][\w'’-]+){1,3}", tail)
+                if cands:
+                    cand = cands[0].strip()
+                    if not _firm_shaped(cand) and not any(p["name"].lower() == cand.lower() for p in team):
+                        team.append({"name": cand, "role": None, "evidence": line,
+                                     "role_missing": True, "role_source": "prose"})
         if (section == "team" and _name_ok(plain) and not _firm_shaped(plain)
                 and not any(p["name"].lower() == plain.lower() for p in team)):
             # a person whose title this page never states: the name is evidenced, the role is

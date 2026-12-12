@@ -442,5 +442,28 @@
   "emails": [],
   "not_people": [],
   "negative_kind": "generic_block_big"
+ },
+ "e19_prose_names.html": {
+  "people": [
+   [
+    "Marta Quiroga",
+    null
+   ],
+   [
+    "Ben Ashford",
+    null
+   ],
+   [
+    "Carla Mendez",
+    null
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Lumen Health",
+   "Orbit Freight",
+   "Harbor West"
+  ],
+  "negative_kind": "prose"
  }
 }
