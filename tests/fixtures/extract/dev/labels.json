@@ -337,25 +337,56 @@
   "negative_kind": "long_roster"
  },
  "e13_columns_shuffled.html": {
-  "people": [],
+  "people": [
+   [
+    "Ana Ruiz",
+    null
+   ],
+   [
+    "Beto Salas",
+    null
+   ]
+  ],
   "emails": [],
   "not_people": [],
   "negative_kind": "columns_shuffled",
-  "expect": "abstain or unverified: order cannot be trusted"
+  "expect": "names yes, roles unknown: order cannot be trusted"
  },
  "e14_columns_missing_role.html": {
-  "people": [],
+  "people": [
+   [
+    "Carla Mendez",
+    null
+   ],
+   [
+    "Diego Ferrer",
+    null
+   ],
+   [
+    "Elena Paz",
+    null
+   ]
+  ],
   "emails": [],
   "not_people": [],
   "negative_kind": "columns_count_mismatch",
-  "expect": "abstain: 3 names, 2 roles"
+  "expect": "names yes, roles unknown: 3 names and 2 roles do not pair"
  },
  "e15_columns_with_heading_between.html": {
-  "people": [],
+  "people": [
+   [
+    "Fede Rossi",
+    null
+   ],
+   [
+    "Gabi Luna",
+    null
+   ]
+  ],
   "emails": [],
   "not_people": [],
   "negative_kind": "columns_heading_between",
-  "expect": "abstain: a heading separates the columns"
+  "expect": "names yes, roles unknown: a heading separates the columns"
  },
  "e16_adjacent_unrelated_lists.html": {
   "people": [],

@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 from vc_engine.emails import clean_emails
+from vc_engine.sections import heading_kind
 import unicodedata
 
 ROLE_WORDS = {
@@ -124,10 +125,12 @@ def _column_pairs(lines: list[str]) -> tuple[dict[int, str], set[int]]:
                     pairs[idx] = role
                 i = k
                 continue
-            if len(names) > 1:
+            if len(names) > 1 and k > j:
                 # a name run whose role run does not match in length: abstain for the whole
                 # run, and block the adjacent roles too so the fallback rule cannot pair a
-                # name with a role that belongs to somebody else in the other column
+                # name with a role that belongs to somebody else in the other column.
+                # (A name run with no roles at all is left alone: those names can still be
+                # reported as people with no title, under a team heading.)
                 blocked.update(names)
                 blocked.update(range(j, k))
                 i = max(j, k)
@@ -154,8 +157,19 @@ def _blocks(text: str) -> list[list[str]]:
 # whether the role belongs to the name, so such pairs are kept but marked unverified.
 MAX_CARD_LINES = 6
 
+# A firm's own name is name-shaped ("Two Rivers", "Northline Ventures"). Under a team heading a
+# line is only a person if it does not carry one of these words.
+FIRM_TOKENS = {"ventures", "capital", "partners", "partner", "fund", "funds", "management",
+               "group", "holdings", "holding", "vc", "llc", "lp", "inc", "advisors", "advisers",
+               "investments", "equity", "asset", "assets", "company", "co", "gmbh", "sarl",
+               "sgr", "family", "office", "trust", "bank", "ventures."}
 
-def _extract_block(lines: list[str]) -> tuple[list[dict], list[str]]:
+
+def _firm_shaped(name: str) -> bool:
+    return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
+
+
+def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], list[str]]:
     column_roles, blocked = _column_pairs(lines)
     team: list[dict] = []
     emails: list[str] = []
@@ -198,6 +212,12 @@ def _extract_block(lines: list[str]) -> tuple[list[dict], list[str]]:
                         person["pairing"] = "generic_block"
                         person["pairing_unverified"] = True
                     team.append(person)
+        if (section == "team" and _name_ok(plain) and not _firm_shaped(plain)
+                and not any(p["name"].lower() == plain.lower() for p in team)):
+            # a person whose title this page never states: the name is evidenced, the role is
+            # unknown, and no role is invented for them
+            team.append({"name": " ".join(plain.split()), "role": None,
+                         "evidence": line, "role_missing": True})
         if "linkedin.com/in/" in line:
             head = line.split("<")[0]
             cands = re.findall(r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+(?:\s+[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+){1,3}", head)
@@ -228,8 +248,13 @@ def extract(text: str) -> dict:
     """
     team: list[dict] = []
     emails: list[str] = []
+    section = ""
     for block in _blocks(text):
-        t, e = _extract_block(block)
+        # a heading can be its own block or the first line of the block it introduces
+        kind = heading_kind(block[0]) if block else None
+        if kind:
+            section = kind
+        t, e = _extract_block(block, section)
         team += t
         emails += e
     team = [p for p in team if (p.get("evidence") or "") in text]

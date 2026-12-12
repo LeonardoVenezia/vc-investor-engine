@@ -723,3 +723,28 @@ two-column page, which abstains, and 6 inside the big generic block, which are k
 65 of 65 with evidence, 6 people flagged as unverified pairing. Frozen eval: 13 of 15 (87 %), 0 false positives; its two misses are
 `v2_prose_only.html`, Marta Quiroga and Ben Ashford, both names in running text. The two-column
 page is in the dev set, not in eval, and the earlier note that mixed them up was wrong.
+
+## 39. Section context, and people with no title (12 Dec)
+
+The extractor now tracks which heading a block sits under (`src/vc_engine/sections.py`, shared
+with the evidence filter). That answers the question the column tests left open: a name with no
+title is a person only when it sits under a team-like heading, and never when the heading says
+portfolio, news, board, advisors, jobs or careers.
+
+- **Name-only people.** Under a team heading, a name whose title the page never states is now
+  reported as a person with `role: null` and `role_missing: true`. No role is invented for them.
+  The firm's own name is excluded (`ventures`, `capital`, `partners`, `fund`, `management`...),
+  which was the reason the earlier attempt leaked the `<h1>` into the team.
+- **Column layouts.** Two names with no roles at all now yield two people with no titles instead
+  of nothing. Three names with two roles still abstains on roles, but the three names are
+  reported.
+- **Section headings.** A heading can be its own block or the first line of the block it
+  introduces; both are handled.
+
+Dev set: names precision 100 %, recall 92 % (68 of 74), 58 roles correct with 2 mismatches
+(the two-column page, where the title is genuinely unknown), 74 of 74 with evidence. Frozen eval
+unchanged at 13 of 15 (87 %) with 0 false positives; its two misses are still the prose names.
+
+Fixture labels for three column fixtures were updated to the new contract (names expected, roles
+unknown). That is a change of what the bench expects, not of what the code does, and it is the
+reason those three no longer read as false positives.

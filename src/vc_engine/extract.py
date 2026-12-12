@@ -68,32 +68,7 @@ def _norm_ev(s: str) -> str:
     return " ".join(s.lower().split())
 
 
-# Sections whose people are not the fund's own investment team.
-NON_TEAM_SECTION = re.compile(
-    r"news|press|portfolio|companies|board|advisor|adviser|noticias|notícias|conselho|"
-    r"conselho consultivo|speaking|events|blog", re.IGNORECASE)
-TEAM_SECTION = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are", re.IGNORECASE)
-
-
-def section_of(text: str, needle: str) -> str:
-    """Return the heading a quoted line sits under ('team', 'news', 'portfolio', 'board', ...)."""
-    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
-    heading = ""
-    for ln in lines:
-        if len(ln.split()) <= 5 and " | " not in ln:
-            if TEAM_SECTION.search(ln):
-                heading = "team"
-            elif NON_TEAM_SECTION.search(ln):
-                heading = _norm_ev(NON_TEAM_SECTION.search(ln).group(0))
-        if needle and needle in ln:
-            return heading or "unknown"
-    return "unknown"
-
-
-def clean_emails(values):
-    from vc_engine.emails import clean_emails as _clean
-
-    return _clean(values)
+from vc_engine.sections import section_of  # noqa: E402  (shared section context)
 
 
 def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
