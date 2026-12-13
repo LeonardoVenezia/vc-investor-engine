@@ -106,9 +106,18 @@ def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
         if role and role not in nev:
             # the role may be quoted from a different line (two-column layout)
             rev = (m.get("role_evidence") or "").strip()
-            if not (rev and rev in page and role in _norm_ev(rev)):
-                stats["dropped_quote_mismatch"] += 1
-                continue
+            if rev and rev in page and role in _norm_ev(rev):
+                pass
+            else:
+                # a model often quotes only the name line; the role then sits on the line right
+                # after the quote in the page. That is the page stating the role for that person,
+                # so it counts, and the role is recorded as coming from the adjacent line.
+                tail = page.split(ev, 1)[1][:200] if ev in page else ""
+                nxt = next((ln.strip() for ln in tail.split("\n") if ln.strip()), "")
+                if not (nxt and role in _norm_ev(nxt)):
+                    stats["dropped_quote_mismatch"] += 1
+                    continue
+                m = {**m, "role_evidence": nxt}
         if section_of(page, ev) not in ("team", "unknown"):
             stats["dropped_wrong_section"] += 1
             continue
@@ -197,7 +206,7 @@ def extract_page(api_key: str, url: str, text: str, log: list[dict]) -> dict | N
     for attempt in (1, 2):
         content, usage = chat_completion(api_key, SYSTEM_PROMPT, user)
         cost = estimate_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
-        log.append({"url": url, "attempt": attempt,
+        log.append({"url": url, "attempt": attempt, "usage": usage,
                     "prompt_tokens": usage.get("prompt_tokens"),
                     "completion_tokens": usage.get("completion_tokens"),
                     "cost_usd_est": round(cost, 6)})
