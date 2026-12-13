@@ -1,0 +1,66 @@
+Team — Point Nine
+/* Improve text rendering and legibility across major browsers */ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; } /* Accessible focus styles for keyboard users, customizable via the Variables panel */ /* :focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible, input:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [role="button"]:focus-visible, [contenteditable="true"]:focus-visible, input[type="file"]:focus-visible { outline: var(--focus--width, 2px) solid var(--_theme---system--focus-state, #005fcc); outline-offset: var(--focus--offset, 2px); } */ /* Text selection styling, customizable via the Variables panel */ ::selection { background-color: var(--_theme---system--selection-background); color: var(--_theme---system--selection-text); text-shadow: none; /* Ensures text remains readable */ } ::-moz-selection { background-color: var(--_theme---system--selection-background); color: var(--_theme---system--selection-text); text-shadow: none; } /* Pointer cursor for essential interactive elements */ button, a[href], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], input[type="file"], select, [role="button"] { cursor: pointer; } /* Not-allowed cursor for disabled or aria-disabled elements Uncomment to enable. Keep this message for future handoff clarity. */ /* button:disabled, input:disabled, select:disabled, textarea:disabled, a.disabled, [aria-disabled="true"], [role="button"][aria-disabled="true"], { cursor: not-allowed; } */ /* Reset default browser styles for form elements, especially on Apple devices. Uncomment to enable. Keep this message for future handoff clarity. */ /* input, textarea, select { -webkit-appearance: none; -moz-appearance: none; appearance: none; border-radius: 0; background-image: none; background-color: transparent; } */ /* Make the following elements inherit typography styles from their parent. Note: This will override Webflow’s base styles (e.g. “All Links” won’t work as expected in Designer). Uncomment to enable. Keep this message for futurehandoff clarity. */ /* a, .w-input, .w-select, .w-tab-link, .w-nav-link, .w-dropdown-btn, .w-dropdown-toggle, .w-dropdown-link { color: inherit; text-decoration: inherit; } */ /* Remove top margin from the first element inside any Rich Text block */ .w-richtext > :not(div):first-child, .w-richtext > div:first-child > :first-child { margin-top: 0 !important; } /* Remove bottom margin from the last element inside any Rich Text block */ .w-richtext > :last-child, .w-richtext ul li:last-child, .w-richtext ol li:last-child { margin-bottom: 0 !important; } /* Apply "..." after 3 lines of text */ .text-style-3lines { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; } /* Apply "..." after 2 lines of text */ .text-style-2lines { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* Apply "..." after 1 line of text */ .text-style-1line { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 1; -webkit-box-orient: vertical; } /* Custom CSS */ .site-scrollbar a[href="#"] { outline: 3px solid red; outline-offset: 5px; } .site-scrollbar .tab_pane { display: block; } .w-tabs::before, .w-tabs::after, .w-richtext::before, .w-richtext::after { display: none; } /* BUTTON */ /* FORM CSS */ select option[value=""] { display: none; } /* Style pour l'état par défaut du select */ select:invalid { color: var(--base-color-brand--gri-1); } select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url(https://cdn.prod.website-files.com/68ee1ec7d0e6d57e06951a75/68f8db5e53844f5152e6b728_keyboard-arrow-down.svg); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5rem; } [hover="scale-parent"] [hover="scale-child"] { transform: scale(1); } [hover="scale-parent"]:hover [hover="scale-child"] { transform: scale(1.1); } /* BLOG POST */ .blog_rich-text .w-richtext-figure-type-image, .blog_rich-text .w-richtext-figure-type-image>div, .blog_rich-text .w-richtext-figure-type-video { max-width: 100% !important; width: 100% !important; } .blog_rich-text .w-richtext-figure-type-video { padding-bottom: 56.206088992974244% !important; } .heading_rich-text.heading-style-h2 :is(h1, h2, h3, h4, h5, h6), .heading_rich-text.heading-style-h3 :is(h1, h2, h3, h4, h5, h6), .heading_rich-text.heading-style-h4 :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; } [scroll="custom"] { -ms-overflow-style: none; /* IE et Edge */ scrollbar-width: none; /* Firefox */ } [scroll="custom"]::-webkit-scrollbar { display: none; /* Chrome, Safari et Opera */ } Home Companies Team Library Love
+
+Step
+
+Date
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla, ut commodo diam libero vitae erat. Aenean faucibus nibh et justo cursus id rutrum lorem imperdiet. Nunc ut sem vitae risus tristique posuere.
+
+## Since the start of Point Nine almost 15 years ago, we’ve grown like a bonsai: focusing on our strengths, not our size.
+
+Christoph Janz
+
+Partner
+
+Pawel Chudzinski
+
+Partner
+
+Ricardo Sequerra Amram
+
+Partner
+
+Florian Seemann
+
+Research Analyst
+
+Aleksandra Zorylo
+
+Operating Partner
+
+Bethany D'Sylva
+
+Senior Fund Operations Manager
+
+Marco Döring
+
+Head of Finance
+
+Tilman Langer
+
+General Counsel
+
+Chaitali Sheth
+
+Senior Legal Associate
+
+Caitlin Watson
+
+Office Manager and TA
+
+Laura Weritz
+
+Director of Platform & Community
+
+Louis Coppey
+
+Venture Partner
+
+Kolja Hebenstreit
+
+Venture Partner
+
+Michael Wolfe
+
+Venture Partner

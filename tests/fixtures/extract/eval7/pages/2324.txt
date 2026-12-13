@@ -1,0 +1,749 @@
+Team | TechAviv
+
+.disabled { pointer-events: none; } .show { display: block; } .hide { display: none; } .force-hide { display: none !important; } .current-color { color: inherit; } video { object-fit: cover; } .nav-toggle-link { color: inherit; } .img-bw { -webkit-filter: grayscale(100%); filter: grayscale(1); } .hero-bg-overlay { pointer-events: none; } .nav-drop-list-link:last-child { border-bottom: none; } .nav-link:has(.nav-drop-list-link:hover) { color: red; } .w-slider-dot, .swiper-pagination-bullet { width: 12px; height: 12px; background: white; border: 1px solid black; margin-bottom: 0; opacity: 1; } .w-slider-dot.w-active, .swiper-pagination-bullet.swiper-pagination-bullet-active { background: black; } .portfolio-item-m-p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; text-overflow: ellipsis; overflow: hidden; } .in-teh-news-card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; text-overflow: ellipsis; overflow: hidden; } .filter-drop-link.w-dropdown-link:last-child { border-bottom: 0px; } .club-member-item:hover .club-member-item-img { transform: scale(1.1); } .space-between { justify-content: space-between; } @media (max-width: 1040px) { .cta.nav-cta { padding: 8px 16px; } .nav-link { padding: 10px 12px; } } @media (max-width: 991px) { .t-show { display: block; } .t-flex { display: flex; } .article-card-p, .article-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: ellipsis; overflow: hidden; } } Founders Club Founders Club About Members Unicorns Job Board Apply Founders Fund Portfolio Team
+
+## Our Network.## Your team.
+Imagine what you could build with a global dream team of the world's most successful founders, executives, and investors in your corner. Meet the TechAviv founder partners.
+
+## The Founder Partners
+We are 150 seasoned company builders, including 38 unicorn founders, tech-giant execs, and top-tier VCs spanning 6 continents and 28 sectors of expertise. We're all investors and co-owners of the TechAviv fund <https://techaviv.com/fund> and collectively help our portfolio founders succeed. Our global founder partner network, which also includes our portfolio founders <https://techaviv.com/portfolio>, who receive carry for helping fellow portfolio mates, is led by Yaron Samid.
+
+Filter by location
+
+Filter by type
+
+A-Z
+
+##
+
+Adam FisherPartnerIsrael <https://techaviv.com/people/adam-fisher>
+
+Bessemer <https://www.bvp.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Adi TatarkoFounder & CEOSilicon Valley <https://techaviv.com/people/adi-tatarko>
+
+Houzz <https://www.houzz.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Alon MatasFounder & CEOSilicon Valley <https://techaviv.com/people/alon-matas>
+
+Strawberry <https://strawberry.me>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Amir OradCEONew York <https://techaviv.com/people/amir-orad>
+
+Kraken <https://kraken.tech/>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Amir ZilbersteinCo-founder and ChairmanNew York <https://techaviv.com/people/amir-zilberstein>
+
+Claroty <https://www.claroty.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Amitay KalmarFounder & CEOBoston, MA <https://techaviv.com/people/amitay-kalmar>
+
+Lendbuzz <https://www.lendbuzz.com>
+
+Founder
+
+Member
+
+Founder Partner
+
+##
+
+Anne WojcickiFounder & CEOSilicon Valley <https://techaviv.com/people/anne-wojcicki>
+
+23andMe <https://www.23andme.com>
+
+Founder
+
+Founder Partner
+
+Executive
+
+##
+
+Anthony GoldbloomFounder & CEOSan Francisco <https://techaviv.com/people/anthony-goldbloom>
+
+Sumble <https://sumble.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Ariel BardinPresident of TechnologySilicon Valley <https://techaviv.com/people/ariel-bardin>
+
+Warner Music Group <https://www.wmg.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Ariel CohenFounder & CEOSilicon Valley <https://techaviv.com/people/ariel-cohen>
+
+Navan <https://www.navan.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Ariel MaislosFounder & ChairmanIsrael <https://techaviv.com/people/ariel-maislos>
+
+Coho <https://www.coho.ai>
+
+Founder
+
+Founder Partner
+
+Portfolio Founder
+
+Member
+
+##
+
+Aryeh MergiFounder & ChairmanIsrael <https://techaviv.com/people/aryeh-mergi>
+
+Pliops <https://www.pliops.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Assaf ResnickFounder & CEOIsrael <https://techaviv.com/people/assaf-resnick>
+
+BigPanda <https://www.bigpanda.io>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Assaf WandFounder & CEOIsrael <https://techaviv.com/people/assaf-wand>
+
+Hippo <https://www.myhippo.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Brian SingermanPartnerSan Francisco <https://techaviv.com/people/brian-singerman>
+
+Founders Fund <https://www.foundersfund.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Chandu ThotaVP EngineeringSan Francisco <https://techaviv.com/people/chandu-thota>
+
+Google <https://www.google.com>
+
+Founder Partner
+
+Executive
+
+Member
+
+##
+
+Chemi PeresFounding PartnerIsrael <https://techaviv.com/people/chemi-peres>
+
+Pitango <https://www.pitango.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Daniel SundheimFounder & CIONew York <https://techaviv.com/people/daniel-sundheim>
+
+D1 Capital <https://en.wikipedia.org/wiki/D1_Capital_Partners>
+
+Investor
+
+Founder Partner
+
+##
+
+Dan SenorChief Public Affairs OfficerNew York <https://techaviv.com/people/dan-senor>
+
+Elliott Investment Management <https://www.elliottmgmt.com/>
+
+Founder Partner
+
+Executive
+
+##
+
+Dave WaiserFounder & CEONew York <https://techaviv.com/people/dave-waiser>
+
+Gett <https://www.gett.com>
+
+Founder
+
+Member
+
+Founder Partner
+
+##
+
+David GolanFounder & CTOIsrael <https://techaviv.com/people/david-golan>
+
+Viz.ai <https://www.viz.ai>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+David MillstoneCEOSilicon Valley <https://techaviv.com/people/david-millstone>
+
+Standard Industries <https://www.standardindustries.com/>
+
+Founder Partner
+
+Executive
+
+##
+
+Dean SysmanFounder & CEONew York <https://techaviv.com/people/dean-sysman>
+
+Axonius <https://www.axonius.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Dror GinzbergFounder & CEOIsrael <https://techaviv.com/people/dror-ginzberg>
+
+Wochit <https://www.wochit.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Eilon ReshefFounder & CPOIsrael <https://techaviv.com/people/eilon-reshef>
+
+Gong.io <https://www.gong.io>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Elad GilFounderSan Francisco <https://techaviv.com/people/elad-gil>
+
+Color <https://www.color.com>
+
+Founder Partner
+
+Member
+
+Founder
+
+Investor
+
+##
+
+Eldad FarkashFounder & CEOIsrael <https://techaviv.com/people/eldad-farkash>
+
+Firebolt <https://www.firebolt.io>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Eran GilFounder & CEOBoulder, CO <https://techaviv.com/people/eran-gil>
+
+AllCloud <https://www.allcloud.io>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Eran ShirFounder & CEOIsrael <https://techaviv.com/people/eran-shir>
+
+Mithran <https://www.mithran.ai>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Eyal GuraFounder & CEOIsrael <https://techaviv.com/people/eyal-gura>
+
+Zebra Medical <https://www.zebra-med.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Eyal ManorGM, Google CloudSilicon Valley <https://techaviv.com/people/eyal-manor>
+
+Google <https://www.google.com>
+
+Founder Partner
+
+Member
+
+Executive
+
+##
+
+Eynat GuezFounder & CEOIsrael <https://techaviv.com/people/eynat-guez>
+
+Papaya Global <https://www.papayaglobal.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Gigi LevyPartnerIsrael <https://techaviv.com/people/gigi-levy>
+
+NFX <https://www.nfx.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Gil BarakFounder & CEOIsrael <https://techaviv.com/people/gil-barak>
+
+Blink Ops <https://www.blinkops.com/>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Gil ZimmermannPartnerBoston, MA <https://techaviv.com/people/gil-zimmermann>
+
+Lama VC <https://www.lama.vc>
+
+Investor
+
+Founder Partner
+
+Portfolio Founder
+
+Member
+
+##
+
+Glenn SolomonPartnerSilicon Valley <https://techaviv.com/people/glenn-solomon>
+
+Notable Capital <https://notablecap.com/>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Gokul RajaramFounding PartnerSan Francisco <https://techaviv.com/people/gokul-rajaram>
+
+Marathon Partners <https://marathonmp.com>
+
+Founder Partner
+
+Investor
+
+Member
+
+##
+
+Grady BurnettFmr. VP Global Sales & OperationsSilicon Valley <https://techaviv.com/people/grady-burnett>
+
+Meta <https://www.meta.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Guy GoldsteinFounder & CEOSilicon Valley <https://techaviv.com/people/guy-goldstein>
+
+Next Insurance <https://www.next-insurance.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Guy RosenCISOSilicon Valley <https://techaviv.com/people/guy-rosen>
+
+Meta <https://www.meta.com>
+
+Founder Partner
+
+Member
+
+Executive
+
+##
+
+Guy SchoryChief Digital OfficerNew York <https://techaviv.com/people/guy-schory>
+
+Endeavor <https://www.endeavorco.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Howard LindzonFounding PartnerSan Diego, CA <https://techaviv.com/people/howard-lindzon>
+
+Social Leverage <https://www.socialleverage.com/>
+
+Investor
+
+Founder Partner
+
+##
+
+Izhar ArmonyPartnerBoston, MA <https://techaviv.com/people/izhar-armony>
+
+CRV <https://www.crv.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+James CurrierManaging PartnerSilicon Valley <https://techaviv.com/people/james-currier>
+
+NFX <https://www.nfx.com>
+
+Investor
+
+Founder Partner
+
+##
+
+Jeff HoringManaging DirectorNew York <https://techaviv.com/people/jeff-horing>
+
+Insight Partners <https://www.insightpartners.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Joel Bar-ElFounder & CEOIsrael <https://techaviv.com/people/joel-bar-el>
+
+Trax <https://www.traxretail.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Joe LonsdalePartnerAustin, TX <https://techaviv.com/people/joe-lonsdale>
+
+8VC <https://www.8vc.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Jonathan WeinerFounder & CEONew York <https://techaviv.com/people/jonathan-weiner>
+
+HLTH <https://www.hlth.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Jon MedvedFounder & CEOIsrael <https://techaviv.com/people/jon-medved>
+
+OurCrowd <https://www.ourcrowd.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Kira RadinskyFounder & CEOIsrael <https://techaviv.com/people/kira-radinsky>
+
+Diagnostic Robotics <https://www.diagnosticrobotics.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Liad AgmonPartnerIsrael <https://techaviv.com/people/liad-agmon>
+
+Insight Partners <https://www.insightpartners.com>
+
+Investor
+
+Founder Partner
+
+Portfolio Founder
+
+Member
+
+##
+
+Lior RonCEO, Uber FreightSilicon Valley <https://techaviv.com/people/lior-ron>
+
+Uber <https://www.uber.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Lior SusanFounder & Managing PartnerSilicon Valley <https://techaviv.com/people/lior-susan>
+
+Eclipse Ventures <https://www.eclipse.vc>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Lyor CohenGlobal Head of MusicNew York <https://techaviv.com/people/lyor-cohen>
+
+YouTube <https://www.youtube.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Manuel BronsteinCPOSilicon Valley <https://techaviv.com/people/manuel-bronstein>
+
+Roblox <https://www.roblox.com>
+
+Founder Partner
+
+Executive
+
+##
+
+Mark GersonFounderNew York <https://techaviv.com/people/mark-gerson>
+
+GLG <https://www.glg.it>
+
+Founder
+
+Founder Partner
+
+##
+
+Matan BarFounder & CEOIsrael <https://techaviv.com/people/matan-bar>
+
+Melio <https://www.meliopayments.com>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Max AugustInvestorIsrael <https://techaviv.com/people/max-august>
+
+General Atlantic <https://www.generalatlantic.com>
+
+Investor
+
+Founder Partner
+
+Member
+
+##
+
+Meirav OrenFounder & CEOSilicon Valley <https://techaviv.com/people/meirav-oren>
+
+Versatile <https://www.versatile.ai/>
+
+Founder
+
+Founder Partner
+
+Member
+
+##
+
+Merav BlochVP & GM, Opendoor ExclusivesSan Francisco <https://techaviv.com/people/merav-bloch>
+
+Opendoor <https://www.opendoor.com>
+
+Founder Partner
+
+Executive
+
+1 / 4
+
+No founder partners in this view. Try adjusting filters.
+
+## Managing Partner
+
+## Yaron Samid
+## Founder & Managing Partner
+The driving force behind our founders club and fund is serial entrepreneur and TechAviv founder, Yaron Samid. Yaron founded TechAviv in 2007 to harness the collective knowledge and networks of Israeli founders globally to help each other build better companies. Since then he's built and sold three of his own.
+About Yaron <https://techaviv.com/people/yaron-samid>
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+Lorem Ipsum
+
+## ## ##
+##
+##
+##
+##
+##

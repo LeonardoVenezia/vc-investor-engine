@@ -28,3 +28,16 @@ PYTHONPATH=src python3 tests/bench_extract.py                           # una ve
 ```
 
 `labels.json` vacío hace que el bench saltee la carpeta y lo diga: no se puntúa nada por accidente.
+
+## Estado (13 dic 2026)
+
+- **40 páginas reales guardadas** en `pages/` con `manifest.json` (elegidas de la base por variedad:
+  tamaños de equipo 0 a 58, 18 países, una página renderizada).
+- **15 etiquetadas** (314 personas): 2749, 748, 2554, 2193, 1463, 2108, 1824, 530, 442, 2069,
+  1589, 2040, 529, 1399, 1310.
+- **25 guardadas sin etiquetar**, para un set posterior (eval8). Motivos: el texto guardado no
+  trae el equipo (sólo JS/CSS: 2359, 2268, 818, 1910, 589, 1832, 2324), son directorios enormes
+  de LPs o asesores donde la etiqueta completa no es práctica (1726, 3257, 2528), o el texto no
+  permite asociar nombre y cargo sin adivinar.
+- Esta muestra es chica y no representa al universo de fondos: 15 páginas reales, elegidas por
+  variedad, no al azar.

@@ -57,3 +57,23 @@ Cambio en `heuristic_extract.py` (emparejamiento por alternancia en bloques gen�
 contra `dev` (donde se corrigió) y se releyó el resto **sólo como regresión**: `eval`, eval2,
 eval3, eval4, eval5 y eval6 dieron exactamente lo mismo que antes del cambio. Ningún set reservado
 se usó para ajustar. eval7 sigue vacío y sin puntuar.
+
+## 2026-12-13 (noche) — eval7 con páginas reales: dos lecturas, la primera anulada
+
+- **Qué se hizo:** Leo autorizó releer 30-50 sitios de la base. Se guardaron **40 páginas reales**
+  (`tests/capture_real_pages.py --authorized`, robots y delay respetados, sin credenciales, sin
+  costo) con manifiesto. Se etiquetaron a mano **15 páginas / 314 personas** con persona, cargo y
+  atribución al fondo.
+- **Lectura 1 (anulada):** precisión 41%, recall 18%. Al revisar los fallos se vio que las
+  etiquetas de dos páginas densas (1399, 1310) estaban mal partidas por un corte automático que
+  metía parte del cargo dentro del nombre ("Yanis Feraoun Investment"). El error era de la
+  etiqueta, no del extractor.
+- **Lectura 2 (válida):** etiquetas corregidas cortando por palabra de cargo. Precisión **65%**,
+  recall **29%** (90 tp, 49 fp, 225 fn), cargos 77 correctos / 13 no coinciden, emails 3 tp / 1 fp,
+  evidencia 139/139, **0 fugas de atribución** (sólo había una persona no-fondo etiquetada: Mark
+  Post, CEO de Mosa Meat, en un testimonio).
+- **eval7 queda quemado** en la lectura 2. Las 25 páginas guardadas sin etiquetar quedan para
+  eval8; no se usaron para ajustar nada.
+- **Por qué importa:** los sets sintéticos daban ~100%; las páginas reales dan 65%/29%. Es la
+  primera medición con material real y cambia la conversación: el cuello de botella es leer
+  layouts reales, no pulir el banco sintético.

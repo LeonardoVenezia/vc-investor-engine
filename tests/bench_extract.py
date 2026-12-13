@@ -34,7 +34,10 @@ def norm(s: str | None) -> str:
 
 def page_text(folder: Path, name: str) -> str:
     """Fixtures are synthetic .html (pruned here) or saved real pages .txt (already pruned)."""
-    raw = (folder / name).read_text()
+    path = folder / name
+    if not path.exists():
+        path = folder / "pages" / name      # eval7: páginas reales guardadas en pages/
+    raw = path.read_text()
     return raw if name.endswith(".txt") else prune_html(raw, base_url="https://example.test/")
 
 

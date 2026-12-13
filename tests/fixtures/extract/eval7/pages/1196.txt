@@ -1,0 +1,82 @@
+About K2 Global | Venture Capital Firm (function(){if(window.matchMedia('(max-width:921.99px)').matches){document.body.classList.add('ast-header-break-point');document.body.classList.remove('ast-desktop');}})(); const onSkipLinkClick = () => { const htmlElement = document.querySelector('html'); htmlElement.style['scroll-behavior'] = 'smooth'; setTimeout( () => htmlElement.style['scroll-behavior'] = null, 1000 ); } document.addEventListener("DOMContentLoaded", () => { if (!document.querySelector('#content')) { document.querySelector('.ea11y-skip-to-content-link').remove(); } }); Skip to content Skip to content INVESTOR LOGIN INVESTOR LOGIN Home About us About Team Portfolio News & Updates How We Invest Investor Login FAQs Careers Contact Us Home About us About Team Portfolio News & Updates How We Invest Investor Login FAQs Careers Contact Us Home About us About Team Portfolio News & Updates How We Invest Investor Login FAQs Careers Contact Us Home About us About Team Portfolio News & Updates How We Invest Investor Login FAQs Careers Contact Us INVESTOR LOGIN
+
+## About Team
+
+Ozi Amanat is a founder of K2 Global. In 2015, he launched the venture capital firm to invest in private technology companies.
+As an investor, Ozi was an early backer in notable technology startups including Neuralink, SpaceX, Palantir, Spotify, Shield AI, Coinbase, Function Health, Lambda Labs, Airbnb, Uber, Paytm, Pinterest, Allbirds, Warby Parker, Scopely, Agility Robotics, Oatly and xAI.
+
+Ozi Amanat
+
+Every investment in a company is a milestone in our journey.As an investment company, we see our world through the IPOjourney of our portfolio companies.
+
+## Milestones
+
+2021
+
+2020
+
+2019
+
+2018
+
+2017
+
+2016
+
+2015
+
+2014
+
+2013
+
+2021
+
+2020
+
+2019
+
+2018
+
+2017
+
+2016
+
+2015
+
+2014
+
+2013
+
+Year
+
+0
+
+IPOs
+
+0
+
+Portfolio Companies
+
+0
+
+## In News
+
+## K2 Global Closes $183 Million Fund <https://k2global.co/k2-global-closes-183-million-fund/>
+
+K2 Global, a venture firm with partners in Silicon Valley and Singapore, said it has
+
+## Venture Firm K2 to Seek $200 Million After Backing Uber, Spotify <https://k2global.co/venture-firm-k2-to-seek-200-million-after-backing-uber-spotify/>
+
+(Bloomberg) — K2 Global, a firm that has invested in startups such as Uber Technologies Inc.
+
+## What’s Behind Asian Tycoons’ Growing Appetite For Tech Startups? <https://k2global.co/whats-behind-asian-tycoons-growing-appetite-for-tech-startups/>
+
+According to Harvard Business School, 75% of venture-backed startups fail. Startups have one of the hardest possible
+
+## How this Singapore-based investor bought into Uber, Spotify, Alibaba, and other tech giants <https://k2global.co/how-this-singapore-based-investor-bought-into-uber-spotify-alibaba-and-other-tech-giants%ef%bf%bc/>
+
+How this Singapore-based investor bought into Uber, Spotify, Alibaba, and other tech giants
+
+see all news
+
+##

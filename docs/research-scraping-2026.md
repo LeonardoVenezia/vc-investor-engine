@@ -874,3 +874,37 @@ reason to keep the model in the loop rather than replace it.
   `eval` 100%/100%, eval2 88% (sin tocar), eval3, eval4, eval5, eval6 sin cambios al 100%.
   `dev` es conjunto de desarrollo: estos números no son una estimación de rendimiento real.
 - 85 tests verdes. Quedan 2 cargos que no coinciden en `dev` (variantes de vocabulario).
+
+## 46. 13 dic 2026 (noche) — primera medición en páginas reales (eval7)
+
+40 páginas reales guardadas (robots y delay respetados, sin credenciales ni costo), 15 etiquetadas
+a mano con 314 personas. Resultado sobre las 15: **precisión 65%, recall 29%** (90 tp, 49 fp,
+225 fn), cargos 77/90 correctos, evidencia 139/139, 0 fugas de atribución.
+
+Detalle por página (etiquetas / tp / fp / fn):
+
+| página | etiquetas | tp | fp | fn |
+|---|---|---|---|---|
+| 1399 andera | 129 | 71 | 33 | 58 |
+| 1310 emerald | 76 | 0 | 0 | 76 |
+| 2040 catalys | 18 | 2 | 13 | 16 |
+| 2193 wavemaker | 17 | 0 | 0 | 17 |
+| 1824 point nine | 14 | 0 | 0 | 14 |
+| 1589 arctern | 13 | 0 | 0 | 13 |
+| 748 dallasvc | 12 | 0 | 1 | 12 |
+| 1463 unovis | 8 | 8 | 0 | 0 |
+| 442 hi ventures | 6 | 0 | 0 | 6 |
+| 2749 hunniwell | 6 | 6 | 1 | 0 |
+| 2554 restive | 5 | 0 | 0 | 5 |
+| 529 tf capital | 3 | 0 | 1 | 3 |
+| 530 birchmere | 3 | 0 | 0 | 3 |
+| 2069 capital49 | 3 | 3 | 0 | 0 |
+| 2108 sixth millennium | 2 | 0 | 0 | 2 |
+
+**El hallazgo central:** 9 de 15 páginas reales devuelven **cero** personas (1310, 2193, 1824,
+1589, 748, 442, 2554, 530, 2108 = 148 de las 314 etiquetas). Son páginas donde el nombre y el
+cargo están claramente en el texto: "## Seán Sebastian" seguido de "Partner", "Christoph Janz /
+Partner / Pawel Chudzinski", "LinkedInAshok RampalliChief of Staff / Analyst". Probado aparte, el
+lector de bloques **sí** extrae bien esas personas cuando recibe el bloque con la sección
+correcta, así que la falla está en cómo `extract()` corta los bloques y arrastra la sección en
+páginas reales, no en las reglas de nombre/cargo. Es el próximo trabajo de desarrollo.

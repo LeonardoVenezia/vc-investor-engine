@@ -1,0 +1,965 @@
+Team - Airborne Ventures
+
+##
+Menu Home About us Portfolio Team Network Blog FAQ Contact Connect with us Linkedin Crunchbase AngelList Your Cart  %3Cdiv%20class%3D%22w-commerce-commercecartitem%20cart-item-wrapper%22%3E%3Cdiv%20class%3D%22flex---card-list%22%3E%3Ca%20href%3D%22%23%22%20class%3D%22image-wrapper%20cart-item-image-link%20w-inline-block%22%3E%3Cimg%20data-wf-bindings%3D%22%255B%257B%2522src%2522%253A%257B%2522type%2522%253A%2522ImageRef%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.sku.f_main_image_4dr%2522%257D%257D%255D%22%20src%3D%22%22%20alt%3D%22%22%20class%3D%22w-commerce-commercecartitemimage%20image%20cover%20cart-item-image---inside%20w-dyn-bind-empty%22%2F%3E%3C%2Fa%3E%3Cdiv%20class%3D%22w-commerce-commercecartiteminfo%20mg-left---right---0px%22%3E%3Ca%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522PlainText%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_name_%2522%257D%257D%252C%257B%2522dataWHref%2522%253A%257B%2522type%2522%253A%2522FullSlug%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.fullSlug%2522%257D%257D%255D%22%20href%3D%22%23%22%20class%3D%22cart-item-title%20w-dyn-bind-empty%22%3E%3C%2Fa%3E%3Cdiv%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522CommercePrice%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522price%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.price%2522%257D%257D%255D%22%20class%3D%22cart-item-price%22%3E%24%C2%A00.00%C2%A0USD%3C%2Fdiv%3E%3Cscript%20type%3D%22text%2Fx-wf-template%22%20id%3D%22wf-template-4484c56e-9b48-d0a1-ced0-bf10fd9379a5%22%3E%253Cli%2520class%253D%2522cart-option-item%2522%253E%253Cspan%2520data-wf-bindings%253D%2522%25255B%25257B%252522innerHTML%252522%25253A%25257B%252522type%252522%25253A%252522PlainText%252522%25252C%252522filter%252522%25253A%25257B%252522type%252522%25253A%252522identity%252522%25252C%252522params%252522%25253A%25255B%25255D%25257D%25252C%252522dataPath%252522%25253A%252522database.commerceOrder.userItems%25255B%25255D.product.f_sku_properties_3dr%25255B%25255D.name%252522%25257D%25257D%25255D%2522%2520class%253D%2522w-dyn-bind-empty%2522%253E%253C%252Fspan%253E%253Cspan%253E%253A%2520%253C%252Fspan%253E%253Cspan%2520data-wf-bindings%253D%2522%25255B%25257B%252522innerHTML%252522%25253A%25257B%252522type%252522%25253A%252522CommercePropValues%252522%25252C%252522filter%252522%25253A%25257B%252522type%252522%25253A%252522identity%252522%25252C%252522params%252522%25253A%25255B%25255D%25257D%25252C%252522dataPath%252522%25253A%252522database.commerceOrder.userItems%25255B%25255D.product.f_sku_properties_3dr%25255B%25255D%252522%25257D%25257D%25255D%2522%2520class%253D%2522cart-item-result%2520w-dyn-bind-empty%2522%253E%253C%252Fspan%253E%253C%252Fli%253E%3C%2Fscript%3E%3Cul%20data-wf-bindings%3D%22%255B%257B%2522optionSets%2522%253A%257B%2522type%2522%253A%2522CommercePropTable%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%5B%5D%2522%257D%257D%252C%257B%2522optionValues%2522%253A%257B%2522type%2522%253A%2522CommercePropValues%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.sku.f_sku_values_3dr%2522%257D%257D%255D%22%20class%3D%22w-commerce-commercecartoptionlist%20order-option-item%22%20data-wf-collection%3D%22database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%22%20data-wf-template-id%3D%22wf-template-4484c56e-9b48-d0a1-ced0-bf10fd9379a5%22%3E%3Cli%20class%3D%22cart-option-item%22%3E%3Cspan%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522PlainText%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%255B%255D.name%2522%257D%257D%255D%22%20class%3D%22w-dyn-bind-empty%22%3E%3C%2Fspan%3E%3Cspan%3E%3A%20%3C%2Fspan%3E%3Cspan%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522CommercePropValues%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%255B%255D%2522%257D%257D%255D%22%20class%3D%22cart-item-result%20w-dyn-bind-empty%22%3E%3C%2Fspan%3E%3C%2Fli%3E%3C%2Ful%3E%3Ca%20href%3D%22%23%22%20role%3D%22%22%20data-wf-bindings%3D%22%255B%257B%2522data-commerce-sku-id%2522%253A%257B%2522type%2522%253A%2522ItemRef%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.sku.id%2522%257D%257D%255D%22%20class%3D%22remove-button%20w-inline-block%22%20data-wf-cart-action%3D%22remove-item%22%20data-commerce-sku-id%3D%22%22%20aria-label%3D%22Remove%20item%20from%20cart%22%3E%3Cdiv%20class%3D%22cart-remove-link%22%3ERemove%3C%2Fdiv%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cinput%20data-wf-bindings%3D%22%255B%257B%2522value%2522%253A%257B%2522type%2522%253A%2522Number%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522numberPrecision%2522%252C%2522params%2522%253A%255B%25220%2522%252C%2522numberPrecision%2522%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.count%2522%257D%257D%252C%257B%2522data-commerce-sku-id%2522%253A%257B%2522type%2522%253A%2522ItemRef%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.sku.id%2522%257D%257D%255D%22%20data-wf-conditions%3D%22%257B%2522condition%2522%253A%257B%2522fields%2522%253A%257B%2522product%253Aec-product-type%2522%253A%257B%2522ne%2522%253A%2522e348fd487d0102946c9179d2a94bb613%2522%252C%2522type%2522%253A%2522Option%2522%257D%257D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D%2522%257D%22%20class%3D%22w-commerce-commercecartquantity%20input%20cart-quantity-input%22%20required%3D%22%22%20pattern%3D%22%5E%5B0-9%5D%2B%24%22%20inputMode%3D%22numeric%22%20type%3D%22number%22%20name%3D%22quantity%22%20autoComplete%3D%22off%22%20data-wf-cart-action%3D%22update-item-quantity%22%20data-commerce-sku-id%3D%22%22%20value%3D%221%22%2F%3E%3C%2Fdiv%3E $ 0.00 USD %3Cli%20class%3D%22cart-option-item%22%3E%3Cspan%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522PlainText%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%255B%255D.name%2522%257D%257D%255D%22%20class%3D%22w-dyn-bind-empty%22%3E%3C%2Fspan%3E%3Cspan%3E%3A%20%3C%2Fspan%3E%3Cspan%20data-wf-bindings%3D%22%255B%257B%2522innerHTML%2522%253A%257B%2522type%2522%253A%2522CommercePropValues%2522%252C%2522filter%2522%253A%257B%2522type%2522%253A%2522identity%2522%252C%2522params%2522%253A%255B%255D%257D%252C%2522dataPath%2522%253A%2522database.commerceOrder.userItems%255B%255D.product.f_sku_properties_3dr%255B%255D%2522%257D%257D%255D%22%20class%3D%22cart-item-result%20w-dyn-bind-empty%22%3E%3C%2Fspan%3E%3C%2Fli%3E : Remove Subtotal: Pay with browser. Continue to Checkout  No items found. Go to shop  Product is not available in this quantity.
+
+## Team
+Unique entrepreneur-turned-into-investor point-of-view we have seen bottlenecks and roadblocks before, and we know how to go around them.
+
+40 +
+
+Venture Partners
+
+3B +
+
+Capital invested
+
+List specialits
+
+Automation
+
+B2B
+
+B2B Enterprise
+
+B2C
+
+Banking
+
+Banking Services
+
+Blockchain
+
+Business Dev
+
+Business Strategy
+
+Capital Markets
+
+CEO
+
+Cloud
+
+Consulting
+
+Corporate Finance
+
+Crypto
+
+CTO
+
+Customer Experience
+
+Debt Financing
+
+Digital Marketing
+
+E-commerce
+
+Econometry
+
+Edtech
+
+Endeavor
+
+Enterprise
+
+Entrepreneurship
+
+Finance
+
+Financial Markets
+
+Financial Services
+
+Fintech
+
+Gaming
+
+Healthcare
+
+Infrastructure
+
+Inovation
+
+Insurance
+
+Investments
+
+IT Services
+
+Law
+
+Leadership
+
+Lending
+
+Logistics
+
+M&A
+
+Macro Economy
+
+Management
+
+Marketing
+
+Marketing Strategy
+
+Marketplace
+
+Mobile Commerce
+
+Negotiation
+
+Open Banking
+
+Operations
+
+Payments
+
+Payment Services
+
+Portfolio Management
+
+Product
+
+Real Estate
+
+Regulation Advocacy
+
+Retail
+
+SaaS
+
+Sales
+
+Software Development
+
+Startups
+
+Strategy
+
+Tax
+
+Technology
+
+Trading
+
+Turnaround
+
+VR
+
+Web 3.0
+
+Thank you! Your submission has been received!
+
+Oops! Something went wrong while submitting the form.
+
+Web 3.0
+
+VR
+
+Trading
+
+Turnaround
+
+Technology
+
+Tax
+
+Strategy
+
+Startups
+
+Software Development
+
+Sales
+
+SaaS
+
+Retail
+
+Regulation Advocacy
+
+Real Estate
+
+Product
+
+Portfolio Management
+
+Payment Services
+
+Payments
+
+Operations
+
+Open Banking
+
+Negotiation
+
+Mobile Commerce
+
+Marketplace
+
+Marketing Strategy
+
+Marketing
+
+Management
+
+Macro Economy
+
+M&A
+
+Logistics
+
+Lending
+
+Leadership
+
+Law
+
+IT Services
+
+Investments
+
+Insurance
+
+Inovation
+
+Infrastructure
+
+Healthcare
+
+Gaming
+
+Fintech
+
+Financial Services
+
+Financial Markets
+
+Finance
+
+Entrepreneurship
+
+Edtech
+
+Endeavor
+
+Enterprise
+
+Econometry
+
+E-commerce
+
+Digital Marketing
+
+Debt Financing
+
+Customer Experience
+
+CTO
+
+CEO
+
+Crypto
+
+Corporate Finance
+
+Consulting
+
+Cloud
+
+Capital Markets
+
+Business Strategy
+
+Business Dev
+
+Blockchain
+
+Banking Services
+
+Banking
+
+B2C
+
+Automation
+
+B2B
+
+B2B Enterprise
+
+We have seen bottlenecks and roadblocks before, and we know how to go around them. From launching companies, building teams, and managing internet businesses.
+
+Clara WzorekHead of IR & Comms <https://www.airborne.ventures/main-board/clara-wzorek>
+
+Vinicius GraciaTechnology <https://www.airborne.ventures/main-board/vinicius-gracia>
+
+Eduardo KüpperInvestments <https://www.airborne.ventures/main-board/eduardo-kupper>
+
+We have over 35+ years of combined investment, consulting, and entrepreneurship experience, throughout several stages and industries, both on and offshore.
+
+Specialits
+
+Thank you! Your submission has been received!
+
+Oops! Something went wrong while submitting the form.
+
+Maria Teresa Fornea
+
+Endeavor Brazil executive Director | Founder Bcredi
+
+maria-teresa-fornea
+
+Cristhiano Fae
+
+Founder at B55 | Endeavor
+
+cristhiano-fae
+
+Mauricio Honorato
+
+Co-founder at Doutor-AI
+
+mauricio-honorato
+
+Lucas Ribeiro
+
+Founder & CEO at ROIT
+
+lucas-ribeiro
+
+Vander Corteze
+
+Founder & CEO at Beep Saúde
+
+vander-corteze
+
+Arthur de Santis
+
+Partner at IBM
+
+arthur
+
+Vasco Crivella
+
+Product Director for Latam at Meta
+
+vasco-crivella
+
+Roberto Alvares
+
+Executive Director - GFCC
+
+roberto-alvares
+
+Anderson Lucas
+
+Global Head of Sales & CEO Latam
+
+anderson-lucas
+
+Bruno Rezende
+
+Co-Founder & CEO at 4intelligence
+
+bruno-rezende
+
+Diego Contezini
+
+CEO at ASAAS
+
+diego-contezini
+
+Aram Apovian
+
+Co-founder & CEO at aMora
+
+aram-apovian
+
+Edgard Castro
+
+Co-founder at Acqua-Vero SWM
+
+edgard-castro
+
+Piero Contezini
+
+Chairman at ASAAS
+
+piero-contezini
+
+Ash Archibald
+
+Head RevOps at AsaPP
+
+ash-archibald
+
+Felipe Trevisan
+
+Founder of Maggu
+
+felipe-trevisan
+
+Dante Lima
+
+New Business VP at Enext/WPP
+
+dante-lima
+
+Bruno Pelikan
+
+Founder & CEO at Rabbot
+
+bruno-pelikan
+
+Marcelo Frontini
+
+Region Director at Qorus
+
+marcelo-frontini
+
+Santiago Bengolea
+
+VC Director at Draper Startup House
+
+santiago-bengolea
+
+Harry Cerqueira
+
+Co-Founder & CBO at DeLend | Endeavor
+
+harry-cerqueira
+
+Marcos Monteiro
+
+Former CTO at Mercado Bitcoin
+
+marcos-monteiro
+
+Ricardo Brandão
+
+CEO & Co-founder | Sky.One Solutions
+
+ricardo-brandao
+
+Claudenir Brito
+
+Partner at Yvy Capital
+
+claudenir-brito
+
+Davi Miyake
+
+COO at CERC
+
+davi-miyake
+
+Igor Mascarenhas
+
+Co-Founder & CEO at Pier
+
+igor-mascarenhas
+
+Luiz Capelati
+
+CRO at Santuu
+
+luiz-capelati
+
+João Ribas
+
+FIS Global | Tech Investor
+
+joao-ribas
+
+Robinson Dantas
+
+Co-founder at Gorila | Iporanga Ventures
+
+robinson-g
+
+Juan Jensen
+
+Co-Founder at 4intelligence | Former BNDES Advisor
+
+juan-jensen
+
+Luiz Pavao
+
+CEO & Co-Founder at Infracommerce
+
+luiz-pavao
+
+Licio Carvalho
+
+Co-Founder & CTO at DeLend | Endeavor
+
+licio-carvalho
+
+Rafael Cló
+
+Founder & CEO at Azos
+
+rafael-clo
+
+Daniel Victorino
+
+Founder & CEO at Galaxies
+
+daniel-victorino
+
+Ney Miyamoto
+
+CIO I Investor
+
+ney-miyamoto
+
+Otavio Dutra
+
+Co-Founder at Fabrica | Exit at Zaya
+
+otavio-dutra
+
+Vini Gholmie
+
+Founder & EMEA Director at Mantis
+
+vini-gholmie
+
+Sergio Salfatis
+
+VC Investor
+
+sergio-salfatis
+
+Rafael Cerqueira
+
+Founder & CFO at aMora
+
+rafael-cerqueira
+
+Rafael Vieira
+
+Executive Co-Founder at Mantis
+
+rafael-vieira
+
+Raphael Maciel
+
+CFO at Finpec
+
+rafael-maciel
+
+Rui Brandão
+
+VP at Conexa | Founder at Zenklub
+
+rui-brandao
+
+We have seen bottlenecks and roadblocks before, and we know how to go around them. From launching companies, building teams, and managing internet businesses.
+
+Clara WzorekHead of IR & Comms <https://www.airborne.ventures/main-board/clara-wzorek>
+
+Vinicius GraciaTechnology <https://www.airborne.ventures/main-board/vinicius-gracia>
+
+Eduardo KüpperInvestments <https://www.airborne.ventures/main-board/eduardo-kupper>
+
+Web 3.0
+
+VR
+
+Trading
+
+Turnaround
+
+Technology
+
+Tax
+
+Strategy
+
+Startups
+
+Software Development
+
+Sales
+
+SaaS
+
+Retail
+
+Regulation Advocacy
+
+Real Estate
+
+Product
+
+Portfolio Management
+
+Payment Services
+
+Payments
+
+Operations
+
+Open Banking
+
+Negotiation
+
+Mobile Commerce
+
+Marketplace
+
+Marketing Strategy
+
+Marketing
+
+Management
+
+Macro Economy
+
+M&A
+
+Logistics
+
+Lending
+
+Leadership
+
+Law
+
+IT Services
+
+Investments
+
+Insurance
+
+Inovation
+
+Infrastructure
+
+Healthcare
+
+Gaming
+
+Fintech
+
+Financial Services
+
+Financial Markets
+
+Finance
+
+Entrepreneurship
+
+Edtech
+
+Endeavor
+
+Enterprise
+
+Econometry
+
+E-commerce
+
+Digital Marketing
+
+Debt Financing
+
+Customer Experience
+
+CTO
+
+CEO
+
+Crypto
+
+Corporate Finance
+
+Consulting
+
+Cloud
+
+Capital Markets
+
+Business Strategy
+
+Business Dev
+
+Blockchain
+
+Banking Services
+
+Banking
+
+B2C
+
+Automation
+
+B2B
+
+B2B Enterprise
+
+We have over 35+ years of combined investment, consulting, and entrepreneurship experience, throughout several stages and industries, both on and offshore.
+
+Specialits
+
+Thank you! Your submission has been received!
+
+Oops! Something went wrong while submitting the form.
+
+Maria Teresa Fornea
+
+Endeavor Brazil executive Director | Founder Bcredi
+
+maria-teresa-fornea
+
+Cristhiano Fae
+
+Founder at B55 | Endeavor
+
+cristhiano-fae
+
+Mauricio Honorato
+
+Co-founder at Doutor-AI
+
+mauricio-honorato
+
+Lucas Ribeiro
+
+Founder & CEO at ROIT
+
+lucas-ribeiro
+
+Vander Corteze
+
+Founder & CEO at Beep Saúde
+
+vander-corteze
+
+Arthur de Santis
+
+Partner at IBM
+
+arthur
+
+Vasco Crivella
+
+Product Director for Latam at Meta
+
+vasco-crivella
+
+Roberto Alvares
+
+Executive Director - GFCC
+
+roberto-alvares
+
+Anderson Lucas
+
+Global Head of Sales & CEO Latam
+
+anderson-lucas
+
+Bruno Rezende
+
+Co-Founder & CEO at 4intelligence
+
+bruno-rezende
+
+Diego Contezini
+
+CEO at ASAAS
+
+diego-contezini
+
+Aram Apovian
+
+Co-founder & CEO at aMora
+
+aram-apovian
+
+Edgard Castro
+
+Co-founder at Acqua-Vero SWM
+
+edgard-castro
+
+Piero Contezini
+
+Chairman at ASAAS
+
+piero-contezini
+
+Ash Archibald
+
+Head RevOps at AsaPP
+
+ash-archibald
+
+Felipe Trevisan
+
+Founder of Maggu
+
+felipe-trevisan
+
+Dante Lima
+
+New Business VP at Enext/WPP
+
+dante-lima
+
+Bruno Pelikan
+
+Founder & CEO at Rabbot
+
+bruno-pelikan
+
+Marcelo Frontini
+
+Region Director at Qorus
+
+marcelo-frontini
+
+Santiago Bengolea
+
+VC Director at Draper Startup House
+
+santiago-bengolea
+
+Harry Cerqueira
+
+Co-Founder & CBO at DeLend | Endeavor
+
+harry-cerqueira
+
+Marcos Monteiro
+
+Former CTO at Mercado Bitcoin
+
+marcos-monteiro
+
+Ricardo Brandão
+
+CEO & Co-founder | Sky.One Solutions
+
+ricardo-brandao
+
+Claudenir Brito
+
+Partner at Yvy Capital
+
+claudenir-brito
+
+Davi Miyake
+
+COO at CERC
+
+davi-miyake
+
+Igor Mascarenhas
+
+Co-Founder & CEO at Pier
+
+igor-mascarenhas
+
+Luiz Capelati
+
+CRO at Santuu
+
+luiz-capelati
+
+João Ribas
+
+FIS Global | Tech Investor
+
+joao-ribas
+
+Robinson Dantas
+
+Co-founder at Gorila | Iporanga Ventures
+
+robinson-g
+
+Juan Jensen
+
+Co-Founder at 4intelligence | Former BNDES Advisor
+
+juan-jensen
+
+Luiz Pavao
+
+CEO & Co-Founder at Infracommerce
+
+luiz-pavao
+
+Licio Carvalho
+
+Co-Founder & CTO at DeLend | Endeavor
+
+licio-carvalho
+
+Rafael Cló
+
+Founder & CEO at Azos
+
+rafael-clo
+
+Daniel Victorino
+
+Founder & CEO at Galaxies
+
+daniel-victorino
+
+Ney Miyamoto
+
+CIO I Investor
+
+ney-miyamoto
+
+Otavio Dutra
+
+Co-Founder at Fabrica | Exit at Zaya
+
+otavio-dutra
+
+Vini Gholmie
+
+Founder & EMEA Director at Mantis
+
+vini-gholmie
+
+Sergio Salfatis
+
+VC Investor
+
+sergio-salfatis
+
+Rafael Cerqueira
+
+Founder & CFO at aMora
+
+rafael-cerqueira
+
+Rafael Vieira
+
+Executive Co-Founder at Mantis
+
+rafael-vieira
+
+Raphael Maciel
+
+CFO at Finpec
+
+rafael-maciel
+
+Rui Brandão
+
+VP at Conexa | Founder at Zenklub
+
+rui-brandao

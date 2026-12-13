@@ -1,1 +1,1793 @@
-{}
+{
+ "1310.txt": {
+  "attribution": {
+   "fund": [
+    "Monika Adamowicz",
+    "Maryam Asadi",
+    "Melanie Aulich",
+    "Frank Balas",
+    "Raghu Bhaskar",
+    "Stacy Brunner",
+    "Eleanor Bullock Client Success",
+    "Neil Cameron",
+    "Graham Carey",
+    "Roy Chng",
+    "Helge Daebel",
+    "Maurin Dai",
+    "Carolina de Azevedo",
+    "Hans Dellenbach",
+    "Julien Dillon",
+    "Gina Domanig",
+    "Christoph Frei",
+    "Noah Frey",
+    "Anandhi Gokhale",
+    "Lindsay Hamilton",
+    "Hayet Hammana Fund",
+    "Max Hefti",
+    "Christina Held",
+    "Emmi Kaipio",
+    "Kelven Lam",
+    "Mariam Lapointe Event Producer &",
+    "Martina Looser",
+    "Clayton MacDougald",
+    "Anvesh Madabushi",
+    "Stephen Marcus",
+    "Adrian Martin Technology",
+    "Ben Mason",
+    "Heather McHugh Office",
+    "Alex Mercandetti",
+    "Markus Moor",
+    "Tetsuya Mori New Business Development",
+    "Cédric Mutz",
+    "Yann-Eric N'Cho Fund",
+    "Alex Nardi",
+    "Michal Natora",
+    "Madjiguène Ndiaye",
+    "Fredric Petit",
+    "Michela Puddu",
+    "Stefan Riechsteiner",
+    "Simone Riedel Riley",
+    "Aline Rotzetter",
+    "Petra Rüegg",
+    "Tobias Sandfort",
+    "Michèle Schneider",
+    "Thuy-Linh Uong Strategy & Corp. Development",
+    "Charles Vaslet",
+    "Franko Vrhovac",
+    "Martina Wikström Fund",
+    "Annina Winkler",
+    "Khai Yan Tan Sector",
+    "Mehran Zaker",
+    "Michael Zehnder",
+    "Barbara Burger Corporate Graduate Chevron, Energy",
+    "Carlos Campos",
+    "Terry Chuah",
+    "Dr. James E. Rekoske",
+    "Lucrèce Foufopoulos - De Ridder",
+    "Jim Kirkwood",
+    "Bernard Koh",
+    "Mitsunobu Koshiba Co-",
+    "Donald Kossmann",
+    "Michael Liebreich Chairman &",
+    "Ikkei Matsuda",
+    "Dr. Franziska Meinzinger",
+    "Valerio Nannini Former",
+    "Gerry Protti",
+    "Jeannine Sargent Former",
+    "Maha Tahiri",
+    "Werner Tillmetz Former ZSW",
+    "Roelof Westerbeek",
+    "Brigitte Zeller"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "1310",
+  "labelled": true,
+  "notes": "76 personas; etiquetas tomadas de las líneas 'Nombre Cargo' de la página (corte por palabra de cargo), no de la salida del extractor.",
+  "people": [
+   [
+    "Monika Adamowicz",
+    "Head of People"
+   ],
+   [
+    "Maryam Asadi",
+    "Investment Manager – Advanced Materials"
+   ],
+   [
+    "Melanie Aulich",
+    "Executive Assistant to the CEO / Office Manager"
+   ],
+   [
+    "Frank Balas",
+    "Senior Investment Director - Energy"
+   ],
+   [
+    "Raghu Bhaskar",
+    "Investment Manager – Sector Specialist Industrial IT and AI"
+   ],
+   [
+    "Stacy Brunner",
+    "Head of Marketing"
+   ],
+   [
+    "Eleanor Bullock Client Success",
+    "Associate"
+   ],
+   [
+    "Neil Cameron",
+    "Venture Partner"
+   ],
+   [
+    "Graham Carey",
+    "Investment Director - Advanced Materials"
+   ],
+   [
+    "Roy Chng",
+    "Investment Manager - Finance"
+   ],
+   [
+    "Helge Daebel",
+    "Partner, Head of Water"
+   ],
+   [
+    "Maurin Dai",
+    "Investment Manager, Physical AI & Robotics"
+   ],
+   [
+    "Carolina de Azevedo",
+    "Head of Impact & ESG"
+   ],
+   [
+    "Hans Dellenbach",
+    "Senior Partner, CFO, Head of Corporate Development"
+   ],
+   [
+    "Julien Dillon",
+    "Investment Director - Finance"
+   ],
+   [
+    "Gina Domanig",
+    "Managing Partner, CEO"
+   ],
+   [
+    "Christoph Frei",
+    "Partner, Head of Energy"
+   ],
+   [
+    "Noah Frey",
+    "Finance Analyst"
+   ],
+   [
+    "Anandhi Gokhale",
+    "Investment Director - Energy"
+   ],
+   [
+    "Lindsay Hamilton",
+    "Investment Manager - Finance"
+   ],
+   [
+    "Hayet Hammana Fund",
+    "Operations Manager"
+   ],
+   [
+    "Max Hefti",
+    "Investment Director - Energy"
+   ],
+   [
+    "Christina Held",
+    "Investment Manager - Finance"
+   ],
+   [
+    "Emmi Kaipio",
+    "Director of Sprints"
+   ],
+   [
+    "Kelven Lam",
+    "Investment Director - Water"
+   ],
+   [
+    "Mariam Lapointe Event Producer &",
+    "Manager"
+   ],
+   [
+    "Martina Looser",
+    "Senior Portfolio Manager, Technology Fund"
+   ],
+   [
+    "Clayton MacDougald",
+    "Investment Director - Water"
+   ],
+   [
+    "Anvesh Madabushi",
+    "Investment Manager - Mobility & Automation"
+   ],
+   [
+    "Stephen Marcus",
+    "Head of Customer Success"
+   ],
+   [
+    "Adrian Martin Technology",
+    "Analyst"
+   ],
+   [
+    "Ben Mason",
+    "Senior Investment Manager - Finance"
+   ],
+   [
+    "Heather McHugh Office",
+    "Manager"
+   ],
+   [
+    "Alex Mercandetti",
+    "Investment Manager - Energy"
+   ],
+   [
+    "Markus Moor",
+    "Senior Partner, Chief Investment Officer"
+   ],
+   [
+    "Tetsuya Mori New Business Development",
+    "Director"
+   ],
+   [
+    "Cédric Mutz",
+    "Partner, Head of Portfolio Performance"
+   ],
+   [
+    "Yann-Eric N'Cho Fund",
+    "Operations Manager"
+   ],
+   [
+    "Alex Nardi",
+    "Investment Manager - Energy"
+   ],
+   [
+    "Michal Natora",
+    "Senior Investment Director, Future and Frontier Technology Lead"
+   ],
+   [
+    "Madjiguène Ndiaye",
+    "Investment Director - Finance"
+   ],
+   [
+    "Fredric Petit",
+    "Partner, Head of Materials"
+   ],
+   [
+    "Michela Puddu",
+    "Senior Investment Manager - Sustainable Materials and Circularity"
+   ],
+   [
+    "Stefan Riechsteiner",
+    "Head of Finance and Risk Management"
+   ],
+   [
+    "Simone Riedel Riley",
+    "Head of Technology Fund"
+   ],
+   [
+    "Aline Rotzetter",
+    "Senior Investment Manager - Advanced Materials & Sustainability"
+   ],
+   [
+    "Petra Rüegg",
+    "Marketing, Technology Fund"
+   ],
+   [
+    "Tobias Sandfort",
+    "Senior Technology Analyst"
+   ],
+   [
+    "Michèle Schneider",
+    "Senior Portfolio Manager, Technology Fund"
+   ],
+   [
+    "Thuy-Linh Uong Strategy & Corp. Development",
+    "Manager"
+   ],
+   [
+    "Charles Vaslet",
+    "Senior Partner, Chief Revenue Officer"
+   ],
+   [
+    "Franko Vrhovac",
+    "Investment Manager - Packaging"
+   ],
+   [
+    "Martina Wikström Fund",
+    "Operations Manager"
+   ],
+   [
+    "Annina Winkler",
+    "Senior Investment Manager - Water & AgriFood"
+   ],
+   [
+    "Khai Yan Tan Sector",
+    "Analyst – Water"
+   ],
+   [
+    "Mehran Zaker",
+    "Partner - Head of Industrial AI and Robotics"
+   ],
+   [
+    "Michael Zehnder",
+    "Head of Digital Technology & Intelligence"
+   ],
+   [
+    "Barbara Burger Corporate Graduate Chevron, Energy",
+    "Director, Advisor, Innovator"
+   ],
+   [
+    "Carlos Campos",
+    "Advisor"
+   ],
+   [
+    "Terry Chuah",
+    "Founder and CEO TheCareerLifeCycle LLC"
+   ],
+   [
+    "Dr. James E. Rekoske",
+    "Advisor"
+   ],
+   [
+    "Lucrèce Foufopoulos - De Ridder",
+    "Board Member & Senior Advisor"
+   ],
+   [
+    "Jim Kirkwood",
+    "Chief Science & Technology Development Officer/VP GTECH (Retired) at General Mills"
+   ],
+   [
+    "Bernard Koh",
+    "Assistant Chief Executive, Public Utilities Board (PUB), Singapore"
+   ],
+   [
+    "Mitsunobu Koshiba Co-",
+    "Founder Cdots LLC"
+   ],
+   [
+    "Donald Kossmann",
+    "Managing Director Microsoft Research Lab"
+   ],
+   [
+    "Michael Liebreich Chairman &",
+    "CEO, Liebreich Associates"
+   ],
+   [
+    "Ikkei Matsuda",
+    "Founder of Hokkaido VC"
+   ],
+   [
+    "Dr. Franziska Meinzinger",
+    "Head of Infrastructure Development and Management Systems & Technology at HAMBURG WASSER"
+   ],
+   [
+    "Valerio Nannini Former",
+    "Senior VP, Head of Strategies and Performance at Nestlé"
+   ],
+   [
+    "Gerry Protti",
+    "Chair of BlackSquare"
+   ],
+   [
+    "Jeannine Sargent Former",
+    "President of Innovation and New Ventures at Flex"
+   ],
+   [
+    "Maha Tahiri",
+    "CEO & Founder, Nutrition Sustainability"
+   ],
+   [
+    "Werner Tillmetz Former ZSW",
+    "Managing Board and head of the Electrochemical Energy Technologies division, University of Ulm"
+   ],
+   [
+    "Roelof Westerbeek",
+    "Vice President New Materials, Highsun Holding Group Co. Ltd"
+   ],
+   [
+    "Brigitte Zeller",
+    "Founder of Start'In For Good"
+   ]
+  ],
+  "url": "https://www.emerald.vc/team"
+ },
+ "1399.txt": {
+  "attribution": {
+   "fund": [
+    "Raphaël Wisniewski",
+    "Olivier Litzka",
+    "Sofia Ioannidou",
+    "Jan Van den Bossche",
+    "Aneta Sottil",
+    "Mathieu Piéronne",
+    "Yuexin Yu",
+    "Yanis Feraoun",
+    "Natali Romero Barrios",
+    "Elyes Chouaieb",
+    "Loan Hoang-Sayag",
+    "Florian Gerard-Mercier",
+    "Sandy Blin",
+    "Thierry Hercend",
+    "Armelle Okoye",
+    "Hans J. Moebius",
+    "Raymond W. Cohen",
+    "Vanessa Bonvalot",
+    "Léopold Brichard",
+    "Camille Coll",
+    "Augustin Harrel-Courtès",
+    "Mayeul Caron",
+    "Olivier Le Gall",
+    "Hanna Tayeb",
+    "Nicolas Debonneuil",
+    "David Robin",
+    "Hans Van de Velde",
+    "Victor Cabaud",
+    "Augustin Bayvet",
+    "Jeanne Chabenat",
+    "Valentin Vaissière",
+    "Anne-Laure Delavergne",
+    "Elisabeth Penda",
+    "Cécile-Laure Fansi",
+    "Vincent Bazzocchi",
+    "François-Xavier Mauron",
+    "Aurélie Owona",
+    "Pierre-Yves Poirier",
+    "Laurent Tourtois",
+    "Sylvain Charignon",
+    "Francesco Gonzaga",
+    "Domitille de Vienne",
+    "Antoine Le Bourgeois",
+    "Albane Richard",
+    "Gonzalo Boada",
+    "Alvaro Canosa",
+    "Philippine Gallot",
+    "Carlo Cartapani",
+    "Clarisse Perrier",
+    "Etienne Rossignol",
+    "Charles Guion de Méritens",
+    "Maurizio Bottinelli",
+    "Enrico Papi",
+    "Sebastiano Persico",
+    "Raphaël Elbaz",
+    "Ignacio Moreno Martinez",
+    "Vanessa Valluet Team",
+    "Verane Wierucki",
+    "Laurent Fichter",
+    "Stéphane Bergez",
+    "Katia von Borowski",
+    "Jean-Baptiste Bessières",
+    "Arnaud Faure",
+    "Bruno Bonnin",
+    "Serge Prosman",
+    "Sébastien Neiss",
+    "Joaquìn Gonzalo",
+    "Alban Ravinet",
+    "Antoine Guérillon",
+    "Alberto Vigo",
+    "Cécile Ah-Fa",
+    "Anissa Peer",
+    "César Bernand",
+    "Manon Valaize",
+    "Emmanuelle Payet",
+    "Guy Auger",
+    "Prune Des Roches",
+    "Pierre Millot",
+    "Anne-Claire Picchiottino",
+    "Vincent Croci",
+    "Julia Joannot",
+    "Nathan Paillon",
+    "Pierre Flin",
+    "Louis Vazeux",
+    "Alexander Cuniasse",
+    "Louis Hamon",
+    "Sabrina Bazire",
+    "Lounès Moumou",
+    "Alice Bacquet",
+    "Henri Elbaz",
+    "Guillaume Thomas",
+    "Claire Merat Balaïan Middle",
+    "Achille Robert",
+    "Camille Leloup Middle",
+    "Maxime Sabourin",
+    "Julie Pinto de Oliveira",
+    "Filippo Alberti",
+    "Clément Legendre",
+    "Valentin Froment Middle",
+    "Love Adjakly Team",
+    "Bruno Angles Strategic",
+    "Noëlla De Bermingham",
+    "Elsa Baillet",
+    "Coralie Dabiens",
+    "Louise Le Guen",
+    "Andrei Buzdugan",
+    "Laura Gauffre",
+    "Solenn Riffaud Accounting",
+    "Gregory Mengus",
+    "Flavien Laboudigue",
+    "Wesley Peang",
+    "Loïc Guyomard Financial",
+    "Souhaila Tnifoui Financial",
+    "Vanessa Favier-Klak",
+    "Mickael Clavier",
+    "Maria Arce Avila",
+    "Nicolas Delsert",
+    "Romain Lagrange Communications",
+    "Eloïse Arriberouge Communication and Events",
+    "Nina Ulmer Graphic Design and Communication",
+    "Hawa Dème-Kuwan",
+    "Romane Ponce",
+    "Phyléas Huneau",
+    "Gladys Grolier",
+    "Laetitia Guetta",
+    "Charlotte Phelippeau HR",
+    "Ines Da Silva HR",
+    "Emma Morvan Junior HR",
+    "Juan-Camilo Galindo Cybersecurity"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "1399",
+  "labelled": true,
+  "notes": "129 personas; etiquetas tomadas de las líneas 'Nombre Cargo' de la página (corte por palabra de cargo), no de la salida del extractor.",
+  "people": [
+   [
+    "Raphaël Wisniewski",
+    "Partner"
+   ],
+   [
+    "Olivier Litzka",
+    "Partner"
+   ],
+   [
+    "Sofia Ioannidou",
+    "Partner"
+   ],
+   [
+    "Jan Van den Bossche",
+    "Partner"
+   ],
+   [
+    "Aneta Sottil",
+    "Partner"
+   ],
+   [
+    "Mathieu Piéronne",
+    "Director"
+   ],
+   [
+    "Yuexin Yu",
+    "Director"
+   ],
+   [
+    "Yanis Feraoun",
+    "Investment Manager"
+   ],
+   [
+    "Natali Romero Barrios",
+    "Senior Investment Manager"
+   ],
+   [
+    "Elyes Chouaieb",
+    "Investment Director"
+   ],
+   [
+    "Loan Hoang-Sayag",
+    "Venture Partner"
+   ],
+   [
+    "Florian Gerard-Mercier",
+    "Investment Director"
+   ],
+   [
+    "Sandy Blin",
+    "Senior Investment Manager"
+   ],
+   [
+    "Thierry Hercend",
+    "Venture Partner"
+   ],
+   [
+    "Armelle Okoye",
+    "Middle Office"
+   ],
+   [
+    "Hans J. Moebius",
+    "Venture Advisor"
+   ],
+   [
+    "Raymond W. Cohen",
+    "Venture Advisor"
+   ],
+   [
+    "Vanessa Bonvalot",
+    "Executive Assistant"
+   ],
+   [
+    "Léopold Brichard",
+    "Partner"
+   ],
+   [
+    "Camille Coll",
+    "Investment Director"
+   ],
+   [
+    "Augustin Harrel-Courtès",
+    "Partner"
+   ],
+   [
+    "Mayeul Caron",
+    "Partner"
+   ],
+   [
+    "Olivier Le Gall",
+    "Partner"
+   ],
+   [
+    "Hanna Tayeb",
+    "Investment Director"
+   ],
+   [
+    "Nicolas Debonneuil",
+    "Investment Director"
+   ],
+   [
+    "David Robin",
+    "Partner"
+   ],
+   [
+    "Hans Van de Velde",
+    "Senior Advisor Belgium"
+   ],
+   [
+    "Victor Cabaud",
+    "Senior Investment Manager"
+   ],
+   [
+    "Augustin Bayvet",
+    "Senior Investment Manager"
+   ],
+   [
+    "Jeanne Chabenat",
+    "Investment Manager"
+   ],
+   [
+    "Valentin Vaissière",
+    "Senior Investment Manager"
+   ],
+   [
+    "Anne-Laure Delavergne",
+    "Middle Office"
+   ],
+   [
+    "Elisabeth Penda",
+    "Executive Assistant"
+   ],
+   [
+    "Cécile-Laure Fansi",
+    "Middle Office"
+   ],
+   [
+    "Vincent Bazzocchi",
+    "Partner"
+   ],
+   [
+    "François-Xavier Mauron",
+    "Partner"
+   ],
+   [
+    "Aurélie Owona",
+    "Director"
+   ],
+   [
+    "Pierre-Yves Poirier",
+    "Partner"
+   ],
+   [
+    "Laurent Tourtois",
+    "Partner"
+   ],
+   [
+    "Sylvain Charignon",
+    "Partner"
+   ],
+   [
+    "Francesco Gonzaga",
+    "Partner"
+   ],
+   [
+    "Domitille de Vienne",
+    "Director"
+   ],
+   [
+    "Antoine Le Bourgeois",
+    "Partner"
+   ],
+   [
+    "Albane Richard",
+    "Investment Manager"
+   ],
+   [
+    "Gonzalo Boada",
+    "Director"
+   ],
+   [
+    "Alvaro Canosa",
+    "Investment Manager"
+   ],
+   [
+    "Philippine Gallot",
+    "Investment Manager"
+   ],
+   [
+    "Carlo Cartapani",
+    "Investment Director"
+   ],
+   [
+    "Clarisse Perrier",
+    "Analyst"
+   ],
+   [
+    "Etienne Rossignol",
+    "Investment Director"
+   ],
+   [
+    "Charles Guion de Méritens",
+    "Senior Investment Manager"
+   ],
+   [
+    "Maurizio Bottinelli",
+    "Senior Advisor Italy"
+   ],
+   [
+    "Enrico Papi",
+    "Investment Manager"
+   ],
+   [
+    "Sebastiano Persico",
+    "Analyst"
+   ],
+   [
+    "Raphaël Elbaz",
+    "Analyst"
+   ],
+   [
+    "Ignacio Moreno Martinez",
+    "Senior Advisor Spain"
+   ],
+   [
+    "Vanessa Valluet Team",
+    "Assistant"
+   ],
+   [
+    "Verane Wierucki",
+    "Investment Director"
+   ],
+   [
+    "Laurent Fichter",
+    "Partner"
+   ],
+   [
+    "Stéphane Bergez",
+    "Partner, Head of Andera Acto"
+   ],
+   [
+    "Katia von Borowski",
+    "Investment Director"
+   ],
+   [
+    "Jean-Baptiste Bessières",
+    "Partner"
+   ],
+   [
+    "Arnaud Faure",
+    "Partner"
+   ],
+   [
+    "Bruno Bonnin",
+    "Partner"
+   ],
+   [
+    "Serge Prosman",
+    "Senior Advisor Belgium"
+   ],
+   [
+    "Sébastien Neiss",
+    "Director"
+   ],
+   [
+    "Joaquìn Gonzalo",
+    "Senior Advisor Spain"
+   ],
+   [
+    "Alban Ravinet",
+    "Senior Investment Manager"
+   ],
+   [
+    "Antoine Guérillon",
+    "Investment Director"
+   ],
+   [
+    "Alberto Vigo",
+    "Senior Advisor Italy"
+   ],
+   [
+    "Cécile Ah-Fa",
+    "Senior Investment Manager"
+   ],
+   [
+    "Anissa Peer",
+    "Investment Manager"
+   ],
+   [
+    "César Bernand",
+    "Investment Manager"
+   ],
+   [
+    "Manon Valaize",
+    "Analyst"
+   ],
+   [
+    "Emmanuelle Payet",
+    "Middle Office"
+   ],
+   [
+    "Guy Auger",
+    "Partner"
+   ],
+   [
+    "Prune Des Roches",
+    "Partner"
+   ],
+   [
+    "Pierre Millot",
+    "Director"
+   ],
+   [
+    "Anne-Claire Picchiottino",
+    "Investment Director"
+   ],
+   [
+    "Vincent Croci",
+    "Investment Director"
+   ],
+   [
+    "Julia Joannot",
+    "Senior Investment Manager"
+   ],
+   [
+    "Nathan Paillon",
+    "Investment Associate"
+   ],
+   [
+    "Pierre Flin",
+    "Investment Manager"
+   ],
+   [
+    "Louis Vazeux",
+    "Analyst"
+   ],
+   [
+    "Alexander Cuniasse",
+    "Partner"
+   ],
+   [
+    "Louis Hamon",
+    "Partner"
+   ],
+   [
+    "Sabrina Bazire",
+    "Investment Director"
+   ],
+   [
+    "Lounès Moumou",
+    "Analyst"
+   ],
+   [
+    "Alice Bacquet",
+    "Senior Manager"
+   ],
+   [
+    "Henri Elbaz",
+    "Director"
+   ],
+   [
+    "Guillaume Thomas",
+    "Director"
+   ],
+   [
+    "Claire Merat Balaïan Middle",
+    "Officer"
+   ],
+   [
+    "Achille Robert",
+    "Senior Manager"
+   ],
+   [
+    "Camille Leloup Middle",
+    "Officer"
+   ],
+   [
+    "Maxime Sabourin",
+    "Senior Manager"
+   ],
+   [
+    "Julie Pinto de Oliveira",
+    "Senior Manager"
+   ],
+   [
+    "Filippo Alberti",
+    "Senior Manager"
+   ],
+   [
+    "Clément Legendre",
+    "Manager"
+   ],
+   [
+    "Valentin Froment Middle",
+    "Officer"
+   ],
+   [
+    "Love Adjakly Team",
+    "Assistant"
+   ],
+   [
+    "Bruno Angles Strategic",
+    "Advisor"
+   ],
+   [
+    "Noëlla De Bermingham",
+    "Chief Sustainability Officer"
+   ],
+   [
+    "Elsa Baillet",
+    "Sustainability Manager"
+   ],
+   [
+    "Coralie Dabiens",
+    "Sustainability Manager"
+   ],
+   [
+    "Louise Le Guen",
+    "Sustainability Analyst"
+   ],
+   [
+    "Andrei Buzdugan",
+    "CFO"
+   ],
+   [
+    "Laura Gauffre",
+    "Senior Financial Controller"
+   ],
+   [
+    "Solenn Riffaud Accounting",
+    "Manager"
+   ],
+   [
+    "Gregory Mengus",
+    "Assistant Accounting Manager"
+   ],
+   [
+    "Flavien Laboudigue",
+    "Senior Financial Controller"
+   ],
+   [
+    "Wesley Peang",
+    "Senior Financial Controller"
+   ],
+   [
+    "Loïc Guyomard Financial",
+    "Controller"
+   ],
+   [
+    "Souhaila Tnifoui Financial",
+    "Controller"
+   ],
+   [
+    "Vanessa Favier-Klak",
+    "Chief Operating Officer"
+   ],
+   [
+    "Mickael Clavier",
+    "Chief Digital & Data Officer"
+   ],
+   [
+    "Maria Arce Avila",
+    "General Services Officer"
+   ],
+   [
+    "Nicolas Delsert",
+    "Chief Communication Officer"
+   ],
+   [
+    "Romain Lagrange Communications",
+    "Manager"
+   ],
+   [
+    "Eloïse Arriberouge Communication and Events",
+    "Officer"
+   ],
+   [
+    "Nina Ulmer Graphic Design and Communication",
+    "Assistant"
+   ],
+   [
+    "Hawa Dème-Kuwan",
+    "Chief Compliance Officer"
+   ],
+   [
+    "Romane Ponce",
+    "Compliance Officer"
+   ],
+   [
+    "Phyléas Huneau",
+    "Compliance and Internal Control Assistant"
+   ],
+   [
+    "Gladys Grolier",
+    "Legal Advisor"
+   ],
+   [
+    "Laetitia Guetta",
+    "Head of HR"
+   ],
+   [
+    "Charlotte Phelippeau HR",
+    "Manager"
+   ],
+   [
+    "Ines Da Silva HR",
+    "Officer"
+   ],
+   [
+    "Emma Morvan Junior HR",
+    "Officer"
+   ],
+   [
+    "Juan-Camilo Galindo Cybersecurity",
+    "Analyst"
+   ]
+  ],
+  "url": "https://www.anderapartners.com/en/team/"
+ },
+ "1463.txt": {
+  "attribution": {
+   "fund": [
+    "Dan Altschuler Malek",
+    "Shelley Britt",
+    "Kara Davis",
+    "Chris Kerr",
+    "Mark Langley",
+    "Daniel Notermans",
+    "Kim Odhner",
+    "Bas Lasseur"
+   ],
+   "other": [
+    "Mark Post"
+   ]
+  },
+  "emails": [],
+  "firm_id": "1463",
+  "labelled": true,
+  "notes": "Mark Post es el CEO de Mosa Meat en un testimonio del portfolio, no del fondo.",
+  "people": [
+   [
+    "Dan Altschuler Malek",
+    "Managing Partner, North America and Israel"
+   ],
+   [
+    "Shelley Britt",
+    "Chief of Staff & Finance Controller"
+   ],
+   [
+    "Kara Davis",
+    "Director of Impact & Operations Manager, US"
+   ],
+   [
+    "Chris Kerr",
+    "Founding Partner, Chief Investment Officer"
+   ],
+   [
+    "Mark Langley",
+    "Managing Partner, Portfolio Manager"
+   ],
+   [
+    "Daniel Notermans",
+    "CFO"
+   ],
+   [
+    "Kim Odhner",
+    "Managing Partner, Europe and Asia"
+   ],
+   [
+    "Bas Lasseur",
+    "Director of Operations"
+   ]
+  ],
+  "url": "https://unovis.vc/who-we-are/"
+ },
+ "1589.txt": {
+  "attribution": {
+   "fund": [
+    "Murray McCaig",
+    "Mira Inbar",
+    "Marc Faucher",
+    "Nikhil Shukla",
+    "Tyler Christie",
+    "Tom Rand",
+    "Keegan Pinto",
+    "Dinesh Ganesan",
+    "Jackson Wright",
+    "Fiona Hamilton",
+    "Shamma Urbee",
+    "Louisa Liu",
+    "Sophie Vaughan"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "1589",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Murray McCaig",
+    "Co-Founder and Managing Partner"
+   ],
+   [
+    "Mira Inbar",
+    "Partner"
+   ],
+   [
+    "Marc Faucher",
+    "Managing Partner"
+   ],
+   [
+    "Nikhil Shukla",
+    "Partner"
+   ],
+   [
+    "Tyler Christie",
+    "Partner"
+   ],
+   [
+    "Tom Rand",
+    "Co-Founder and Partner"
+   ],
+   [
+    "Keegan Pinto",
+    "Principal"
+   ],
+   [
+    "Dinesh Ganesan",
+    "Principal"
+   ],
+   [
+    "Jackson Wright",
+    "Associate"
+   ],
+   [
+    "Fiona Hamilton",
+    "Associate"
+   ],
+   [
+    "Shamma Urbee",
+    "Senior Finance Associate"
+   ],
+   [
+    "Louisa Liu",
+    "Chief Financial Officer"
+   ],
+   [
+    "Sophie Vaughan",
+    "Head of Impact and Investor Relations"
+   ]
+  ],
+  "url": "https://www.arcternventures.com/team/"
+ },
+ "1824.txt": {
+  "attribution": {
+   "fund": [
+    "Christoph Janz",
+    "Pawel Chudzinski",
+    "Ricardo Sequerra Amram",
+    "Florian Seemann",
+    "Aleksandra Zorylo",
+    "Bethany D'Sylva",
+    "Marco Döring",
+    "Tilman Langer",
+    "Chaitali Sheth",
+    "Caitlin Watson",
+    "Laura Weritz",
+    "Louis Coppey",
+    "Kolja Hebenstreit",
+    "Michael Wolfe"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "1824",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Christoph Janz",
+    "Partner"
+   ],
+   [
+    "Pawel Chudzinski",
+    "Partner"
+   ],
+   [
+    "Ricardo Sequerra Amram",
+    "Partner"
+   ],
+   [
+    "Florian Seemann",
+    "Research Analyst"
+   ],
+   [
+    "Aleksandra Zorylo",
+    "Operating Partner"
+   ],
+   [
+    "Bethany D'Sylva",
+    "Senior Fund Operations Manager"
+   ],
+   [
+    "Marco Döring",
+    "Head of Finance"
+   ],
+   [
+    "Tilman Langer",
+    "General Counsel"
+   ],
+   [
+    "Chaitali Sheth",
+    "Senior Legal Associate"
+   ],
+   [
+    "Caitlin Watson",
+    "Office Manager and TA"
+   ],
+   [
+    "Laura Weritz",
+    "Director of Platform & Community"
+   ],
+   [
+    "Louis Coppey",
+    "Venture Partner"
+   ],
+   [
+    "Kolja Hebenstreit",
+    "Venture Partner"
+   ],
+   [
+    "Michael Wolfe",
+    "Venture Partner"
+   ]
+  ],
+  "url": "https://www.pointnine.com/team"
+ },
+ "2040.txt": {
+  "attribution": {
+   "fund": [
+    "Takeshi Takahashi",
+    "Trent Dawson",
+    "Jay Shepard",
+    "Seth H Z Fischer",
+    "Ryutaro Shimazaki",
+    "Neal Fowler",
+    "Hidemasa Tanigaki",
+    "Jon Congleton",
+    "Sandy Mong",
+    "Jogen Atone",
+    "Yuki Makihira",
+    "Maki Haginoya",
+    "Hayato Urabe",
+    "Ariel Miura",
+    "Ryan Drant",
+    "Nobuo Hanai",
+    "Jonathan MacQuitty",
+    "Masato Iwasaki"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2040",
+  "labelled": true,
+  "notes": "Los nombres vienen pegados a sus credenciales ('Takeshi Takahashi, MBAManaging Director'); la etiqueta usa el nombre limpio.",
+  "people": [
+   [
+    "Takeshi Takahashi",
+    "Managing Director"
+   ],
+   [
+    "Trent Dawson",
+    "Chief Financial Officer"
+   ],
+   [
+    "Jay Shepard",
+    "Venture Partner"
+   ],
+   [
+    "Seth H Z Fischer",
+    "Venture Partner"
+   ],
+   [
+    "Ryutaro Shimazaki",
+    "Operating Partner"
+   ],
+   [
+    "Neal Fowler",
+    "Operating Partner"
+   ],
+   [
+    "Hidemasa Tanigaki",
+    "Operating Partner"
+   ],
+   [
+    "Jon Congleton",
+    "Operating Partner"
+   ],
+   [
+    "Sandy Mong",
+    "Partner"
+   ],
+   [
+    "Jogen Atone",
+    "Principal"
+   ],
+   [
+    "Yuki Makihira",
+    "Vice President"
+   ],
+   [
+    "Maki Haginoya",
+    "Vice President"
+   ],
+   [
+    "Hayato Urabe",
+    "Vice President"
+   ],
+   [
+    "Ariel Miura",
+    "Analyst"
+   ],
+   [
+    "Ryan Drant",
+    "Advisor"
+   ],
+   [
+    "Nobuo Hanai",
+    "Advisor"
+   ],
+   [
+    "Jonathan MacQuitty",
+    "Advisor"
+   ],
+   [
+    "Masato Iwasaki",
+    "Advisor"
+   ]
+  ],
+  "url": "https://catalyspacific.com/people"
+ },
+ "2069.txt": {
+  "attribution": {
+   "fund": [
+    "Jack Zhang",
+    "Christopher Cheng",
+    "Philipp Seifert"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2069",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Jack Zhang",
+    "Founder"
+   ],
+   [
+    "Christopher Cheng",
+    "Partner"
+   ],
+   [
+    "Philipp Seifert",
+    "Partner"
+   ]
+  ],
+  "url": "https://capital49.com/team"
+ },
+ "2108.txt": {
+  "attribution": {
+   "fund": [
+    "Jonathan Pacifici",
+    "Reuven Ulmansky"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2108",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Jonathan Pacifici",
+    "Founder and General Partner"
+   ],
+   [
+    "Reuven Ulmansky",
+    "Partner"
+   ]
+  ],
+  "url": "https://www.sixthmillennium.com/about-us"
+ },
+ "2193.txt": {
+  "attribution": {
+   "fund": [
+    "Paul Santos",
+    "Eric Manlunas",
+    "Andy Hwang",
+    "Joel Ang",
+    "Phuong Tran",
+    "Danika Ariadna",
+    "Junius Said",
+    "Chris Le",
+    "Paolo Manlunas",
+    "Yanna Arcilla",
+    "Wan En Lim",
+    "Manuel Ravago",
+    "Camille Escalante",
+    "Ysabela Narvasa",
+    "Sam Tongco",
+    "Belle Naval",
+    "Janelle Dy"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2193",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Paul Santos",
+    "Managing Partner"
+   ],
+   [
+    "Eric Manlunas",
+    "Co-founder and General Partner"
+   ],
+   [
+    "Andy Hwang",
+    "General Partner"
+   ],
+   [
+    "Joel Ang",
+    "Principal, Investment"
+   ],
+   [
+    "Phuong Tran",
+    "Principal, Investment / Head of Vietnam"
+   ],
+   [
+    "Danika Ariadna",
+    "Principal, Investment"
+   ],
+   [
+    "Junius Said",
+    "Vice President, Investment"
+   ],
+   [
+    "Chris Le",
+    "Associate, Investment"
+   ],
+   [
+    "Paolo Manlunas",
+    "Associate, Investment"
+   ],
+   [
+    "Yanna Arcilla",
+    "Associate, Investment"
+   ],
+   [
+    "Wan En Lim",
+    "Analyst, Investment"
+   ],
+   [
+    "Manuel Ravago",
+    "Principal, Portfolio Management"
+   ],
+   [
+    "Camille Escalante",
+    "Senior Associate, Portfolio Management"
+   ],
+   [
+    "Ysabela Narvasa",
+    "Senior Associate, ESG"
+   ],
+   [
+    "Sam Tongco",
+    "Associate, Portfolio Management"
+   ],
+   [
+    "Belle Naval",
+    "Analyst, Portfolio Management"
+   ],
+   [
+    "Janelle Dy",
+    "Analyst, ESG"
+   ]
+  ],
+  "url": "https://wavemaker.vc/team"
+ },
+ "2554.txt": {
+  "attribution": {
+   "fund": [
+    "Ryan Falvey",
+    "Tyler Griffin",
+    "Cameron Peake",
+    "Tom Brown",
+    "Ben Glenney"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2554",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Ryan Falvey",
+    "Co-Founder & Managing Partner"
+   ],
+   [
+    "Tyler Griffin",
+    "Co-Founder & Managing Partner"
+   ],
+   [
+    "Cameron Peake",
+    "Partner"
+   ],
+   [
+    "Tom Brown",
+    "Venture Advisor"
+   ],
+   [
+    "Ben Glenney",
+    "Associate"
+   ]
+  ],
+  "url": "https://www.restive.com/team"
+ },
+ "2749.txt": {
+  "attribution": {
+   "fund": [
+    "Richard Fang",
+    "Daniel Teo",
+    "David Schechter",
+    "John Ashley",
+    "David Yeow",
+    "Matthew Otten"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2749",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Richard Fang",
+    "Managing Partner and Founder"
+   ],
+   [
+    "Daniel Teo",
+    "Managing Partner and Founder"
+   ],
+   [
+    "David Schechter",
+    "Operating Partner"
+   ],
+   [
+    "John Ashley",
+    "Entrepreneur-in-Residence"
+   ],
+   [
+    "David Yeow",
+    "Principal"
+   ],
+   [
+    "Matthew Otten",
+    "Operations Consultant"
+   ]
+  ],
+  "url": "https://hunniwell.com/team/"
+ },
+ "442.txt": {
+  "attribution": {
+   "fund": [
+    "Leonardo Coz",
+    "Maria Del Mar Alvarez",
+    "Martin Schrimpff",
+    "Judith Ávalos",
+    "Pancho",
+    "Federico Antoni"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "442",
+  "labelled": true,
+  "notes": "'Pancho' aparece así, con una sola palabra, como parte del staff.",
+  "people": [
+   [
+    "Leonardo Coz",
+    "Principal"
+   ],
+   [
+    "Maria Del Mar Alvarez",
+    "Chief of Staff"
+   ],
+   [
+    "Martin Schrimpff",
+    "Venture Partner"
+   ],
+   [
+    "Judith Ávalos",
+    "Head of Fund Finance"
+   ],
+   [
+    "Pancho",
+    "Part-time receptionist"
+   ],
+   [
+    "Federico Antoni",
+    "Managing Partner"
+   ]
+  ],
+  "url": "https://www.hi.vc/team"
+ },
+ "529.txt": {
+  "attribution": {
+   "fund": [
+    "Abhishek Malik",
+    "James Matin-Lewis",
+    "Conrad Bates"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "529",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Abhishek Malik",
+    "Partner & Investment Committee"
+   ],
+   [
+    "James Matin-Lewis",
+    "Partner & Investment Committee"
+   ],
+   [
+    "Conrad Bates",
+    "Senior Venture Partner & Board Advisor"
+   ]
+  ],
+  "url": "https://www.tf.capital/teams/"
+ },
+ "530.txt": {
+  "attribution": {
+   "fund": [
+    "Seán Sebastian",
+    "Ned Renzi",
+    "Sean Ammirati"
+   ],
+   "other": []
+  },
+  "emails": [
+   "sean@birchmerevc.com",
+   "ned@birchmerevc.com",
+   "sean@birchmerelabs.com"
+  ],
+  "firm_id": "530",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Seán Sebastian",
+    "Partner"
+   ],
+   [
+    "Ned Renzi",
+    "Partner"
+   ],
+   [
+    "Sean Ammirati",
+    "Partner"
+   ]
+  ],
+  "url": "http://birchmerevc.com/team/"
+ },
+ "748.txt": {
+  "attribution": {
+   "fund": [
+    "Anishkumar SS",
+    "Ashok Rampalli",
+    "Dayakar Puskoor",
+    "Gokul Dixit",
+    "Kiran Kalluri",
+    "Manish Gorre",
+    "Ravish Ailinani",
+    "Rishi Maheshwari",
+    "Shakthi Chandra",
+    "Shyam Penumaka",
+    "Utkarsh Mishra",
+    "Varshnaya Dutt"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "748",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Anishkumar SS",
+    "Associate"
+   ],
+   [
+    "Ashok Rampalli",
+    "Chief of Staff / Analyst"
+   ],
+   [
+    "Dayakar Puskoor",
+    "Founder and Managing Director"
+   ],
+   [
+    "Gokul Dixit",
+    "Partner"
+   ],
+   [
+    "Kiran Kalluri",
+    "Partner"
+   ],
+   [
+    "Manish Gorre",
+    "Analyst"
+   ],
+   [
+    "Ravish Ailinani",
+    "Partner"
+   ],
+   [
+    "Rishi Maheshwari",
+    "Associate"
+   ],
+   [
+    "Shakthi Chandra",
+    "Analyst"
+   ],
+   [
+    "Shyam Penumaka",
+    "Partner"
+   ],
+   [
+    "Utkarsh Mishra",
+    "Analyst"
+   ],
+   [
+    "Varshnaya Dutt",
+    "Associate"
+   ]
+  ],
+  "url": "https://www.dallasvc.com/team"
+ }
+}
