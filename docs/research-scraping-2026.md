@@ -839,3 +839,18 @@ reason to keep the model in the loop rather than replace it.
 - `dev`: precisión 100%, recall 92% (71 tp, 6 fn). `eval`: 100%/100%. eval2: 88% (iniciales).
   eval3, eval4, eval5: 100% nombres, 100% emails, 0 fugas.
 - Límite: 10 páginas sintéticas por set; mide el camino heurístico sin IA, no rendimiento real.
+
+## 44. 13 dic 2026 — pipeline de eval7 (páginas reales) preparado, sin material
+
+- `tests/capture_real_pages.py`: guarda el texto pruned de páginas reales en
+  `tests/fixtures/extract/eval7/pages/<firm_id>.txt` + `manifest.json` (url, fecha, chars, hash,
+  método). Se niega sin `--authorized`; respeta robots.txt, delay por host y User-Agent; un
+  rechazo se registra y no se escala. No toca la base ni scraper-data.
+- `tests/label_real_pages.py`: `--init` crea el esqueleto de etiquetas con `attribution
+  {fund, other}` y `labelled=false`; `--check` exige etiquetas completas antes de puntuar.
+- `tests/bench_extract.py`: acepta fixtures `.txt` (texto pruned real) además de `.html`, y
+  saltea con aviso cualquier carpeta cuyo `labels.json` esté vacío (eval7 hoy).
+- 81 tests verdes (4 nuevos cubren: negativa sin autorización, set vacío, caso sin etiquetar,
+  y que una página real guardada se puntúe como texto).
+- Por qué está vacío: nunca se persistió texto de página. Medido: 3.296 filas en `pages`
+  (metadatos), 2.181 extracciones, 16.981 personas con 4 campos y 0 citas de evidencia.

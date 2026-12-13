@@ -33,3 +33,20 @@ run since the pause.
 - Lo que estos números **no** dicen: son 10 páginas sintéticas; no estiman rendimiento real ni
   prueban que el modelo (camino con IA) resuelva la atribución. `dev` sigue en 92% de recall de
   nombres (6 fn) y eval2 en 88% (1 fn, iniciales "M.A. José Ibarra").
+
+## 2026-12-13 — eval7 preparado (sin material todavía)
+
+- Se dejó armado el pipeline de eval7 con **páginas reales**, sin recolectar nada:
+  `tests/capture_real_pages.py` (único paso con red; se niega sin `--authorized`, usa el mismo
+  fetcher con robots.txt, delay por host y User-Agent declarado, y no escala un rechazo),
+  `tests/label_real_pages.py` (`--init` arma el esqueleto con `attribution {fund, other}` y
+  `labelled=false`; `--check` se niega a dar por listo un set con casos sin etiquetar) y el bench,
+  que ahora lee fixtures `.txt` (texto pruned real) además de `.html` sintéticos.
+- `labels.json` vacío ⇒ el bench saltea eval7 y lo dice: no se puede puntuar por accidente.
+- Motivo de que esté vacío: **no hay texto de páginas guardado**. La base guarda metadatos de
+  página (URL, hash, estado) y el JSON de extracción, pero ni HTML crudo ni texto pruned, y las
+  16.981 personas de las extracciones no traen cita de evidencia (0/16.981). El único material
+  real etiquetado a mano son 101 fondos (`scraper-data/2026-12-07/ground_truth.csv`, `is_vc`),
+  de otra etapa y ya usados para construir y medir el clasificador el 7-8 dic: quemados.
+- Falta: una lectura chica y autorizada de 30-50 sitios para guardar texto real. Cuando esté,
+  etiquetar antes de puntuar y una sola lectura.
