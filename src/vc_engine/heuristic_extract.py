@@ -238,6 +238,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         return [], _emails_only(lines)
     column_roles, blocked = _column_pairs(lines)
     consumed: set[int] = set()
+    adjacent: list[tuple[int, dict]] = []      # (name line index, person) from the adjacency rule
     team: list[dict] = []
     emails: list[str] = []
     for i, line in enumerate(lines):
@@ -314,6 +315,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                     if len(lines) > MAX_CARD_LINES:
                         person["pairing"] = "generic_block"
                         person["pairing_unverified"] = True
+                        adjacent.append((i, person))
                     team.append(person)
         if section == "team" or TEAM_HINT.search(plain):
             for m in PROSE_CUE.finditer(plain):
@@ -354,7 +356,33 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 cand = cands[-1].strip()
                 role_m = ROLE_RE.search(head[: head.find(cand)] if cand in head else "")
                 team.append({"name": cand, "role": role_m.group(0) if role_m else None, "evidence": line})
+    _resolve_alternation(lines, adjacent)
     return team, emails
+
+
+def _resolve_alternation(lines: list[str], adjacent: list[tuple[int, dict]]) -> None:
+    """A block that alternates name/role for its whole length is not a vague list of names.
+
+    In a generic block the pairing of a name with the line under it is normally unverified: the
+    page could be a names column followed by a titles column. But when EVERY line of the block is
+    consumed by the pattern name, role, name, role... with no leftover and at least two pairs,
+    the page itself states the pairs in order. The pairing is then verified by alternation, which
+    is weaker than a single-line "Name, Role" quote, so it keeps its own label.
+    """
+    if len(adjacent) < 2:
+        return
+    starts = sorted(i for i, _ in adjacent)
+    if starts != list(range(starts[0], starts[-1] + 2, 2)):
+        return                      # gaps: some line was not part of a pair
+    if starts[-1] + 1 != len(lines) - 1:
+        return                      # stray lines after the run
+    before = [ln for ln in lines[: starts[0]] if strip_mark(ln)[0].strip()]
+    if before and not strip_mark(lines[starts[0] - 1])[1]:
+        return                      # content (not just a heading) sits between the top and the run
+    for _, person in adjacent:
+        person.pop("pairing_unverified", None)
+        person["pairing"] = "alternation"
+        person["pairing_basis"] = "alternation"
 
 
 def extract(text: str) -> dict:

@@ -854,3 +854,23 @@ reason to keep the model in the loop rather than replace it.
   y que una página real guardada se puntúe como texto).
 - Por qué está vacío: nunca se persistió texto de página. Medido: 3.296 filas en `pages`
   (metadatos), 2.181 extracciones, 16.981 personas con 4 campos y 0 citas de evidencia.
+
+## 45. 13 dic 2026 (tarde) — emparejamiento por alternancia, con su límite explícito
+
+- **Problema:** en bloques genéricos largos (>6 líneas) el extractor marcaba cada persona
+  `pairing_unverified`, aunque la página dijera "Ana Ruiz" y debajo "Managing Partner". Eso dejaba
+  6 personas fuera de la medición de `dev` (recall 92%).
+- **Regla nueva:** si un bloque, desde su último encabezado hasta el final, se lee completo como
+  nombre, cargo, nombre, cargo... con al menos dos pares y sin líneas sueltas, el emparejamiento
+  queda verificado **por alternancia** (`pairing_basis="alternation"`), una prueba más débil que
+  una cita de una sola línea "Nombre, Cargo", por eso lleva etiqueta propia y se cuenta aparte.
+- **Lo que NO se acepta:** nombres primero y cargos después (dos columnas concatenadas), un solo
+  par, o cualquier línea suelta después de la secuencia. Hay cuatro tests que fijan esos límites
+  (`tests/test_alternation.py`).
+- **Riesgo residual declarado:** si el CSS reordena columnas y el DOM entrega nombre/cargo
+  alternados pero visualmente pertenecen a otra persona, la alternancia mentiría. Es el motivo por
+  el que la etiqueta es distinta de una cita literal.
+- **Efecto medido:** `dev` recall 92% → 100% (77 tp, 0 fn), precisión 100%, 0 fugas de atribución.
+  `eval` 100%/100%, eval2 88% (sin tocar), eval3, eval4, eval5, eval6 sin cambios al 100%.
+  `dev` es conjunto de desarrollo: estos números no son una estimación de rendimiento real.
+- 85 tests verdes. Quedan 2 cargos que no coinciden en `dev` (variantes de vocabulario).

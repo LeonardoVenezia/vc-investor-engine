@@ -50,3 +50,10 @@ run since the pause.
   de otra etapa y ya usados para construir y medir el clasificador el 7-8 dic: quemados.
 - Falta: una lectura chica y autorizada de 30-50 sitios para guardar texto real. Cuando esté,
   etiquetar antes de puntuar y una sola lectura.
+
+## 2026-12-13 (tarde) — alternancia
+
+Cambio en `heuristic_extract.py` (emparejamiento por alternancia en bloques genéricos). Se validó
+contra `dev` (donde se corrigió) y se releyó el resto **sólo como regresión**: `eval`, eval2,
+eval3, eval4, eval5 y eval6 dieron exactamente lo mismo que antes del cambio. Ningún set reservado
+se usó para ajustar. eval7 sigue vacío y sin puntuar.
