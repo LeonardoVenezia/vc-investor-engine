@@ -77,3 +77,10 @@ se usó para ajustar. eval7 sigue vacío y sin puntuar.
 - **Por qué importa:** los sets sintéticos daban ~100%; las páginas reales dan 65%/29%. Es la
   primera medición con material real y cambia la conversación: el cuello de botella es leer
   layouts reales, no pulir el banco sintético.
+
+## 2026-12-13 (noche, cierre) — arreglo de corte de bloques
+
+Se trabajó con eval7 como **desarrollo y regresión** (ya quemado) y no se tocó eval8. Resultado:
+eval7 65%/29% → **82%/57%**, 0 fugas, ningún set de desarrollo o reservado retrocedió, 90 tests.
+El criterio de las nueve páginas que daban cero quedó en 44% (pedía 50%), así que **eval8 no se
+puntúa** y queda intacto. Detalle y causas pendientes en `docs/block-splitting-prereg.md`.

@@ -20,18 +20,25 @@ class Eval7PipelineTest(unittest.TestCase):
     def test_capture_refuses_without_authorization(self):
         import tempfile
 
+        before = sorted((BASE / "pages").glob("*.txt"))
         with tempfile.TemporaryDirectory() as d:
             urls = Path(d) / "urls.txt"
             urls.write_text("1 https://example.test/team\n")
             r = run("capture_real_pages.py", "--urls-file", str(urls))
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("negado", r.stdout)
-        self.assertEqual(list((BASE / "pages").glob("*.txt")), [])
+        self.assertEqual(sorted((BASE / "pages").glob("*.txt")), before)
 
     def test_check_refuses_empty_set(self):
-        r = run("label_real_pages.py", "--check")
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("vacío", r.stdout)
+        import tempfile
+
+        import label_real_pages as lr
+
+        with tempfile.TemporaryDirectory() as d:
+            empty = Path(d) / "labels.json"
+            empty.write_text("{}")
+            with mock.patch.object(lr, "LABELS", empty):
+                self.assertEqual(lr.check(), 1)
 
     def test_check_refuses_unlabelled_case(self):
         import tempfile

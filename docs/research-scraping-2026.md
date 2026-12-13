@@ -908,3 +908,14 @@ Partner / Pawel Chudzinski", "LinkedInAshok RampalliChief of Staff / Analyst". P
 lector de bloques **sí** extrae bien esas personas cuando recibe el bloque con la sección
 correcta, así que la falla está en cómo `extract()` corta los bloques y arrastra la sección en
 páginas reales, no en las reglas de nombre/cargo. Es el próximo trabajo de desarrollo.
+
+## 47. 13 dic 2026 (cierre) — páginas reales: 65%/29% → 82%/57%
+
+Siete reglas estructurales (ninguna por sitio) sobre cómo se cortan y se leen los bloques en
+páginas reales; detalle en `docs/block-splitting-prereg.md`. Efecto medido en eval7 (15 páginas
+reales, 314 personas): precisión 65% → 82%, recall 29% → 57%, fugas de atribución 0, evidencia
+verificada en todas. Dev, eval, eval2 y eval3-6 sin cambios. 90 tests.
+
+Lo que no se resolvió y está medido: nombre y cargo pegados sin frontera de mayúscula (748),
+encabezados largos que apagan la sección (1824, 2108, 2193, 529), cargo arriba del nombre (2554),
+y variantes de cargo con credenciales (1399, 1310). eval8 sigue sin puntuar.
