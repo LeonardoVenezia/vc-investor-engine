@@ -96,7 +96,8 @@ NAME_STOP = {"team", "people", "about", "contact", "portfolio", "equipo", "nosot
 SECTION_WORDS = {"investment", "investments", "professional", "professionals", "team", "teams",
                  "leadership", "people", "staff", "management", "board", "advisors", "advisers",
                  "investors", "our", "the", "of", "and", "y", "e", "equipo", "nosso", "time",
-                 "socios", "sócios", "dirección", "directorio"}
+                 "socios", "sócios", "dirección", "directorio", "members", "miembros",
+                 "team members"}
 
 
 def _decoration(text: str) -> bool:
@@ -368,7 +369,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             nxt = re.sub(r"\s*<[^>]+>\s*$", "", nxt)
             # "## Sofia Duarte" followed by her title is a person; "## Acme Robotics" followed
             # by "Maria Lopez, CEO" is another company's section, not our team
-            if not (_name_ok(plain) and _role_ok(nxt) and not _name_ok(nxt)):
+            role_over_name = _role_ok(plain) and _name_ok(nxt) and not _role_ok(nxt)
+            if not ((_name_ok(plain) and _role_ok(nxt) and not _name_ok(nxt)) or role_over_name):
                 continue
         if i in blocked:
             continue
@@ -462,6 +464,17 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                     if not _firm_shaped(cand) and not any(p["name"].lower() == cand.lower() for p in team):
                         team.append({"name": cand, "role": None, "evidence": line,
                                      "role_missing": True, "role_source": "prose"})
+        if (i not in consumed and _role_ok(plain) and not _name_ok(plain) and "," not in plain
+                and len(plain.split()) <= 5 and i + 1 < len(lines)
+                and len(lines) <= MAX_CARD_LINES):
+            j = i + 1
+            while j < len(lines) and not strip_mark(lines[j])[0].strip():
+                j += 1                      # "##" decoration between the role and the name
+            nxt_name = (re.sub(r"\s*<[^>]+>\s*$", "", strip_mark(lines[j])[0])
+                        if j < len(lines) else "")
+            if _name_ok(nxt_name) and not _role_ok(nxt_name):
+                team.append({"name": " ".join(nxt_name.split()), "role": " ".join(plain.split()),
+                             "evidence": line + "\n" + lines[i + 1]})
         if (section == "team" and not strict and _name_ok(plain) and not _firm_shaped(plain)
                 and not any(p["name"].lower() == plain.lower() for p in team)):
             # a person whose title this page never states: the name is evidenced, the role is
@@ -478,16 +491,6 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                                      "role": " ".join(tail.split()), "evidence": line})
                         consumed.add(i)
                         break
-        if (i not in consumed and _role_ok(plain) and not _name_ok(plain) and "," not in plain
-                and len(plain.split()) <= 5 and i + 1 < len(lines)
-                and len(lines) <= MAX_CARD_LINES):
-            j = i + 1
-            while j < len(lines) and not strip_mark(lines[j])[0].strip():
-                j += 1                      # "##" decoration between the role and the name
-            nxt_name = re.sub(r"\s*<[^>]+>\s*$", "", lines[j]) if j < len(lines) else ""
-            if _name_ok(nxt_name) and not _role_ok(nxt_name):
-                team.append({"name": " ".join(nxt_name.split()), "role": " ".join(plain.split()),
-                             "evidence": line + "\n" + lines[i + 1]})
         if "linkedin.com/in/" in line:
             head = line.split("<")[0]
             cands = re.findall(r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+(?:\s+[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1\u00dc][\w'\u2019-]+){1,3}", head)
@@ -537,6 +540,10 @@ def extract(text: str) -> dict:
     for block in _merge_name_role_blocks(_blocks(text)):
         # a heading can be its own block or the first line of the block it introduces
         head_text, is_head = strip_mark(block[0]) if block else ("", False)
+        if (not is_head and len(block) == 1 and heading_kind(head_text) is not None
+                and _section_label(head_text)):
+            # a section label that the pruner did not mark ("TEAM MEMBERS") still opens a section
+            section = heading_kind(head_text)
         if is_head and not _decoration(head_text):
             kind = heading_kind(head_text)
             if kind:
@@ -547,6 +554,16 @@ def extract(text: str) -> dict:
                 # A short heading inside the team section that is not a company name and not a
                 # known section ("Filter", "Our Crew") is decoration: it does not mean the team
                 # ended. Anything longer or firm-shaped still ends it.
+                role_over_name = (len(block) > 1 and _role_ok(head_text)
+                                  and _name_ok(strip_mark(block[1])[0]))
+                if role_over_name:
+                    # a card that is a title over a person's name is a person card even when a
+                    # previous heading had ended the section
+                    section = "team" if section in ("", SUB_SECTION) else section
+                    t, e = _extract_block(block, section)
+                    team += t
+                    emails += e
+                    continue
                 words = head_text.split()
                 prose = len(words) >= 5 and any(w[:1].islower() for w in words[1:])
                 keep = ((prose or (section == "team" and len(words) <= 3))

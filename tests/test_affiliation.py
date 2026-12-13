@@ -38,3 +38,25 @@ class AffiliationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RoleAboveNameTest(unittest.TestCase):
+    """Tarjetas donde el cargo está arriba del nombre, con o sin marca de encabezado."""
+
+    def test_role_heading_over_marked_name(self):
+        text = "## Team\n\n## Junior Partner\n\n## Deepika Jonnalagadda"
+        self.assertIn("Deepika Jonnalagadda", names(text))
+
+    def test_role_heading_over_marked_name_inside_other_section(self):
+        text = ("## Team\n\n## Junior Partner\n\n## Deepika Jonnalagadda\n\n"
+                "## OUR VISION\n\nSome prose here about the fund and its mission.\n\n"
+                "## Operating Partner\n\n## Casey Perley")
+        got = names(text)
+        self.assertIn("Deepika Jonnalagadda", got)
+        self.assertIn("Casey Perley", got)
+
+    def test_unmarked_team_members_heading(self):
+        text = "BioVeda China Fund\n\nTEAM MEMBERS\n\nMaggie Chen\n\nKevin Geng"
+        got = names(text)
+        self.assertIn("Maggie Chen", got)
+        self.assertIn("Kevin Geng", got)

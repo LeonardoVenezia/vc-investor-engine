@@ -941,3 +941,14 @@ organización (sufijo de empresa o una sola palabra en mayúscula), esa persona 
 fondo. Ubicaciones, emails, encabezados y frases no cuentan; ante la duda no se abstiene, para no
 adivinar. Resultado en eval8 (holdout ya quemado, usado como regresión): fugas **6 → 0**,
 precisión 71% → 89%, recall 54% sin cambio; eval7 86%/72% sin cambio. 95 tests verdes.
+
+## 50. 13 dic 2026 — omisiones de eval8 y estado final del día
+
+Con encabezados de sección sin marca, tarjetas de cargo arriba del nombre y lectura del nombre sin
+la marca "## ", eval8 sube a **91% precisión / 91% recall** (era 71%/54% en su primera lectura) y
+eval7 queda en 85%/72%. Cero fugas de atribución en los dos sets reales; dev, eval, eval2..eval6
+sin cambios; 98 tests.
+
+Queda pendiente y medido: variantes de cargo con credenciales en `1310` (34 omisiones) y `1399`
+(36), y `2554` (5, cargo arriba del nombre con decoración en el medio). La próxima medición real
+necesita otra lectura de páginas (propuesta de 45 sitios en `urls_eval9.txt`), que autoriza Leo.

@@ -68,3 +68,24 @@ elegir.
 - eval8 sigue en 54% de recall: 21 omisiones, casi todas de `832` (12 nombres sin cargo, que el
   extractor no toma sin contexto de equipo) y `2554` (cargo arriba del nombre, en eval7).
 - La próxima medición real necesita otra lectura de páginas y la autoriza Leo.
+
+## Ronda siguiente (mismo día): las omisiones de eval8
+
+eval8 pasó a ser desarrollo por decisión de main. Se trabajaron las omisiones con la condición de
+que un nombre sin cargo sólo se acepte si la sección lo vuelve inequívoco (si hay que adivinar, se
+abstiene y cuenta como omisión).
+
+Reglas agregadas, todas estructurales:
+- **Encabezado de sección sin marca**: un rótulo solo en su bloque ("TEAM MEMBERS") abre sección
+  aunque el pruner no lo haya marcado con "## ".
+- **Tarjeta con el cargo arriba**: "Junior Partner" sobre "Deepika Jonnalagadda" es una persona,
+  incluso si un encabezado anterior había cerrado la sección, y también cuando el nombre viene con
+  marca de encabezado.
+- El lector de la línea siguiente quita la marca "## " antes de decidir si es un nombre.
+
+Resultado medido (regresión): **eval8 90% → 91% de precisión y 54% → 91% de recall** (42 tp, 4 fp,
+4 fn); eval7 85% precisión / 72% recall; dev, eval, eval2..eval6 sin cambios; **0 fugas** en los dos
+sets reales; 98 tests verdes.
+
+Lo que queda: `1310` (34 omisiones) y `1399` (36) son variantes de cargo con credenciales; `2554`
+sigue en cero (5).

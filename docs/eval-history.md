@@ -98,3 +98,10 @@ se pudieron etiquetar y están documentadas en `../eval7/README.md`.
 Reglas nuevas (vocabulario de sección de red/consejo y abstención cuando la tarjeta nombra la
 empresa de la persona). Medido como regresión: eval7 86%/72% (sin cambio), eval8 **fugas 6 → 0**,
 precisión 71% → 89%, recall 54% (sin cambio). Ningún otro set se movió. 95 tests.
+
+## 2026-12-13 (cierre) — omisiones de eval8
+
+eval8 como desarrollo: 54% → **91% de recall**, 91% de precisión, 0 fugas; eval7 85%/72%.
+Reglas: encabezado de sección sin marca, tarjeta con cargo arriba del nombre (aun con marca), y
+lectura del nombre sin la marca. 98 tests. Quedan 1310 y 1399 (variantes de cargo con credenciales)
+y 2554.
