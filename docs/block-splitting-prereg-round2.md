@@ -49,3 +49,24 @@ eval7 pasó de 82%/57% a **83%/59%**. **eval8 sigue sin puntuar.**
   que siguen en cero.
 - `1310` mejoró a 42/76 y `1399` a 93/129; las omisiones que quedan son variantes de cargo con
   credenciales ("Sandy Mong, MD Partner").
+
+## Cierre: criterio cumplido, y eval8 puntuado una sola vez
+
+Con las reglas de la ronda 2 más las tres generales del cierre (encabezado-frase que no corta la
+sección, cargo arriba del nombre en el bloque siguiente, coma dentro del cargo):
+
+| criterio | objetivo | medido | ¿cumple? |
+|---|---|---|---|
+| recall en las nueve páginas que daban cero | ≥50% | **72%** (106 de 148) | sí |
+| recall global eval7 | ≥65% | **72%** | sí |
+| precisión eval7 | ≥82% | **86%** | sí |
+| fugas de atribución eval7 | 0 | **0** | sí |
+| dev / eval / eval2..eval6 | sin retroceso | todos iguales | sí |
+
+**eval8 (5 páginas reales, holdout, una sola lectura):** precisión **71%**, recall **54%**
+(25 tp, 10 fp, 21 fn), cargos 25/25, evidencia 27/35, y **6 fugas de atribución**: los nombres del
+Mentor Network de Outlander entraron como equipo del fondo. eval8 queda quemado.
+
+La diferencia entre dev (86%/72%) y eval8 (71%/54%) es el dato importante: el arreglo generaliza
+en parte, y lo que no generaliza son los asesores externos listados dentro de la sección de equipo.
+Ese es el próximo trabajo.

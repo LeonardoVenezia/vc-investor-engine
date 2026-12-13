@@ -919,3 +919,16 @@ verificada en todas. Dev, eval, eval2 y eval3-6 sin cambios. 90 tests.
 Lo que no se resolvió y está medido: nombre y cargo pegados sin frontera de mayúscula (748),
 encabezados largos que apagan la sección (1824, 2108, 2193, 529), cargo arriba del nombre (2554),
 y variantes de cargo con credenciales (1399, 1310). eval8 sigue sin puntuar.
+
+## 48. 13 dic 2026 (cierre final) — dev 86%/72%, eval8 real 71%/54%
+
+Con siete reglas de la ronda 1 más seis de la ronda 2 (cargo en bloque contiguo, evidencia por
+línea, "Nombre Cargo <link>", LinkedIn pegado, encabezado decorativo, encabezado-frase que no corta
+la sección, cargo arriba del nombre en el bloque siguiente, coma dentro del cargo, sufijos de
+empresa), eval7 sube a **86% precisión / 72% recall** (228 tp, 38 fp, 87 fn) y las nueve páginas
+que daban cero quedan en 72% de recall.
+
+**Holdout real (eval8, 5 páginas, una sola lectura): 71% precisión / 54% recall, 6 fugas de
+atribución.** La brecha dev-holdout dice que el arreglo generaliza en parte: lo que no generaliza
+son los asesores externos listados dentro de la sección de equipo (Mentor Network de Outlander).
+Ningún set de desarrollo o reservado retrocedió; 90 tests verdes.

@@ -1,0 +1,37 @@
+{
+ "2357": {
+  "url": "https://www.func.vc/about",
+  "fetched_at": "2026-12-13T21:14:24+00:00",
+  "chars": 1334,
+  "sha256": "ef60e045bea919ed",
+  "fetch_method": "plain"
+ },
+ "2528": {
+  "url": "https://www.sky9capital.com/team/",
+  "fetched_at": "2026-12-13T21:13:57+00:00",
+  "chars": 922,
+  "sha256": "35dc5656eb7f4239",
+  "fetch_method": "plain"
+ },
+ "3257": {
+  "url": "https://outlander.vc/team/",
+  "fetched_at": "2026-12-13T21:13:49+00:00",
+  "chars": 11798,
+  "sha256": "82b5579e05541794",
+  "fetch_method": "plain"
+ },
+ "467": {
+  "url": "https://welkincapital.com/who-we-are",
+  "fetched_at": "2026-12-13T21:14:01+00:00",
+  "chars": 5129,
+  "sha256": "902f1df54faa4281",
+  "fetch_method": "plain"
+ },
+ "832": {
+  "url": "https://www.bvcf.com/team.asp?nav=3",
+  "fetched_at": "2026-12-13T21:14:23+00:00",
+  "chars": 499,
+  "sha256": "02f910fc9e60d972",
+  "fetch_method": "plain"
+ }
+}

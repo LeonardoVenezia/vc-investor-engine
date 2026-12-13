@@ -99,6 +99,11 @@ SECTION_WORDS = {"investment", "investments", "professional", "professionals", "
                  "socios", "sócios", "dirección", "directorio"}
 
 
+def _decoration(text: str) -> bool:
+    """A heading with no words ("##", "#", "## ##") marks nothing: it is decoration."""
+    return not re.sub(r"[#\s\u00b7•|\-–—*]+", "", text or "").strip()
+
+
 def _section_label(s: str) -> bool:
     words = re.findall(r"[a-záéíóúñ]+", s.lower())
     return bool(words) and all(w in SECTION_WORDS or w in FIRM_TOKENS for w in words)
@@ -211,7 +216,13 @@ def _merge_name_role_blocks(blocks: list[list[str]]) -> list[list[str]]:
             head, _ = strip_mark(b[0])
             nxt, _ = strip_mark(blocks[i + 1][0])
             if (_name_ok(head) and _role_ok(nxt) and not _name_ok(nxt)
-                    and "," not in nxt and " | " not in nxt and not _firm_shaped(head)):
+                    and " | " not in nxt and not _firm_shaped(head)):
+                out.append([b[0], blocks[i + 1][0]])
+                i += 2
+                continue
+            # the mirror case: the role comes first and the person's name block is below it
+            if (_role_ok(head) and not _name_ok(head) and _name_ok(nxt)
+                    and not _role_ok(nxt) and " | " not in nxt):
                 out.append([b[0], blocks[i + 1][0]])
                 i += 2
                 continue
@@ -316,7 +327,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 emails.append(low)
         plain, is_heading = strip_mark(line)
         plain = re.sub(r"\s*<[^>]+>\s*$", "", plain)
-        if is_heading and not plain.strip():
+        if is_heading and (_decoration(plain) or not plain.strip()):
             continue                      # a bare "##" is decoration, not a section
         if is_heading:
             nxt = strip_mark(lines[i + 1])[0] if i + 1 < len(lines) else ""
@@ -488,7 +499,7 @@ def extract(text: str) -> dict:
     for block in _merge_name_role_blocks(_blocks(text)):
         # a heading can be its own block or the first line of the block it introduces
         head_text, is_head = strip_mark(block[0]) if block else ("", False)
-        if is_head and head_text.strip():
+        if is_head and not _decoration(head_text):
             kind = heading_kind(head_text)
             if kind:
                 section = kind
@@ -500,7 +511,7 @@ def extract(text: str) -> dict:
                 # ended. Anything longer or firm-shaped still ends it.
                 words = head_text.split()
                 prose = len(words) >= 5 and any(w[:1].islower() for w in words[1:])
-                keep = (section == "team" and (len(words) <= 3 or prose)
+                keep = ((prose or (section == "team" and len(words) <= 3))
                         and not _firm_shaped(head_text))
                 if keep:
                     # pairs still count, but a bare name does not: a portfolio founder's name

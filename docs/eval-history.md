@@ -84,3 +84,11 @@ Se trabajó con eval7 como **desarrollo y regresión** (ya quemado) y no se toc�
 eval7 65%/29% → **82%/57%**, 0 fugas, ningún set de desarrollo o reservado retrocedió, 90 tests.
 El criterio de las nueve páginas que daban cero quedó en 44% (pedía 50%), así que **eval8 no se
 puntúa** y queda intacto. Detalle y causas pendientes en `docs/block-splitting-prereg.md`.
+
+## 2026-12-13 (cierre) — eval8 puntuado una sola vez
+
+Cinco páginas reales separadas antes de puntuar (`tests/fixtures/extract/eval8/`), etiquetadas a
+mano con persona, cargo y atribución. Primera y única lectura: **precisión 71%, recall 54%**
+(25 tp, 10 fp, 21 fn), cargos 25/25, evidencia 27/35, **6 fugas de atribución** (Mentor Network de
+Outlander como si fuera equipo del fondo). El set queda quemado. Las otras 20 páginas guardadas no
+se pudieron etiquetar y están documentadas en `../eval7/README.md`.
