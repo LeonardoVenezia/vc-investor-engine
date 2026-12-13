@@ -1,0 +1,111 @@
+Who We Are: Early-Stage VC in Europe and the US | Newfund
+
+## ##
+{"@context":"https://schema.org","@type":"ImageObject","contentUrl":"https://images.prismic.io/newfund/GBWL-L2IQxR5RlFO_Frame1948762178.png?auto=format,compress&rect=0,0,2880,1640&w=2880&h=1640","width":2880,"height":1640,"description":"Venture\nis a craft","name":"Venture\nis a craft"} Who we are Venture is a craft Ingenuity becomes real when someone decides to act on it. Newfund backs those people with high conviction and stays beside them. Meet the team Meet the team
+We commit alongside founders and partners, giving ingenuity the freedom to transform and the discipline to scale.
+
+Venture must be driven by ingenuity, and exist to drive it further. We back people who see what no one has named yet and give them the freedom to build it, with the rigor and experience it takes to win.
+Our mission is to provide the high-conviction backing that turns ingenuity into companies. We lead by choice and commitment, and we work closely with founders and partners at every stage.
+Every decision we make reflects the same temperament: independent, intentional, committed and human-centered.
+##
+Conviction over consensus . We form our own view and move fast.
+
+Substance over noise . We say what we think, plainly, and give founders and LPs the honest read.
+
+Human ingenuity over formula . We invest in people first, because their ingenuity is what we bet on.
+
+Skin in the game over gatekeeping . When we commit, we stay for the long run, with our time, our network and our capital.
+
+## We call it being Engineers of Ingenuity.
+
+## What Newfund brings to the table
+One team across Europe and the US, long-term relationships and specialist expertise put to work.
+
+## An international playground
+We invest on both sides of the Atlantic and help European companies expand into the US.
+
+130
+Active portfolio companies including 50 based in the US
+
+## Relationships that outlast the round
+“When a founder who exited invests in the next fund, that is the feedback I value most.”
+Patrick Malka, Partner
+
+100%
+of founders who exited with us since 2020 became Newfund LPs
+
+## Expertise, built with the field.
+Beyond our events, a network of experts steps in on each company's specific needs.
+
++200
+Strategic introductions
+
++35
+Talents recommended
+
++60
+Expert missions
+
+##
+##
+##
+##
+{"@context":"https://schema.org","@type":"ItemList","name":"The team","description":"The team behind Newfund, in Paris, Palo Alto and Nouvelle-Aquitaine.","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Person","name":"François Véron","jobTitle":"General Partner","image":"https://images.prismic.io/newfund/NUL2UR7B-LNKGnzB_Frame1948762173.png?auto=format,compress"}},{"@type":"ListItem","position":2,"item":{"@type":"Person","name":"Patrick Malka","jobTitle":"General Partner","image":"https://images.prismic.io/newfund/CRjau-QehuaqiIg9_Frame1948762173-1.png?auto=format,compress"}},{"@type":"ListItem","position":3,"item":{"@type":"Person","name":"Henri Deshays","jobTitle":"General Partner","image":"https://images.prismic.io/newfund/MNFvI1hFxrRH4lCD_Frame1948762173-2.png?auto=format,compress"}},{"@type":"ListItem","position":4,"item":{"@type":"Person","name":"Anne-Sophie Saint-Martin","jobTitle":"Partner","image":"https://images.prismic.io/newfund/jLhj-LEUeguiszTX_Anne-SophieSaint-Martin-1-.png?auto=format,compress"}},{"@type":"ListItem","position":5,"item":{"@type":"Person","name":"Salim Hassad","jobTitle":"Partner","image":"https://images.prismic.io/newfund/qNgvs1z4cML7ZlBe_Frame1948762173-4.png?auto=format,compress"}},{"@type":"ListItem","position":6,"item":{"@type":"Person","name":"Marjolaine Catil","jobTitle":"Principal","image":"https://images.prismic.io/newfund/OuZZIp-ZKAPmbKd4_Frame1948762173-5.png?auto=format,compress"}},{"@type":"ListItem","position":7,"item":{"@type":"Person","name":"Garin Pitzini","jobTitle":"Chief Financial & Sustainability Officer","image":"https://images.prismic.io/newfund/9YP6n5kM4JyURrIG_Frame1948762173-6.png?auto=format,compress"}},{"@type":"ListItem","position":8,"item":{"@type":"Person","name":"Antoine Latrille","jobTitle":"Chief Technical Officer","image":"https://images.prismic.io/newfund/q3aXx-1gX-89kOIY_Frame1948762173-8.png?auto=format,compress"}},{"@type":"ListItem","position":9,"item":{"@type":"Person","name":"Agathe Descamps","jobTitle":"Regional Development","image":"https://images.prismic.io/newfund/02kBgbE4ItFmL4fq_Frame1948762173-9.png?auto=format,compress"}},{"@type":"ListItem","position":10,"item":{"@type":"Person","name":"Constant Beroulle","jobTitle":"Associate","image":"https://images.prismic.io/newfund/V_kARmQCx_pKplUF_Frame1948762173-11.png?auto=format,compress"}},{"@type":"ListItem","position":11,"item":{"@type":"Person","name":"Thomas Bodin","jobTitle":"Associate","image":"https://images.prismic.io/newfund/ZeyoIHM5-zWJLjsu_Frame1948762173-12.png?auto=format,compress"}},{"@type":"ListItem","position":12,"item":{"@type":"Person","name":"Éléonore Breton","jobTitle":"Chief Operating Partner","image":"https://images.prismic.io/newfund/JIc1-0BK5-hEjuBk_Frame1948762173-13.png?auto=format,compress"}},{"@type":"ListItem","position":13,"item":{"@type":"Person","name":"Pauline Bréant","jobTitle":"Finance Manager","image":"https://images.prismic.io/newfund/5qSIFXsnmEi5nL_Z_Frame1948762173-14.png?auto=format,compress"}},{"@type":"ListItem","position":14,"item":{"@type":"Person","name":"Adama Wade","jobTitle":"Financial Controller","image":"https://images.prismic.io/newfund/h_oVsJ9ffdxacgXK_Frame1948762173-15.png?auto=format,compress"}},{"@type":"ListItem","position":15,"item":{"@type":"Person","name":"Noémie Malka","jobTitle":"Marketing & Communications Manager","image":"https://images.prismic.io/newfund/uWI2pjNz_HdOI7n8_Frame1948762173-16.png?auto=format,compress"}},{"@type":"ListItem","position":16,"item":{"@type":"Person","name":"Noémie Ragot","jobTitle":"Frontend developer","image":"https://images.prismic.io/newfund/nO-y0tYYQjz9pEj6_Frame1948762173-18.png?auto=format,compress"}},{"@type":"ListItem","position":17,"item":{"@type":"Person","name":"Léopold Bouraux","jobTitle":"AI & Data Engineer","image":"https://images.prismic.io/newfund/MCUiEVZ8gEq5wAmk_Frame1948762173-19.png?auto=format,compress"}},{"@type":"ListItem","position":18,"item":{"@type":"Person","name":"Lauren O'Keeffe","jobTitle":"Secondary Investor","image":"https://images.prismic.io/newfund/XwG-kYUQBR9hY23b_team-lauren-okeeffe.webp?auto=format,compress"}},{"@type":"ListItem","position":19,"item":{"@type":"Person","name":"Quentin Villard","jobTitle":"Chief Marketing Officer","image":"https://images.prismic.io/newfund/9F9qG4CSBryWTqJ3_team-quentin-villard.png?auto=format,compress"}},{"@type":"ListItem","position":20,"item":{"@type":"Person","name":"Valentin Peersman","jobTitle":"Regional Development","image":"https://images.prismic.io/newfund/qxP4UjYiZhXub-aU_team-valentin-peersman.webp?auto=format,compress"}},{"@type":"ListItem","position":21,"item":{"@type":"Person","name":"Anis Khelifi","jobTitle":"Operating Partner","image":"https://images.prismic.io/newfund/O4C6TlLwkZz5sC9g_team-anis-khelifi.png?auto=format,compress"}}]} The team The team behind Newfund, in Paris, Palo Alto and Nouvelle-Aquitaine. François Véron General Partner Patrick Malka General Partner Henri Deshays General Partner
+## Anne-Sophie Saint-Martin
+Partner
+
+## Salim Hassad
+Partner
+
+## Marjolaine Catil
+Principal
+
+## Garin Pitzini
+Chief Financial & Sustainability Officer
+
+## Antoine Latrille
+Chief Technical Officer
+
+## Agathe Descamps
+Regional Development
+
+## Constant Beroulle
+Associate
+
+## Thomas Bodin
+Associate
+
+## Éléonore Breton
+Chief Operating Partner
+
+## Pauline Bréant
+Finance Manager
+
+## Adama Wade
+Financial Controller
+
+## Noémie Malka
+Marketing & Communications Manager
+
+## Noémie Ragot
+Frontend developer
+
+## Léopold Bouraux
+AI & Data Engineer
+
+## Lauren O'Keeffe
+Secondary Investor
+
+## Quentin Villard
+Chief Marketing Officer
+
+## Valentin Peersman
+Regional Development
+
+## Anis Khelifi
+Operating Partner
+
+Let’s talk
+Got a question, or want to know more about Newfund?
+Get in touchGet in touch <https://newfundcap.com/contact>
+Already part of Newfund? Log in as Founder <https://my.newfundcap.com/sign-in> / LP <https://lp.newfundcap.com/member?type=lp>.

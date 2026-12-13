@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-OUT = Path(__file__).parent / "fixtures" / "extract" / "eval7"
+BASE = Path(__file__).parent / "fixtures" / "extract"
 
 
 def main() -> int:
@@ -29,6 +29,7 @@ def main() -> int:
     ap.add_argument("--urls-file", type=Path, required=True)
     ap.add_argument("--limit", type=int, default=50)
     ap.add_argument("--host-delay", type=float, default=2.5)
+    ap.add_argument("--set", default="eval7", help="carpeta de set: eval7, eval8, eval9...")
     a = ap.parse_args()
     if not a.authorized:
         print("negado: una lectura nueva de sitios reales es una corrida de recolección y está en "
@@ -38,6 +39,7 @@ def main() -> int:
     from vc_engine.fetch import fetch_ladder, set_host_delay
 
     set_host_delay(a.host_delay)
+    OUT = BASE / a.set
     pages = OUT / "pages"
     pages.mkdir(parents=True, exist_ok=True)
     manifest_path = pages / "manifest.json"

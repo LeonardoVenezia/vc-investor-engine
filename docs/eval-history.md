@@ -105,3 +105,24 @@ eval8 como desarrollo: 54% → **91% de recall**, 91% de precisión, 0 fugas; ev
 Reglas: encabezado de sección sin marca, tarjeta con cargo arriba del nombre (aun con marca), y
 lectura del nombre sin la marca. 98 tests. Quedan 1310 y 1399 (variantes de cargo con credenciales)
 y 2554.
+
+## 2026-12-13 (noche) — eval9, holdout nuevo, una sola lectura
+
+Lectura autorizada de 45 sitios de la base, ninguno de los ya leídos. Se guardaron **42 páginas**
+(3 sin texto usable: dos devolvieron texto muy corto y una falló por SSL). Se etiquetaron a mano
+**10 páginas con 76 personas**, con cargo y atribución al fondo; las otras 32 no se pudieron
+etiquetar de forma completa (roles sin nombre, nombres con letras espaciadas, listados gigantes) y
+quedan documentadas.
+
+**Resultado (primera y única lectura): precisión 81%, recall 46%** (35 tp, 8 fp, 41 fn), cargos
+32/34, evidencia 34/44, **1 fuga de atribución** (un asesor de Tin Men bajo el encabezado Advisors).
+eval9 queda quemado.
+
+Comparación honesta con lo anterior: eval8 daba 91%/91% **como desarrollo** (se ajustó contra él) y
+eval7 85%/72% (también desarrollo). El holdout limpio es eval9: 81% de precisión y 46% de recall.
+Esa brecha es el resultado, no un accidente.
+
+Formas que fallan en eval9 (medidas, sin arreglar todavía): nombres con separador " - " y bio
+(`14`, 0/9), nombre como encabezado con el cargo debajo y link de LinkedIn (`2181`, 0/5), cargo
+pegado delante del nombre (`2585`, 0/9), y listas largas de equipo con roles en línea aparte
+(`2318`, 5/18).

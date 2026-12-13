@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).parent / "fixtures" / "extract" / "eval7"
+SET = None   # --set eval8 / eval9 cambia la carpeta
 LABELS = BASE / "labels.json"
 PAGES = BASE / "pages"
 
@@ -69,7 +70,13 @@ def check() -> int:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default=None, help="carpeta del set: eval7, eval8, eval9")
     ap.add_argument("--init", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
+    if a.set:
+        g = globals()
+        g["BASE"] = Path(__file__).parent / "fixtures" / "extract" / a.set
+        g["LABELS"] = g["BASE"] / "labels.json"
+        g["PAGES"] = g["BASE"] / "pages"
     sys.exit(init() if a.init else check())

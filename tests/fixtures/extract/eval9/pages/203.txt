@@ -1,0 +1,52 @@
+Run Ventures · Team Portfolio Team Perspectives Investor Portal Contact @media screen and (min-width: 991px) { .underline__effect::after { content: ''; display: block; position: relative; bottom: 0; left: 0; width: 100%; height: 1px; background-color: currentcolor; transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease; } .underline__effect::after { transform-origin: right; } .underline__effect:hover::after { transform-origin: left; transform: scaleX(1); } } (function () { if (window.__navScrollLockInit) return; // prevent duplicate init window.__navScrollLockInit = true; document.addEventListener('DOMContentLoaded', () => { const body = document.body; function attachOverlayWatcher(navOverlay) { function updateScrollLock() { const menuIsOpen = navOverlay.style.display !== 'none'; if (menuIsOpen) { body.style.overflow = 'hidden'; body.style.touchAction = 'none'; } else { body.style.overflow = ''; body.style.touchAction = ''; } } const observer = new MutationObserver(updateScrollLock); observer.observe(navOverlay, { attributes: true, attributeFilter: ['style'] }); } const existingOverlay = document.querySelector('.w-nav-overlay'); if (existingOverlay) { attachOverlayWatcher(existingOverlay); } else { const bodyObserver = new MutationObserver((mutations, obs) => { const overlay = document.querySelector('.w-nav-overlay'); if (overlay) { attachOverlayWatcher(overlay); obs.disconnect(); } }); bodyObserver.observe(body, { childList: true, subtree: true }); } }); })();
+Team
+
+Brandon Tidwell
+
+General Partner
+
+Ben Dahl
+
+General Partner
+
+Porntepp Ungvichian
+
+Partner
+
+Phil Williams
+
+Partner
+
+Barrett Edgington
+
+Partner
+
+Gabriela Porras
+
+Senior Associate
+
+Kathryn Ivancovich
+
+Associate
+
+Travis Heath
+
+Administrative Partner & CFO
+
+Adam Eliason
+
+Controller
+
+Erika Morgan
+
+Head of Investor Relations
+
+Mahmood Ibrahim
+
+Partner - Investor Relations
+
+Scott Petty
+
+Senior Advisor
+
+##

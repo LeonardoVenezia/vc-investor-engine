@@ -952,3 +952,14 @@ sin cambios; 98 tests.
 Queda pendiente y medido: variantes de cargo con credenciales en `1310` (34 omisiones) y `1399`
 (36), y `2554` (5, cargo arriba del nombre con decoración en el medio). La próxima medición real
 necesita otra lectura de páginas (propuesta de 45 sitios en `urls_eval9.txt`), que autoriza Leo.
+
+## 51. 13 dic 2026 — eval9: el holdout limpio dice 81% precisión / 46% recall
+
+45 sitios nuevos de la base (42 guardados, 3 sin texto usable), 10 páginas etiquetadas a mano con
+76 personas. Primera lectura: **precisión 81%, recall 46%** (35 tp, 8 fp, 41 fn), cargos 32/34,
+evidencia 34/44, 1 fuga de atribución.
+
+Los números de desarrollo (eval7 85%/72%, eval8 91%/91%) estaban medidos sobre sets usados para
+ajustar; el holdout limpio es eval9 y marca la diferencia real. Formas que fallan, medidas: nombre
+con separador " - " y bio (0/9), nombre como encabezado con cargo debajo y link (0/5), cargo pegado
+delante del nombre (0/9), listas largas con roles en líneas aparte (5/18).

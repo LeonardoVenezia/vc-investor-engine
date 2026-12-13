@@ -1,0 +1,527 @@
+{
+ "14.txt": {
+  "attribution": {
+   "fund": [
+    "Yaron Carni",
+    "Michel Abadi",
+    "Miri Fenton",
+    "Joe Raby",
+    "Ed Roberts",
+    "Valerie Friedman",
+    "Mark Gerson",
+    "Mario Fleck",
+    "Daniel Allen"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "14",
+  "labelled": true,
+  "notes": "Los cinco últimos aparecen con bio en la misma sección de equipo, sin cargo explícito.",
+  "people": [
+   [
+    "Yaron Carni",
+    "Founder"
+   ],
+   [
+    "Michel Abadi",
+    "Managing Partner"
+   ],
+   [
+    "Miri Fenton",
+    "Associate"
+   ],
+   [
+    "Joe Raby",
+    "Venture Partner"
+   ],
+   [
+    "Ed Roberts",
+    ""
+   ],
+   [
+    "Valerie Friedman",
+    ""
+   ],
+   [
+    "Mark Gerson",
+    ""
+   ],
+   [
+    "Mario Fleck",
+    ""
+   ],
+   [
+    "Daniel Allen",
+    ""
+   ]
+  ],
+  "url": "https://www.maverick.vc/the-team"
+ },
+ "1487.txt": {
+  "attribution": {
+   "fund": [
+    "Murli Ravi",
+    "Jeremy Tan",
+    "John Tay",
+    "Selrol Ng",
+    "Arielle Thompson"
+   ],
+   "other": [
+    "Robert Binyon",
+    "Haresh Khoobchandani",
+    "Bala Vissa",
+    "Lee Ah Boon"
+   ]
+  },
+  "emails": [],
+  "firm_id": "1487",
+  "labelled": true,
+  "notes": "Los cuatro de 'other' están bajo el encabezado Advisors.",
+  "people": [
+   [
+    "Murli Ravi",
+    "Co-founder"
+   ],
+   [
+    "Jeremy Tan",
+    "Co-founder"
+   ],
+   [
+    "John Tay",
+    "Director of Compliance & Admin"
+   ],
+   [
+    "Selrol Ng",
+    "Global Head of Capital Formation"
+   ],
+   [
+    "Arielle Thompson",
+    ""
+   ]
+  ],
+  "url": "https://www.tinmen.asia/about"
+ },
+ "2181.txt": {
+  "attribution": {
+   "fund": [
+    "Oliver Speier",
+    "Nicole Bachmann",
+    "Francesco Pongetti",
+    "Dalith Steiger",
+    "Andy Fitze"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2181",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Oliver Speier",
+    "Associate Partner"
+   ],
+   [
+    "Nicole Bachmann",
+    "Associate Partner"
+   ],
+   [
+    "Francesco Pongetti",
+    "Venture Partner"
+   ],
+   [
+    "Dalith Steiger",
+    "Venture Partner"
+   ],
+   [
+    "Andy Fitze",
+    "Venture Partner"
+   ]
+  ],
+  "url": "https://bvv.vc/the-team/"
+ },
+ "2318.txt": {
+  "attribution": {
+   "fund": [
+    "Salim Hassad",
+    "Patrick Malka",
+    "Marjolaine Catil",
+    "Garin Pitzini",
+    "Antoine Latrille",
+    "Agathe Descamps",
+    "Constant Beroulle",
+    "Thomas Bodin",
+    "Éléonore Breton",
+    "Pauline Bréant",
+    "Adama Wade",
+    "Noémie Malka",
+    "Noémie Ragot",
+    "Léopold Bouraux",
+    "Lauren O'Keeffe",
+    "Quentin Villard",
+    "Valentin Peersman",
+    "Anis Khelifi"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2318",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Salim Hassad",
+    "Partner"
+   ],
+   [
+    "Patrick Malka",
+    "Partner"
+   ],
+   [
+    "Marjolaine Catil",
+    "Principal"
+   ],
+   [
+    "Garin Pitzini",
+    "Chief Financial & Sustainability Officer"
+   ],
+   [
+    "Antoine Latrille",
+    "Chief Technical Officer"
+   ],
+   [
+    "Agathe Descamps",
+    "Regional Development"
+   ],
+   [
+    "Constant Beroulle",
+    "Associate"
+   ],
+   [
+    "Thomas Bodin",
+    "Associate"
+   ],
+   [
+    "Éléonore Breton",
+    "Chief Operating Partner"
+   ],
+   [
+    "Pauline Bréant",
+    "Finance Manager"
+   ],
+   [
+    "Adama Wade",
+    "Financial Controller"
+   ],
+   [
+    "Noémie Malka",
+    "Marketing & Communications Manager"
+   ],
+   [
+    "Noémie Ragot",
+    "Frontend developer"
+   ],
+   [
+    "Léopold Bouraux",
+    "AI & Data Engineer"
+   ],
+   [
+    "Lauren O'Keeffe",
+    "Secondary Investor"
+   ],
+   [
+    "Quentin Villard",
+    "Chief Marketing Officer"
+   ],
+   [
+    "Valentin Peersman",
+    "Regional Development"
+   ],
+   [
+    "Anis Khelifi",
+    "Operating Partner"
+   ]
+  ],
+  "url": "https://newfundcap.com/who-we-are"
+ },
+ "2434.txt": {
+  "attribution": {
+   "fund": [
+    "Michal Geva",
+    "Peter Fitzgerald",
+    "Dani Goldsher",
+    "Martin Leon",
+    "Eyal Zimlichman",
+    "Lihi Lubranski",
+    "Ted Tussing",
+    "Karin Bar Or",
+    "Lidia Verra"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2434",
+  "labelled": true,
+  "notes": "Nombres con tratamiento ('Dr.') en la página; la etiqueta usa el nombre sin él.",
+  "people": [
+   [
+    "Michal Geva",
+    "Managing Partner and Co-Founder"
+   ],
+   [
+    "Peter Fitzgerald",
+    "Managing Partner and Co-Founder"
+   ],
+   [
+    "Dani Goldsher",
+    "Partner and CFO"
+   ],
+   [
+    "Martin Leon",
+    "Co-Founder"
+   ],
+   [
+    "Eyal Zimlichman",
+    "Chief Innovation Officer"
+   ],
+   [
+    "Lihi Lubranski",
+    "Principal"
+   ],
+   [
+    "Ted Tussing",
+    "Associate"
+   ],
+   [
+    "Karin Bar Or",
+    "VP Finance"
+   ],
+   [
+    "Lidia Verra",
+    "Bookkeeper"
+   ]
+  ],
+  "url": "https://www.triventures.vc/team/"
+ },
+ "2507.txt": {
+  "attribution": {
+   "fund": [
+    "Christian Quiñonez Sol",
+    "Rodrigo Dumont Eserski",
+    "Fernando Morán Eserski",
+    "GraziaOliva",
+    "Guillermo Silva"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2507",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Christian Quiñonez Sol",
+    "Managing Partner"
+   ],
+   [
+    "Rodrigo Dumont Eserski",
+    "Managing Partner"
+   ],
+   [
+    "Fernando Morán Eserski",
+    "Managing Partner"
+   ],
+   [
+    "GraziaOliva",
+    "Head of Operations"
+   ],
+   [
+    "Guillermo Silva",
+    "Investment Analyst"
+   ]
+  ],
+  "url": "https://innogencapital.com/our-team/"
+ },
+ "2585.txt": {
+  "attribution": {
+   "fund": [
+    "David Waxman",
+    "Gil Elbaz",
+    "Minnie Ingersoll",
+    "Eric Pakravan",
+    "Conor Webb",
+    "Rohan Gupta",
+    "Eytan Elbaz",
+    "Todd Gitlin",
+    "Leah Woodring"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2585",
+  "labelled": true,
+  "notes": "Cargo pegado delante del nombre ('PartnerDavid Waxman').",
+  "people": [
+   [
+    "David Waxman",
+    "Partner"
+   ],
+   [
+    "Gil Elbaz",
+    "Partner"
+   ],
+   [
+    "Minnie Ingersoll",
+    "Partner"
+   ],
+   [
+    "Eric Pakravan",
+    "Partner"
+   ],
+   [
+    "Conor Webb",
+    "Partner, Operations"
+   ],
+   [
+    "Rohan Gupta",
+    "Investor"
+   ],
+   [
+    "Eytan Elbaz",
+    "Venture Partner"
+   ],
+   [
+    "Todd Gitlin",
+    "Talent Partner"
+   ],
+   [
+    "Leah Woodring",
+    "Operations"
+   ]
+  ],
+  "url": "https://www.tenoneten.com/team"
+ },
+ "2750.txt": {
+  "attribution": {
+   "fund": [
+    "Carter Weiss",
+    "Frank T. Lin",
+    "Brian Thorne",
+    "Mary Murtagh",
+    "Greg Stupore"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "2750",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Carter Weiss",
+    "Partner"
+   ],
+   [
+    "Frank T. Lin",
+    "Partner"
+   ],
+   [
+    "Brian Thorne",
+    "Partner"
+   ],
+   [
+    "Mary Murtagh",
+    "Vice President"
+   ],
+   [
+    "Greg Stupore",
+    "Chief Financial Officer"
+   ]
+  ],
+  "url": "https://silascapital.com/team"
+ },
+ "666.txt": {
+  "attribution": {
+   "fund": [
+    "Yossi Sela",
+    "Menashe Ezra",
+    "Shalom Nahum",
+    "Noa Ofir",
+    "Alisa Meshulam"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "666",
+  "labelled": true,
+  "notes": "Nombre y cargo pegados sin separador.",
+  "people": [
+   [
+    "Yossi Sela",
+    "Managing Partner"
+   ],
+   [
+    "Menashe Ezra",
+    "Managing Partner"
+   ],
+   [
+    "Shalom Nahum",
+    "Partner / CFO"
+   ],
+   [
+    "Noa Ofir",
+    "VP Finance"
+   ],
+   [
+    "Alisa Meshulam",
+    "Financial Controller"
+   ]
+  ],
+  "url": "https://www.gemini.co.il/team/yossi-sela"
+ },
+ "726.txt": {
+  "attribution": {
+   "fund": [
+    "Damien Tappy",
+    "Bernard Vogel",
+    "Alexander Schmitz",
+    "Stuart Manning",
+    "Fernando Pacheco",
+    "Leonie Svalander"
+   ],
+   "other": []
+  },
+  "emails": [],
+  "firm_id": "726",
+  "labelled": true,
+  "notes": "",
+  "people": [
+   [
+    "Damien Tappy",
+    "President & Managing Partner"
+   ],
+   [
+    "Bernard Vogel",
+    "Director"
+   ],
+   [
+    "Alexander Schmitz",
+    "Partner"
+   ],
+   [
+    "Stuart Manning",
+    "Partner and Director of Finance"
+   ],
+   [
+    "Fernando Pacheco",
+    "Partner"
+   ],
+   [
+    "Leonie Svalander",
+    "Executive Assistant"
+   ]
+  ],
+  "url": "https://endeavourvision.com/team/"
+ }
+}

@@ -154,7 +154,7 @@ def main() -> None:
     print("Conjunto sintético chico: línea base sobre este banco, no estimación del mundo real.")
     report("DEV (usado para corregir)", score(BASE / "dev", verbose=True))
     report("EVAL (congelado, se puntúa al proponer un cambio)", score(BASE / "eval", verbose=True))
-    for extra in ("eval2", "eval3", "eval4", "eval5", "eval6", "eval7", "eval8"):
+    for extra in ("eval2", "eval3", "eval4", "eval5", "eval6", "eval7", "eval8", "eval9"):
         folder = BASE / extra
         if not (folder / "labels.json").exists():
             continue

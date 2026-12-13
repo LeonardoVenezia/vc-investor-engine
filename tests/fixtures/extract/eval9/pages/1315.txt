@@ -1,0 +1,233 @@
+Team — Felix Capital 0 Skip to Content @supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) { .header-blur-background { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } } Portfolio Team Manifesto News Contact .top-bun, .patty, .bottom-bun { height: 1px; } Open Menu Close Menu Portfolio Team Manifesto News Contact .top-bun, .patty, .bottom-bun { height: 1px; } Open Menu Close Menu Portfolio Team Manifesto News Contact (function() { var header = document.getElementById('header'); if (!header) { return; } function setHeaderHeightVar() { document.documentElement.style.setProperty( '--header-height', header.getBoundingClientRect().height + 'px' ); } setHeaderHeightVar(); var images = header.getElementsByTagName('img'); for (var i = 0; i < images.length; i++) { if (!images[i].complete) { images[i].addEventListener('load', setHeaderHeightVar); } } })(); //# sourceURL=reserveSpaceForHeader.js .fe-6908c23529ec0b347d8391ed { --grid-gutter: calc(var(--sqs-mobile-site-gutter, 6vw) - 0.0px); --cell-max-width: calc( ( var(--sqs-site-max-width, 1500px) - (0.0px * (8 - 1)) ) / 8 ); display: grid; position: relative; grid-area: 1/1/-1/-1; grid-template-rows: repeat(153,minmax(24px, auto)); grid-template-columns: minmax(var(--grid-gutter), 1fr) repeat(8, minmax(0, var(--cell-max-width))) minmax(var(--grid-gutter), 1fr); row-gap: 0.0px; column-gap: 0.0px; overflow-x: hidden; overflow-x: clip; } @media (min-width: 768px) { .background-width--inset .fe-6908c23529ec0b347d8391ed { --inset-padding: calc(var(--sqs-site-gutter) * 2); } .fe-6908c23529ec0b347d8391ed { --grid-gutter: calc(var(--sqs-site-gutter, 4vw) - 0.0px); --cell-max-width: calc( ( var(--sqs-site-max-width, 1500px) - (0.0px * (24 - 1)) ) / 24 ); --inset-padding: 0vw; --row-height-scaling-factor: 0.0215; --container-width: min(var(--sqs-site-max-width, 1500px), calc(100vw - var(--sqs-site-gutter, 4vw) * 2 - var(--inset-padding) )); grid-template-rows: repeat(78,minmax(calc(var(--container-width) * var(--row-height-scaling-factor)), auto)); grid-template-columns: minmax(var(--grid-gutter), 1fr) repeat(24, minmax(0, var(--cell-max-width))) minmax(var(--grid-gutter), 1fr); } } .fe-block-b0e11c06e353eb405f83 { grid-area: 1/2/72/10; z-index: 8; @media (max-width: 767px) { } } .fe-block-b0e11c06e353eb405f83 .sqs-block { justify-content: flex-start; } .fe-block-b0e11c06e353eb405f83 .sqs-block-alignment-wrapper { align-items: flex-start; } @media (min-width: 768px) { .fe-block-b0e11c06e353eb405f83 { grid-area: 1/2/60/26; z-index: 8; } .fe-block-b0e11c06e353eb405f83 .sqs-block { justify-content: flex-start; } .fe-block-b0e11c06e353eb405f83 .sqs-block-alignment-wrapper { align-items: flex-start; } } .fe-block-807865ac19516417b995 { grid-area: 73/2/75/10; z-index: 8; @media (max-width: 767px) { } } .fe-block-807865ac19516417b995 .sqs-block { justify-content: flex-start; } .fe-block-807865ac19516417b995 .sqs-block-alignment-wrapper { align-items: flex-start; } @media (min-width: 768px) { .fe-block-807865ac19516417b995 { grid-area: 61/2/62/8; z-index: 8; } .fe-block-807865ac19516417b995 .sqs-block { justify-content: flex-start; } .fe-block-807865ac19516417b995 .sqs-block-alignment-wrapper { align-items: flex-start; } } .fe-block-a29e66784feb40618780 { grid-area: 75/2/154/10; z-index: 7; @media (max-width: 767px) { } } .fe-block-a29e66784feb40618780 .sqs-block { justify-content: flex-start; } .fe-block-a29e66784feb40618780 .sqs-block-alignment-wrapper { align-items: flex-start; } @media (min-width: 768px) { .fe-block-a29e66784feb40618780 { grid-area: 63/2/79/26; z-index: 7; } .fe-block-a29e66784feb40618780 .sqs-block { justify-content: flex-start; } .fe-block-a29e66784feb40618780 .sqs-block-alignment-wrapper { align-items: flex-start; } } Featured November 3, 2025 Frederic Court November 3, 2025 Read more → November 3, 2025 November 3, 2025 Antoine Nussenbaum November 3, 2025 Read more → November 3, 2025 November 2, 2025 Susan Lin November 2, 2025 Read more → November 2, 2025 November 1, 2025 Laurent Droin November 1, 2025 Read more → November 1, 2025 October 31, 2025 Willian Shiang October 31, 2025 Read more → October 31, 2025 October 30, 2025 Angela Chou October 30, 2025 Read more → October 30, 2025 October 29, 2025 Fabian Burnett Small October 29, 2025 Read more → October 29, 2025 October 28, 2025 Phoebe Wallwork October 28, 2025 Read more → October 28, 2025 October 26, 2025 Francesco Frontani October 26, 2025 Read more → October 26, 2025 October 25, 2025 David Yang October 25, 2025 Read more → October 25, 2025 October 25, 2025 Henry White October 25, 2025 Read more → October 25, 2025 October 24, 2025 Jack Eastgate October 24, 2025 Read more → October 24, 2025 October 23, 2025 Phylia Phoon October 23, 2025 Read more → October 23, 2025 October 22, 2025 Indah Cia October 22, 2025 Read more → October 22, 2025 October 21, 2025 Joyce Santos October 21, 2025 Read more → October 21, 2025 October 19, 2025 Alex Coles October 19, 2025 Read more → October 19, 2025
+
+October 18, 2025
+
+Ciaran Rooney <https://www.felixcap.com/team-1/ciaran-rooney>
+
+October 18, 2025
+
+Read more → <https://www.felixcap.com/team-1/ciaran-rooney>
+
+October 18, 2025
+
+ADVISORS
+
+November 4, 2025
+
+David Marcus <https://www.felixcap.com/advisors-1/david-marcus>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/david-marcus>
+
+November 4, 2025
+
+November 4, 2025
+
+Christophe Maire <https://www.felixcap.com/advisors-1/christophe-maire>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/christophe-maire>
+
+November 4, 2025
+
+November 4, 2025
+
+René Rechtman <https://www.felixcap.com/advisors-1/rene-rechtman>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/rene-rechtman>
+
+November 4, 2025
+
+November 4, 2025
+
+Stephanie Phair <https://www.felixcap.com/advisors-1/stephanie-phair>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/stephanie-phair>
+
+November 4, 2025
+
+November 4, 2025
+
+Grita Loebsack <https://www.felixcap.com/advisors-1/grita-loebsack>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/grita-loebsack>
+
+November 4, 2025
+
+November 4, 2025
+
+Jon Kamaluddin <https://www.felixcap.com/advisors-1/jon-kamaluddin>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/jon-kamaluddin>
+
+November 4, 2025
+
+November 4, 2025
+
+Julien Codorniou <https://www.felixcap.com/advisors-1/julien-codorniou>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/julien-codorniou>
+
+November 4, 2025
+
+November 4, 2025
+
+Lopo Champalimaud <https://www.felixcap.com/advisors-1/lopo-champalimaud>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/lopo-champalimaud>
+
+November 4, 2025
+
+November 4, 2025
+
+Henri Moissinac <https://www.felixcap.com/advisors-1/henri-moissinac>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/henri-moissinac>
+
+November 4, 2025
+
+November 4, 2025
+
+Tom Ryan <https://www.felixcap.com/advisors-1/tom-ryan>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/tom-ryan>
+
+November 4, 2025
+
+November 4, 2025
+
+David Fischer <https://www.felixcap.com/advisors-1/david-fischer>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/david-fischer>
+
+November 4, 2025
+
+November 4, 2025
+
+Pelle Tornberg <https://www.felixcap.com/advisors-1/pelle-tornberg>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/pelle-tornberg>
+
+November 4, 2025
+
+November 4, 2025
+
+Musa Tariq <https://www.felixcap.com/advisors-1/musa-tariq>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/musa-tariq>
+
+November 4, 2025
+
+November 4, 2025
+
+Sebastian Picardo <https://www.felixcap.com/advisors-1/sebastian-picardo>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/sebastian-picardo>
+
+November 4, 2025
+
+November 4, 2025
+
+Maria Raga <https://www.felixcap.com/advisors-1/maria-raga>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/maria-raga>
+
+November 4, 2025
+
+November 4, 2025
+
+Andrew Robb <https://www.felixcap.com/advisors-1/andrew-robb>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/andrew-robb>
+
+November 4, 2025
+
+November 4, 2025
+
+Alexandra Papazian <https://www.felixcap.com/advisors-1/alexandra-papazian>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/alexandra-papazian>
+
+November 4, 2025
+
+November 4, 2025
+
+Thijn Lamers <https://www.felixcap.com/advisors-1/thijn-lamers>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/thijn-lamers>
+
+November 4, 2025
+
+November 4, 2025
+
+Branko Milutinović <https://www.felixcap.com/advisors-1/branko-milutinovic>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/branko-milutinovic>
+
+November 4, 2025
+
+November 4, 2025
+
+Heath Wells <https://www.felixcap.com/advisors-1/heath-wells>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/heath-wells>
+
+November 4, 2025
+
+November 4, 2025
+
+Imran Amed <https://www.felixcap.com/advisors-1/imran-amed>
+
+November 4, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/imran-amed>
+
+November 4, 2025
+
+November 3, 2025
+
+Tudor Havriliuc <https://www.felixcap.com/advisors-1/tudor-havriliuc>
+
+November 3, 2025
+
+Read more → <https://www.felixcap.com/advisors-1/tudor-havriliuc>
+
+November 3, 2025
