@@ -92,3 +92,9 @@ mano con persona, cargo y atribución. Primera y única lectura: **precisión 71
 (25 tp, 10 fp, 21 fn), cargos 25/25, evidencia 27/35, **6 fugas de atribución** (Mentor Network de
 Outlander como si fuera equipo del fondo). El set queda quemado. Las otras 20 páginas guardadas no
 se pudieron etiquetar y están documentadas en `../eval7/README.md`.
+
+## 2026-12-13 (cierre) — abstención de asesores externos
+
+Reglas nuevas (vocabulario de sección de red/consejo y abstención cuando la tarjeta nombra la
+empresa de la persona). Medido como regresión: eval7 86%/72% (sin cambio), eval8 **fugas 6 → 0**,
+precisión 71% → 89%, recall 54% (sin cambio). Ningún otro set se movió. 95 tests.

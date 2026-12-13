@@ -11,8 +11,11 @@ import re
 TEAM = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are|staff|firm|about us|"
                   r"professionals|investors|investment team|our people|partners",
                   re.IGNORECASE)
+# "Our network", "Mentor network", "Advisory council": people listed there are external experts
+# presented with their own company, not the fund's team.
 OTHER = re.compile(r"news|press|portfolio|companies|board|advisor|adviser|noticias|notícias|"
-                   r"conselho|speaking|events|blog|jobs|careers|hiring", re.IGNORECASE)
+                   r"conselho|speaking|events|blog|jobs|careers|hiring|"
+                   r"network|mentor|mentors|scout|advisory|council|committee|experts", re.IGNORECASE)
 
 
 HEADING_MARK = "## "

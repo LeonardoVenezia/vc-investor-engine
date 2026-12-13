@@ -38,3 +38,33 @@ Ninguna de las dos señales es una lista de nombres ni una excepción por sitio.
 Si se cumple, se cierra y se pide a Leo otra lectura de páginas reales para medir de nuevo. Si la
 señal no se puede separar sin adivinar, se reporta y se abstiene en los casos dudosos en vez de
 elegir.
+
+## Resultado (mismo día)
+
+| criterio | objetivo | medido | ¿cumple? |
+|---|---|---|---|
+| fugas de atribución en eval8 | 0 | **0** (eran 6) | sí |
+| recall eval7 | ≥70% | **72%** | sí |
+| recall eval8 | ≥52% | **54%** | sí |
+| precisión eval7 / eval8 | ≥86% / ≥71% | **86% / 89%** | sí |
+| dev, eval, eval2..eval6 | sin retroceso | todos iguales | sí |
+
+95 tests verdes.
+
+### Reglas (estructurales, sin listas de nombres ni excepciones por sitio)
+
+1. **Vocabulario de sección no-equipo:** `network`, `mentor`, `mentors`, `scout`, `advisory`,
+   `council`, `committee`, `experts`, junto a los que ya existían (board, press, portfolio...).
+2. **Afiliación externa:** dentro de una sección de equipo, si la tarjeta de una persona trae
+   después del cargo una línea que nombra otra organización —empresa con sufijo ("Share Ventures",
+   "Plexo Capital") o una sola palabra en mayúscula ("Softbank")— esa persona **se abstiene**.
+   No cuentan como afiliación: una ubicación ("San Francisco, CA"), un email, un encabezado ni una
+   frase de más de cuatro palabras. Si la línea es ambigua, no se abstiene: no se adivina.
+3. La abstención funciona también cuando el nombre y el cargo están en bloques separados, que es la
+   forma en que estas páginas los presentan.
+
+### Lo que queda
+
+- eval8 sigue en 54% de recall: 21 omisiones, casi todas de `832` (12 nombres sin cargo, que el
+  extractor no toma sin contexto de equipo) y `2554` (cargo arriba del nombre, en eval7).
+- La próxima medición real necesita otra lectura de páginas y la autoriza Leo.

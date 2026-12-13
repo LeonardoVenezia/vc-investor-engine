@@ -200,6 +200,33 @@ def _blocks(text: str) -> list[list[str]]:
     return blocks
 
 
+LOCATION_LINE = re.compile(r"^[A-Z][\w'’ .-]+,\s*(?:[A-Z]{2}|[A-Z][a-z]+)$")
+
+
+def _affiliation(lines: list[str], j: int) -> bool:
+    """Does the line after a person's role name another organisation?
+
+    "Lydia Jett" / "Investment Partner" / "Softbank": the third line is where she works, not our
+    fund, so she is an external expert. A location ("San Francisco, CA"), an email, a heading or a
+    sentence is not an affiliation, and when the line is ambiguous this returns False: the rule
+    only fires on a clear organisation name, never on a guess.
+    """
+    if j >= len(lines):
+        return False
+    text, is_head = strip_mark(lines[j])
+    nxt = text.strip()
+    if not nxt or is_head or "@" in nxt or "<" in nxt:
+        return False
+    if _role_ok(nxt) or LOCATION_LINE.match(nxt):
+        return False
+    words = nxt.split()
+    if len(words) > 4:
+        return False                      # a sentence, not an organisation
+    if _firm_shaped(nxt):
+        return True                       # "Share Ventures", "Plexo Capital"
+    return len(words) == 1 and nxt[:1].isupper()      # "Softbank"
+
+
 def _merge_name_role_blocks(blocks: list[list[str]]) -> list[list[str]]:
     """Join a name block with the role block right under it.
 
@@ -217,6 +244,13 @@ def _merge_name_role_blocks(blocks: list[list[str]]) -> list[list[str]]:
             nxt, _ = strip_mark(blocks[i + 1][0])
             if (_name_ok(head) and _role_ok(nxt) and not _name_ok(nxt)
                     and " | " not in nxt and not _firm_shaped(head)):
+                # the block under the role says where the person works: an external expert, not
+                # our fund's team. Abstain instead of attributing them to the fund.
+                if i + 2 < len(blocks) and len(blocks[i + 2]) == 1:
+                    third, _ = strip_mark(blocks[i + 2][0])
+                    if _affiliation([third], 0):
+                        i += 3
+                        continue
                 out.append([b[0], blocks[i + 1][0]])
                 i += 2
                 continue
@@ -408,6 +442,10 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
                 if _role_ok(nxt) and not _name_ok(nxt):
                     consumed.add(i + 1)   # this role line is taken; do not read it as a header
+                    if _affiliation(lines, i + 2):
+                        # the card says where this person works: it is not our fund's team
+                        consumed.add(i + 1)
+                        continue
                     person = {"name": " ".join(plain.split()), "role": " ".join(nxt.split()),
                               "evidence": line + "\n" + lines[i + 1]}
                     if len(lines) > MAX_CARD_LINES:

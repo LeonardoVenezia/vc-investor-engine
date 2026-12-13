@@ -932,3 +932,12 @@ que daban cero quedan en 72% de recall.
 atribución.** La brecha dev-holdout dice que el arreglo generaliza en parte: lo que no generaliza
 son los asesores externos listados dentro de la sección de equipo (Mentor Network de Outlander).
 Ningún set de desarrollo o reservado retrocedió; 90 tests verdes.
+
+## 49. 13 dic 2026 — mentores y asesores externos: 6 fugas → 0
+
+Se agregó vocabulario de sección (`network`, `mentor`, `scout`, `advisory`, `council`, `committee`,
+`experts`) y una regla de abstención: si la tarjeta de una persona nombra después del cargo otra
+organización (sufijo de empresa o una sola palabra en mayúscula), esa persona no se atribuye al
+fondo. Ubicaciones, emails, encabezados y frases no cuentan; ante la duda no se abstiene, para no
+adivinar. Resultado en eval8 (holdout ya quemado, usado como regresión): fugas **6 → 0**,
+precisión 71% → 89%, recall 54% sin cambio; eval7 86%/72% sin cambio. 95 tests verdes.
