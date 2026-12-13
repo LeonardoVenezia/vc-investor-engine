@@ -252,6 +252,11 @@ ROLE_START = re.compile(
     r"Sustainability|Counsel|Tax|Compliance|Investor Relations)\b")
 
 
+# Same role words, but allowed to start in the middle of a glued token ("SSAssociate"): a page
+# that glues the role onto the name leaves no word boundary in front of it.
+ROLE_INLINE = re.compile(ROLE_START.pattern.replace(r"\b(?:", "(?:", 1), ROLE_START.flags)
+
+
 def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
@@ -343,7 +348,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         # card, and the text in front of it is that person's name followed by their role
         if "<http" in line and line.rstrip().endswith(">"):
             head_text = re.sub(r"\s*<http\S*>\s*$", "", line).strip()
-            for m in ROLE_START.finditer(head_text):
+            head_text = re.sub(r"^(?:LinkedIn|Linkedin)\s*", "", head_text)
+            for m in ROLE_INLINE.finditer(head_text):
                 nm, rl = head_text[: m.start()].strip(" ,-\u2013\u2014"), head_text[m.start():].strip()
                 if _name_ok(nm) and _role_ok(rl) and not _name_ok(rl):
                     team.append({"name": " ".join(_strip_honorific(nm).split()), "role": " ".join(rl.split()),
@@ -426,7 +432,10 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         if (i not in consumed and _role_ok(plain) and not _name_ok(plain) and "," not in plain
                 and len(plain.split()) <= 5 and i + 1 < len(lines)
                 and len(lines) <= MAX_CARD_LINES):
-            nxt_name = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
+            j = i + 1
+            while j < len(lines) and not strip_mark(lines[j])[0].strip():
+                j += 1                      # "##" decoration between the role and the name
+            nxt_name = re.sub(r"\s*<[^>]+>\s*$", "", lines[j]) if j < len(lines) else ""
             if _name_ok(nxt_name) and not _role_ok(nxt_name):
                 team.append({"name": " ".join(nxt_name.split()), "role": " ".join(plain.split()),
                              "evidence": line + "\n" + lines[i + 1]})
@@ -489,7 +498,9 @@ def extract(text: str) -> dict:
                 # A short heading inside the team section that is not a company name and not a
                 # known section ("Filter", "Our Crew") is decoration: it does not mean the team
                 # ended. Anything longer or firm-shaped still ends it.
-                keep = (section == "team" and len(head_text.split()) <= 3
+                words = head_text.split()
+                prose = len(words) >= 5 and any(w[:1].islower() for w in words[1:])
+                keep = (section == "team" and (len(words) <= 3 or prose)
                         and not _firm_shaped(head_text))
                 if keep:
                     # pairs still count, but a bare name does not: a portfolio founder's name
