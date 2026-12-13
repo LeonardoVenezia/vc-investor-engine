@@ -24,3 +24,18 @@ nuevo; se lee sólo como regresión, y así se va a reportar.
    igual: no se ajusta contra él.
 
 Sin excepciones por sitio: las cuatro reglas son de forma, no de dominio.
+
+## Resultado del primer intento: no alcanzó, y se revirtió
+
+Implementé dos de las cuatro formas (encabezado "Nombre - Cargo" y cargo pegado delante del
+nombre). En aislamiento funcionan, pero en las páginas reales no cambian el resultado: eval9 quedó
+igual en recall (46%) y la precisión bajó de 81% a 78%. El código se **revirtió** al estado
+anterior (`eval7` 85%/72%, `eval8` 91%/91%, `eval9` 81%/46%, 98 tests).
+
+Motivo medido: en `14` la línea se descarta más arriba (la sección no llega como equipo cuando el
+encabezado trae guion), y en `2585` el cargo pegado delante convive con el nombre en el mismo token,
+así que la regla de línea no alcanza sin tocar cómo se parte el bloque. Es el mismo tipo de problema
+que ya resolvimos una vez: hay que arreglar el corte, no la línea.
+
+Queda pendiente para la próxima sesión: forma 1 y 3 por la vía del bloque, forma 2 (`2181`) y forma
+4 (`2318`). eval9 no se vuelve a puntuar como nuevo; se reporta como regresión.
