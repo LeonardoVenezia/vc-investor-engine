@@ -14,3 +14,22 @@ Which set was used for what, so no number is presented as something it is not.
 Every number above comes from a small synthetic set. None of them estimates real-world
 performance, and none of them shows whether a model would do better: the model path has not been
 run since the pause.
+
+## 2026-12-13 — eval6 (con etiquetas de atribución al fondo)
+
+- **Antes de tocar código**: se crearon 10 fixtures nuevos (`tests/fixtures/extract/eval6/`) con
+  etiquetas de persona, cargo y `attribution: {fund, other}`, y se conectaron al bench **sin
+  puntuarlos** (commit aparte, mensaje "reservado antes de cualquier ajuste").
+- **Después** se corrigieron las cuatro fallas conocidas de `dev` y se puntuó eval6 una vez:
+  nombres 16/16 (precisión 100%, recall 100%), cargos 16/16, emails 0/0 (la etiqueta no tiene),
+  **0 personas de otras empresas atribuidas al fondo**.
+- **eval6 quedó quemado en esa primera lectura.** El mismo pase destapó una regresión real
+  (una línea consumida como persona perdía sus emails: eval4 u1/u5 y eval5 quedaron en 0/4 de
+  recall de email) y un falso positivo de sección ("Investment Professionals" como persona en
+  eval5/u3). Los dos arreglos se validaron contra `dev`/`eval`/eval2..eval5 y se volvió a leer
+  eval6 como regresión: 16/16 y 0 fugas. **Por eso eval6 no es hold-out virgen**: su primera
+  lectura ya estaba hecha cuando se ajustó el email y el guard de sección.
+- Para medir fuera de muestra de nuevo hace falta reservar **eval7** antes de tocar código.
+- Lo que estos números **no** dicen: son 10 páginas sintéticas; no estiman rendimiento real ni
+  prueban que el modelo (camino con IA) resuelva la atribución. `dev` sigue en 92% de recall de
+  nombres (6 fn) y eval2 en 88% (1 fn, iniciales "M.A. José Ibarra").

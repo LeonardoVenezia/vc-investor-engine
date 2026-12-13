@@ -36,7 +36,7 @@ def score(folder: Path, verbose: bool) -> dict:
     labels = json.loads((folder / "labels.json").read_text())
     t = {"name_tp": 0, "name_fp": 0, "name_fn": 0, "role_ok": 0, "role_miss": 0,
          "mail_tp": 0, "mail_fp": 0, "mail_fn": 0, "people": 0, "evidenced": 0,
-         "pairing_unverified": 0}
+         "pairing_unverified": 0, "attr_other_leaked": 0}
     fp_by_kind: dict[str, int] = {}
     for name, spec in sorted(labels.items()):
         page_text = prune_html((folder / name).read_text(), base_url="https://example.test/")
@@ -60,6 +60,8 @@ def score(folder: Path, verbose: bool) -> dict:
                 else:
                     t["role_miss"] += 1
         extra = {n for n in got_names if n not in want}
+        other = {norm(x) for x in spec.get("attribution", {}).get("other", [])}
+        t["attr_other_leaked"] = t.get("attr_other_leaked", 0) + len(extra & other)
         t["name_fp"] += len(extra)
         if extra:
             fp_by_kind[spec.get("negative_kind", "unknown")] = fp_by_kind.get(spec.get("negative_kind", "unknown"), 0) + len(extra)
@@ -88,6 +90,7 @@ def report(title: str, t: dict) -> None:
     print("  emails  ", pr(t["mail_tp"], t["mail_fp"], t["mail_fn"]))
     print(f"  evidencia: {t['evidenced']}/{t['people']} personas con su línea de origen verificada en el texto")
     print(f"  emparejamiento por columnas (no verificado): {t['pairing_unverified']} personas")
+    print(f"  atribución: {t.get('attr_other_leaked', 0)} personas de otras empresas atribuidas al fondo")
     if t["fp_by_kind"]:
         print("  falsos positivos por tipo de trampa:", t["fp_by_kind"])
 
@@ -102,7 +105,7 @@ def model_run(api_key_file: Path, folder: Path, provider: str) -> None:
     log: list[dict] = []
     t = {"name_tp": 0, "name_fp": 0, "name_fn": 0, "role_ok": 0, "role_miss": 0,
          "mail_tp": 0, "mail_fp": 0, "mail_fn": 0, "people": 0, "evidenced": 0,
-         "pairing_unverified": 0}
+         "pairing_unverified": 0, "attr_other_leaked": 0}
     for name, spec in sorted(labels.items()):
         text = prune_html((folder / name).read_text(), base_url="https://example.test/")
         data = ex.extract_page(key, name, text, log) or {}
@@ -140,7 +143,7 @@ def main() -> None:
     print("Conjunto sintético chico: línea base sobre este banco, no estimación del mundo real.")
     report("DEV (usado para corregir)", score(BASE / "dev", verbose=True))
     report("EVAL (congelado, se puntúa al proponer un cambio)", score(BASE / "eval", verbose=True))
-    for extra in ("eval2", "eval3", "eval4", "eval5"):
+    for extra in ("eval2", "eval3", "eval4", "eval5", "eval6"):
         folder = BASE / extra
         if (folder / "labels.json").exists():
             report(f"RESERVADO {extra}", score(folder, verbose=True))

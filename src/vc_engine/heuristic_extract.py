@@ -33,7 +33,7 @@ ROLE_RE = re.compile(
     r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True))
     + r")(?:s|es)?\b", re.I)   # "Partners" is the same role as "Partner"
 HONORIFIC = re.compile(r"^(?:Dr|Dra|Mr|Mrs|Ms|Mme|Mlle|Prof|Sr|Sra|Srta|Ing|Lic)\.\s+", re.IGNORECASE)
-NAME_SEPARATORS = (",", " - ", " \u2014 ", " \u2013 ", " | ")   # tried in text order
+NAME_SEPARATORS = (",", " - ", " \u2014 ", " \u2013 ", " | ", " \u00b7 ", " \u2022 ")  # text order
 
 
 def _strip_honorific(s: str) -> str:
@@ -92,8 +92,22 @@ NAME_STOP = {"team", "people", "about", "contact", "portfolio", "equipo", "nosot
              "home", "inicio", "news", "noticias", "notícias", "careers", "carreras"}
 
 
+# A section label is not a person: "Investment Professionals", "Our Team", "Board of Advisors".
+SECTION_WORDS = {"investment", "investments", "professional", "professionals", "team", "teams",
+                 "leadership", "people", "staff", "management", "board", "advisors", "advisers",
+                 "investors", "our", "the", "of", "and", "y", "e", "equipo", "nosso", "time",
+                 "socios", "sócios", "dirección", "directorio"}
+
+
+def _section_label(s: str) -> bool:
+    words = re.findall(r"[a-záéíóúñ]+", s.lower())
+    return bool(words) and all(w in SECTION_WORDS or w in FIRM_TOKENS for w in words)
+
+
 def _name_ok(s: str) -> bool:
     s = _strip_honorific(s.strip())
+    if _section_label(s):
+        return False
     if not NAME_LINE.match(s):
         return False
     words = s.split()
@@ -227,6 +241,19 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
     team: list[dict] = []
     emails: list[str] = []
     for i, line in enumerate(lines):
+        # emails are collected before any person rule can skip the line: a table row or a
+        # "Name — email" line is both a person and a contact
+        for local, host in OBFUSCATED_EMAIL.findall(line):
+            host = re.sub(r"\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*", ".", host.strip())
+            cand = f"{local}@{host}".lower()
+            if EMAIL_RE.fullmatch(cand) and cand not in emails:
+                emails.append(cand)
+        for m in EMAIL_RE.findall(line):
+            low = m.lower()
+            if low.endswith(IMAGE_EXT) or any(h in low for h in BAD_EMAIL_HOSTS):
+                continue
+            if low not in emails:
+                emails.append(low)
         plain, is_heading = strip_mark(line)
         plain = re.sub(r"\s*<[^>]+>\s*$", "", plain)
         if is_heading:
@@ -256,6 +283,13 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             left, _, right = plain.partition(":")
             if _role_ok(left.strip()) and _name_ok(right.strip()):
                 team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
+                continue
+        # "Ana Ruiz \u2014 ana@vega.vc": a name with an email where the title would be
+        if section in ("team", "") or TEAM_HINT.search(plain):
+            m = re.match(r"^(.+?)\s+[\u2014\u2013-]\s+([\w.+-]+@[\w-]+\.[\w.]{2,})$", plain)
+            if m and _name_ok(m.group(1)):
+                team.append({"name": " ".join(_strip_honorific(m.group(1)).split()), "role": None,
+                             "evidence": line, "role_missing": True})
                 continue
         # the separator that appears first in the line is the one that splits it
         found = [(plain.find(sep), sep) for sep in NAME_SEPARATORS if sep in plain]
@@ -296,6 +330,16 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             # unknown, and no role is invented for them
             team.append({"name": " ".join(plain.split()), "role": None,
                          "evidence": line, "role_missing": True})
+        if not _name_ok(plain) and "," not in plain and " | " not in plain:
+            words = plain.split()
+            for cut in (2, 1):          # "Grace Kim Principal" -> name + title
+                if len(words) > cut:
+                    head, tail = " ".join(words[:-cut]), " ".join(words[-cut:])
+                    if _name_ok(head) and _role_ok(tail) and not _name_ok(tail):
+                        team.append({"name": " ".join(_strip_honorific(head).split()),
+                                     "role": " ".join(tail.split()), "evidence": line})
+                        consumed.add(i)
+                        break
         if (i not in consumed and _role_ok(plain) and not _name_ok(plain) and "," not in plain
                 and len(plain.split()) <= 5 and i + 1 < len(lines)
                 and len(lines) <= MAX_CARD_LINES):
@@ -310,17 +354,6 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 cand = cands[-1].strip()
                 role_m = ROLE_RE.search(head[: head.find(cand)] if cand in head else "")
                 team.append({"name": cand, "role": role_m.group(0) if role_m else None, "evidence": line})
-        for local, host in OBFUSCATED_EMAIL.findall(line):
-            host = re.sub(r"\s*(?:\[|\()?\s*(?:dot|punto)\s*(?:\]|\))?\s*", ".", host.strip())
-            cand = f"{local}@{host}".lower()
-            if EMAIL_RE.fullmatch(cand) and cand not in emails:
-                emails.append(cand)
-        for m in EMAIL_RE.findall(line):
-            low = m.lower()
-            if low.endswith(IMAGE_EXT) or any(h in low for h in BAD_EMAIL_HOSTS):
-                continue
-            if low not in emails:
-                emails.append(low)
     return team, emails
 
 

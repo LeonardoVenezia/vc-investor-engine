@@ -822,3 +822,20 @@ Five concrete failures, all reproduced and none fixed yet:
 The honest reading: the pattern extractor is precise on the shapes it has seen and unreliable on
 shapes it has not. The floor to beat is now 50 % / 54 % on unseen formats, and failure 3 is a
 reason to keep the model in the loop rather than replace it.
+
+## 43. 13 dic 2026 — eval6 reservado y puntuado una vez; regresión de emails encontrada
+
+- `tests/fixtures/extract/eval6/`: 10 fixtures con etiquetas de atribución (`fund` vs `other`),
+  creados y conectados al bench **antes** de cualquier ajuste de código, sin puntuar.
+- Cuatro fallas de `dev` corregidas después: separador `·`/`•`; "Nombre — email" (persona sin
+  cargo, email recolectado); "Grace Kim Principal" (nombre + cargo sin separador); etiqueta de
+  sección ("Investment Professionals", "Our Team") que ya no puede ser una persona.
+- Regresión detectada y corregida: los emails se recolectan ahora al principio del bucle, antes
+  de que una regla de persona consuma la línea. Sin eso, las filas de tabla y las líneas
+  "Nombre — email" perdían el contacto (eval4 u1/u5 y eval5 en 0/4 de recall de email).
+- eval6 (primera lectura, después de los cuatro arreglos): nombres 16/16, cargos 16/16,
+  0 atribuciones al fondo de personas de otras empresas. Segunda lectura (regresión, tras el
+  arreglo de emails y el guard de sección): igual. eval6 queda quemado; ver `docs/eval-history.md`.
+- `dev`: precisión 100%, recall 92% (71 tp, 6 fn). `eval`: 100%/100%. eval2: 88% (iniciales).
+  eval3, eval4, eval5: 100% nombres, 100% emails, 0 fugas.
+- Límite: 10 páginas sintéticas por set; mide el camino heurístico sin IA, no rendimiento real.

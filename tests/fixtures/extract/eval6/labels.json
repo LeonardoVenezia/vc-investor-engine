@@ -1,0 +1,224 @@
+{
+ "v1_sidebar_portfolio_ceos.html": {
+  "people": [
+   [
+    "Nora Feld",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Maria Lopez",
+   "Dan Wu"
+  ],
+  "negative_kind": "sidebar_portfolio",
+  "attribution": {
+   "fund": [
+    "Nora Feld"
+   ],
+   "other": [
+    "Maria Lopez",
+    "Dan Wu"
+   ]
+  }
+ },
+ "v2_leadership_spans.html": {
+  "people": [
+   [
+    "Carla Mendez",
+    "Founder"
+   ],
+   [
+    "Luis Paz",
+    "Analyst"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "spans",
+  "attribution": {
+   "fund": [
+    "Carla Mendez",
+    "Luis Paz"
+   ],
+   "other": []
+  }
+ },
+ "v3_photo_column.html": {
+  "people": [
+   [
+    "Iris Cole",
+    "Managing Partner"
+   ],
+   [
+    "Owen Price",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "photo_column",
+  "attribution": {
+   "fund": [
+    "Iris Cole",
+    "Owen Price"
+   ],
+   "other": []
+  }
+ },
+ "v4_academic_titles.html": {
+  "people": [
+   [
+    "Grace Kim",
+    "PhD, Principal"
+   ],
+   [
+    "Paul Reid",
+    "MD, Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "academic_titles",
+  "attribution": {
+   "fund": [
+    "Grace Kim",
+    "Paul Reid"
+   ],
+   "other": []
+  }
+ },
+ "v5_advisors_under_team.html": {
+  "people": [
+   [
+    "Ana Ruiz",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Robert Klein"
+  ],
+  "negative_kind": "advisors_subsection",
+  "attribution": {
+   "fund": [
+    "Ana Ruiz"
+   ],
+   "other": [
+    "Robert Klein"
+   ]
+  }
+ },
+ "v6_unicode_names.html": {
+  "people": [
+   [
+    "Nguy\u1ec5n V\u0103n An",
+    "S\u00f3cio"
+   ],
+   [
+    "Renata Alves",
+    "Diretora"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "unicode",
+  "attribution": {
+   "fund": [
+    "Nguy\u1ec5n V\u0103n An",
+    "Renata Alves"
+   ],
+   "other": []
+  }
+ },
+ "v7_same_card_pairing.html": {
+  "people": [
+   [
+    "Ines Duarte",
+    "Partner"
+   ],
+   [
+    "Owen Blake",
+    "Associate"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "cards",
+  "attribution": {
+   "fund": [
+    "Ines Duarte",
+    "Owen Blake"
+   ],
+   "other": []
+  }
+ },
+ "v8_portfolio_then_team.html": {
+  "people": [
+   [
+    "Hugo Marin",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Maria Lopez",
+   "Dan Wu"
+  ],
+  "negative_kind": "portfolio_then_team",
+  "attribution": {
+   "fund": [
+    "Hugo Marin"
+   ],
+   "other": [
+    "Maria Lopez",
+    "Dan Wu"
+   ]
+  }
+ },
+ "v9_initials.html": {
+  "people": [
+   [
+    "J. R. Whitfield",
+    "Managing Partner"
+   ],
+   [
+    "Ana Paula Souza",
+    "Principal"
+   ]
+  ],
+  "emails": [],
+  "not_people": [],
+  "negative_kind": "initials",
+  "attribution": {
+   "fund": [
+    "J. R. Whitfield",
+    "Ana Paula Souza"
+   ],
+   "other": []
+  }
+ },
+ "v10_portfolio_list.html": {
+  "people": [
+   [
+    "Rita Solano",
+    "Partner"
+   ]
+  ],
+  "emails": [],
+  "not_people": [
+   "Lumen Health",
+   "Orbit Freight"
+  ],
+  "negative_kind": "portfolio_list",
+  "attribution": {
+   "fund": [
+    "Rita Solano"
+   ],
+   "other": [
+    "Lumen Health",
+    "Orbit Freight"
+   ]
+  }
+ }
+}
