@@ -73,6 +73,25 @@ def candidates_from_csv(path: Path, done: set[str], limit: int) -> list[tuple[in
     return out
 
 
+def _merge_team(first: list[dict], second: list[dict]) -> list[dict]:
+    """Une dos listas de personas sin duplicar por nombre normalizado."""
+    import unicodedata
+
+    def norm(name: str) -> str:
+        s = unicodedata.normalize("NFKD", name or "")
+        return " ".join("".join(c for c in s if not unicodedata.combining(c)).lower().split())
+
+    out: list[dict] = []
+    seen: set[str] = set()
+    for person in list(first) + list(second):
+        key = norm(person.get("name") or "")
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(person)
+    return out
+
+
 def _one_firm(key: str, url: str) -> dict | None:
     """Fetch one page and extract it. Runs in a thread so a slow host can be abandoned."""
     res = fetch_ladder(url)
@@ -82,7 +101,30 @@ def _one_firm(key: str, url: str) -> dict | None:
     log: list[dict] = []
     data = ex.extract_page(key, url, res.pruned_text, log) or {}
     team, stats = ex.keep_evidenced(data.get("team") or [], [res.pruned_text])
+    # La portada de medio sitio no tiene al equipo, pero sí el enlace a la página donde está.
+    # Si la página no dio gente, se sigue ese enlace una sola vez, del mismo dominio.
+    second_url = ""
+    if len(team) < 2:
+        host = urlparse(url).netloc.lower()
+        for link in ex.find_subpage_links(res.pruned_text, limit=3):
+            if urlparse(link).netloc.lower() != host or link.rstrip("/") == url.rstrip("/"):
+                continue
+            res2 = fetch_ladder(link)
+            if not res2.ok or len(res2.pruned_text) < 200:
+                continue
+            log2: list[dict] = []
+            data2 = ex.extract_page(key, link, res2.pruned_text, log2) or {}
+            team2, stats2 = ex.keep_evidenced(data2.get("team") or [], [res2.pruned_text])
+            log += log2
+            for k, v in stats2.items():
+                stats[k] = stats.get(k, 0) + v
+            if team2:
+                team = _merge_team(team, team2)
+                second_url = link
+                res = res2
+                break
     return {"status": "done", "firm_name": data.get("firm_name"), "team": team,
+            "second_page": second_url,
             "emails": data.get("emails") or [], "stats": stats,
             "pruned_chars": len(res.pruned_text),
             "text_chars": max((e.get("text_chars") or 0) for e in log) if log else 0,

@@ -963,3 +963,12 @@ Los números de desarrollo (eval7 85%/72%, eval8 91%/91%) estaban medidos sobre 
 ajustar; el holdout limpio es eval9 y marca la diferencia real. Formas que fallan, medidas: nombre
 con separador " - " y bio (0/9), nombre como encabezado con cargo debajo y link (0/5), cargo pegado
 delante del nombre (0/9), listas largas con roles en líneas aparte (5/18).
+
+## 52. Modo con hilos roto en este entorno (medido 14 dic 2026, noche)
+
+`ai_scrape` en modo con hilos deja hilos abandonados cuando un host se cuelga (el `shutdown(wait=False)`
+nunca los espera). Después del primero, la salida a internet del entorno se satura y **todas** las
+firmas siguientes dan `fetch_timeout`, aunque los sitios respondan normalmente: medido 8 de 9 y luego
+2 de 2 con hosts que bajan en 0,2 s pedidos de a uno en el mismo minuto.
+`--sequential` es el modo que funciona en este entorno: una firma por vez, `socket.setdefaulttimeout`
+como red y ~45 s por firma (≈22 h para 1.806 firmas). No es un problema de los sitios.
