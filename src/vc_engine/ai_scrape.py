@@ -37,6 +37,27 @@ def candidates(db_path: Path, done: set[str], limit: int) -> list[tuple[int, str
     return out[:limit]
 
 
+def candidates_from_csv(path: Path, done: set[str], limit: int) -> list[tuple[int, str]]:
+    """Pending firms from a verified CSV (firm_id,url,...), skipping what the JSONL already has.
+
+    The DB-driven `candidates` only reaches firms the heuristic already extracted; this reads a
+    pre-built list so the run can cover every firm with a usable page.
+    """
+    import csv
+
+    out: list[tuple[int, str]] = []
+    with path.open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            fid = (row.get("firm_id") or "").strip()
+            url = (row.get("url") or "").strip()
+            if not fid or not url or fid in done:
+                continue
+            out.append((int(fid), url))
+            if len(out) >= limit:
+                break
+    return out
+
+
 def _one_firm(key: str, url: str) -> dict | None:
     """Fetch one page and extract it. Runs in a thread so a slow host can be abandoned."""
     res = fetch_ladder(url)
@@ -62,6 +83,8 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=100000)
     ap.add_argument("--host-delay", type=float, default=2.0)
     ap.add_argument("--per-firm-seconds", type=float, default=35.0)
+    ap.add_argument("--firms-csv", type=Path, default=None,
+                    help="lista verificada de firmas pendientes (firm_id,url); reemplaza la selección desde la base")
     a = ap.parse_args()
 
     key = a.api_key_file.read_text().strip()
@@ -74,7 +97,8 @@ def main() -> int:
                 done.add(str(json.loads(line)["firm_id"]))
             except Exception:
                 pass
-    todo = candidates(a.db, done, a.limit)
+    todo = (candidates_from_csv(a.firms_csv, done, a.limit) if a.firms_csv
+            else candidates(a.db, done, a.limit))
     print(f"pendientes {len(todo)}; ya hechos {len(done)}; tope {a.minutes} min", flush=True)
     started = time.time()
     ok = failed = 0
@@ -95,26 +119,6 @@ def main() -> int:
         rec["url"] = url
         ok += rec["status"] == "done"
         failed += rec["status"] != "done"
-        with a.out.open("a") as fh:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        print(f"  {firm_id} {rec['status']} personas={len(rec.get('team') or [])} "
-              f"tokens={rec.get('prompt_tokens', 0) + rec.get('completion_tokens', 0)}", flush=True)
-        continue
-        if not res.ok or len(res.pruned_text) < 200:
-            failed += 1
-            rec = {"firm_id": firm_id, "url": url, "status": "fetch_failed",
-                   "error": (res.error or "short text"), "at": datetime.now(timezone.utc).isoformat()}
-        else:
-            log: list[dict] = []
-            data = ex.extract_page(key, url, res.pruned_text, log) or {}
-            team, stats = ex.keep_evidenced(data.get("team") or [], [res.pruned_text])
-            rec = {"firm_id": firm_id, "url": url, "status": "done",
-                   "firm_name": data.get("firm_name"), "team": team,
-                   "emails": data.get("emails") or [], "stats": stats,
-                   "prompt_tokens": sum(e.get("prompt_tokens") or 0 for e in log),
-                   "completion_tokens": sum(e.get("completion_tokens") or 0 for e in log),
-                   "at": datetime.now(timezone.utc).isoformat()}
-            ok += 1
         with a.out.open("a") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {firm_id} {rec['status']} personas={len(rec.get('team') or [])} "

@@ -126,3 +126,28 @@ Formas que fallan en eval9 (medidas, sin arreglar todavía): nombres con separad
 (`14`, 0/9), nombre como encabezado con el cargo debajo y link de LinkedIn (`2181`, 0/5), cargo
 pegado delante del nombre (`2585`, 0/9), y listas largas de equipo con roles en línea aparte
 (`2318`, 5/18).
+
+## 14 dic 2026 — contraste IA vs heurístico sobre las mismas 194 páginas (offline)
+
+Mismas URLs en los dos caminos (194/194), así que la comparación es página contra página.
+IA: 663 personas. Heurístico anterior: 983. Coinciden por nombre: 576 (87% de la IA).
+Sólo IA: 87. **Sólo heurístico: 407.**
+
+Clasificados los 407 por forma del nombre usando sólo lo guardado (la base vieja guarda los
+nombres en minúscula, corregido el clasificador): **378 con forma de persona y cargo**,
+13 de un solo token, 10 organización, 2 cargo tomado como nombre. O sea: **el 407 no es ruido
+de forma**; son nombres con forma de persona. Lo que la forma NO prueba es que fueran del
+equipo del fondo: la base vieja no tenía contrato de evidencia y pudo tomar fundadores del
+portfolio. Sin el texto de esas páginas no se puede cerrar.
+
+Atribución del hueco por los contadores guardados:
+- 27 firmas con IA=0 y legado>0. De ellas, **13 con todos los contadores en cero**: el modelo
+  no propuso a nadie (no es el contrato; es aguas arriba: selección de página o poda del texto).
+  Casos grandes: firma 229 (78 personas en el legado, 0 propuestas), firma 8 (31), 307 (11).
+- 9 firmas: contrato descartó 86 por cita que no respalda.
+- 7 firmas: contrato descartó 29 por sección equivocada (posible falso descarte).
+De las 90 firmas vacías del lote, **66 el modelo no propuso a nadie** y 24 el contrato descartó todo.
+
+Conclusión operativa: el hueco principal no es el contrato de evidencia sino que el modelo no
+propone en 66 de 194 páginas. A verificar en la próxima corrida: si la poda del texto previa al
+modelo se está comiendo el bloque del equipo (hipótesis, no medida).
