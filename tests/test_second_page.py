@@ -35,8 +35,11 @@ def test_follows_team_link_when_home_has_nobody(monkeypatch):
     monkeypatch.setattr(ai.ex, "find_subpage_links",
                         lambda text, limit=3: ["https://firma.test/team", "https://firma.test/contact"])
     rec = ai._one_firm("k", "https://firma.test/")
+    # con la preselección, la página de equipo se extrae directamente: ya no hace falta
+    # una segunda llamada al modelo para seguirla
     assert [p["name"] for p in rec["team"]] == ["Ana Ruiz", "Beto Sosa"]
-    assert rec["second_page"] == "https://firma.test/team"
+    assert rec["page_url"] == "https://firma.test/team"
+    assert rec["second_page"] == ""
 
 
 def test_does_not_follow_a_link_to_another_domain(monkeypatch):
