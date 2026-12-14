@@ -37,3 +37,10 @@ def test_matches_the_jsonl_firm_id_type(tmp_path):
     out.write_text(json.dumps({"firm_id": 7, "status": "done"}) + "\n")
     done = {str(json.loads(line)["firm_id"]) for line in out.read_text().splitlines()}
     assert candidates_from_csv(p, done, 10) == []
+
+
+def test_json_lines_skips_broken_rows(tmp_path):
+    from vc_engine.ai_scrape import _json_lines
+    p = tmp_path / "out.jsonl"
+    p.write_text('{"firm_id": 1}\nno es json\n{"firm_id": 2}\n')
+    assert [r["firm_id"] for r in _json_lines(p)] == [1, 2]

@@ -52,6 +52,16 @@ def candidates(db_path: Path, done: set[str], limit: int) -> list[tuple[int, str
     return out[:limit]
 
 
+def _json_lines(path: Path) -> list[dict]:
+    out: list[dict] = []
+    for line in path.read_text().splitlines():
+        try:
+            out.append(json.loads(line))
+        except Exception:
+            pass
+    return out
+
+
 def candidates_from_csv(path: Path, done: set[str], limit: int) -> list[tuple[int, str]]:
     """Pending firms from a verified CSV (firm_id,url,...), skipping what the JSONL already has.
 
@@ -209,6 +219,9 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=100000)
     ap.add_argument("--host-delay", type=float, default=2.0)
     ap.add_argument("--per-firm-seconds", type=float, default=35.0)
+    ap.add_argument("--max-tokens", type=int, default=0,
+                    help="corta limpio cuando el archivo de salida supera este total de tokens "
+                         "(0 = sin tope); el lote es reanudable, así que se retoma después")
     ap.add_argument("--sequential", action="store_true",
                     help="una firma por vez, sin hilos: un host colgado no deja hilos abandonados "
                          "que saturen la salida a internet")
@@ -228,12 +241,17 @@ def main() -> int:
                 done.add(str(json.loads(line)["firm_id"]))
             except Exception:
                 pass
+    spent = sum((r.get("prompt_tokens") or 0) + (r.get("completion_tokens") or 0)
+                for r in (_json_lines(a.out) if a.out.exists() else []))
     todo = (candidates_from_csv(a.firms_csv, done, a.limit) if a.firms_csv
             else candidates(a.db, done, a.limit))
     print(f"pendientes {len(todo)}; ya hechos {len(done)}; tope {a.minutes} min", flush=True)
     started = time.time()
     ok = failed = 0
     for firm_id, url in todo:
+        if a.max_tokens and spent >= a.max_tokens:
+            print(f"tope de tokens alcanzado ({spent} >= {a.max_tokens}); corto limpio", flush=True)
+            break
         if (time.time() - started) / 60 > a.minutes:
             print("tope de tiempo alcanzado; corto limpio", flush=True)
             break
@@ -268,8 +286,10 @@ def main() -> int:
         failed += rec["status"] != "done"
         with a.out.open("a") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        spent += (rec.get("prompt_tokens") or 0) + (rec.get("completion_tokens") or 0)
         print(f"  {firm_id} {rec['status']} personas={len(rec.get('team') or [])} "
-              f"tokens={rec.get('prompt_tokens', 0) + rec.get('completion_tokens', 0)}", flush=True)
+              f"tokens={rec.get('prompt_tokens', 0) + rec.get('completion_tokens', 0)} "
+              f"acumulado={spent}", flush=True)
     print(f"listo: {ok} páginas guardadas, {failed} fallidas, {len(done) + ok + failed} en total",
           flush=True)
     return 0
