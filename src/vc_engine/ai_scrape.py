@@ -132,9 +132,13 @@ def _one_firm(key: str, url: str) -> dict | None:
     # La portada de medio sitio no tiene al equipo, pero sí el enlace a la página donde está.
     # Si la página no dio gente, se sigue ese enlace una sola vez, del mismo dominio.
     second_url = ""
-    if len(team) < 2:
+    # Una sola segunda página, y sólo si la primera no dio NINGUNA persona: si dio aunque sea una,
+    # no se dispara. Cada disparo cuesta 4.700 a 11.600 tokens, contra 2.315 sin disparo.
+    if not team:
         host = urlparse(url).netloc.lower()
-        for link in _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=10), host, url):
+        # se rankea sobre TODOS los enlaces del texto: con los primeros 10 en orden de aparición,
+        # /team/ de team8.vc quedaba afuera y se seguía /fintech/
+        for link in _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=1000), host, url)[:2]:
             if urlparse(link).netloc.lower() != host or link.rstrip("/") == url.rstrip("/"):
                 continue
             res2 = fetch_ladder(link)

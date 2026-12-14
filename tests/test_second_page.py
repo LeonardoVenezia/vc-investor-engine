@@ -66,3 +66,14 @@ def test_about_beats_portfolio_but_loses_to_team():
     links = ["https://f.test/about", "https://f.test/team", "https://f.test/portfolio"]
     ranked = ai._rank_team_links(links, "f.test", "https://f.test/")
     assert ranked == ["https://f.test/team", "https://f.test/about", "https://f.test/portfolio"]
+
+
+def test_does_not_fire_when_the_first_page_gave_one_person(monkeypatch):
+    """La regla es 'cero personas': una sola persona alcanza para no gastar una segunda página."""
+    monkeypatch.setattr(ai, "fetch_ladder", lambda u: _Res(True, HOME))
+    monkeypatch.setattr(ai.ex, "extract_page",
+                        lambda k, u, t, l: {"team": [{"name": "Ana Ruiz"}], "emails": []})
+    monkeypatch.setattr(ai.ex, "keep_evidenced", lambda team, texts: (team, {"kept": len(team)}))
+    monkeypatch.setattr(ai.ex, "find_subpage_links", lambda text, limit=3: ["https://firma.test/team"])
+    rec = ai._one_firm("k", "https://firma.test/")
+    assert rec["second_page"] == "" and len(rec["team"]) == 1
