@@ -9,6 +9,7 @@ delay and the declared User-Agent come from fetch.py; no credentials are used fo
 import argparse
 import concurrent.futures
 import json
+import socket
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -100,6 +101,9 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=100000)
     ap.add_argument("--host-delay", type=float, default=2.0)
     ap.add_argument("--per-firm-seconds", type=float, default=35.0)
+    ap.add_argument("--sequential", action="store_true",
+                    help="una firma por vez, sin hilos: un host colgado no deja hilos abandonados "
+                         "que saturen la salida a internet")
     ap.add_argument("--save-text-dir", type=Path, default=None,
                     help="guarda el texto podado de cada firma (para poder verificar sin recolectar de nuevo)")
     ap.add_argument("--firms-csv", type=Path, default=None,
@@ -125,15 +129,27 @@ def main() -> int:
         if (time.time() - started) / 60 > a.minutes:
             print("tope de tiempo alcanzado; corto limpio", flush=True)
             break
-        # one slow host must not eat the whole window: cap fetch+extract per firm and move on
-        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-        fut = pool.submit(_one_firm, key, url)
-        try:
-            rec = fut.result(timeout=a.per_firm_seconds)
-        except concurrent.futures.TimeoutError:
-            rec = {"status": "fetch_timeout", "error": f"excedio {a.per_firm_seconds}s",
-                   "at": datetime.now(timezone.utc).isoformat()}
-        pool.shutdown(wait=False)          # a hung worker is abandoned, never awaited
+        if a.sequential:
+            # a socket timeout bounds every single request, so nothing hangs and nothing is left
+            # dangling; the per-firm cap is a second net around the whole fetch+extract
+            socket.setdefaulttimeout(a.per_firm_seconds)
+            started_firm = time.time()
+            try:
+                rec = _one_firm(key, url) or {"status": "fetch_failed", "error": "sin resultado"}
+            except Exception as exc:                       # noqa: BLE001 - una firma no corta el lote
+                rec = {"status": "fetch_failed", "error": f"{type(exc).__name__}: {exc}"}
+            if (time.time() - started_firm) > a.per_firm_seconds * 2:
+                rec["slow_seconds"] = round(time.time() - started_firm, 1)
+        else:
+            # one slow host must not eat the whole window: cap fetch+extract per firm and move on
+            pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+            fut = pool.submit(_one_firm, key, url)
+            try:
+                rec = fut.result(timeout=a.per_firm_seconds)
+            except concurrent.futures.TimeoutError:
+                rec = {"status": "fetch_timeout", "error": f"excedio {a.per_firm_seconds}s",
+                       "at": datetime.now(timezone.utc).isoformat()}
+            pool.shutdown(wait=False)          # a hung worker is abandoned, never awaited
         rec["firm_id"] = firm_id
         rec["url"] = url
         text = rec.pop("_pruned_text", None)
