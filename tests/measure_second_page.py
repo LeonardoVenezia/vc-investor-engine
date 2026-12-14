@@ -30,6 +30,7 @@ def main() -> int:
     a = ap.parse_args()
 
     set_host_delay(2.0)
+    ex.use_provider("subq")
     key = a.api_key_file.read_text().strip()
     db = sqlite3.connect(a.db)
     rows = [json.loads(line) for line in a.jsonl.read_text().splitlines()]
@@ -48,7 +49,10 @@ def main() -> int:
     targets = [(f, u) for f, u in targets if f not in already][: a.limit]
     print(f"a medir {len(targets)} firmas", flush=True)
     for fid, url in targets:
-        rec = _one_firm(key, url) or {"status": "fetch_failed"}
+        try:
+            rec = _one_firm(key, url) or {"status": "fetch_failed"}
+        except Exception as exc:                      # noqa: BLE001 - una firma no corta la medición
+            rec = {"status": "fetch_failed", "error": f"{type(exc).__name__}: {exc}"}
         names = legacy.get(fid) or []
         got = [p["name"] for p in (rec.get("team") or [])]
         low = norm(" ".join(got))

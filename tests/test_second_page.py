@@ -52,3 +52,17 @@ def test_merge_team_drops_duplicates():
     a = [{"name": "Ana Ruiz"}, {"name": "Beto Sosa"}]
     b = [{"name": "ana  ruiz"}, {"name": "Carla Diaz"}]
     assert [p["name"] for p in ai._merge_team(a, b)] == ["Ana Ruiz", "Beto Sosa", "Carla Diaz"]
+
+
+def test_team_link_is_ranked_above_an_irrelevant_one():
+    links = ["https://team8.vc/cybersecurity/", "https://team8.vc/team/",
+             "https://team8.vc/portfolio/", "https://otro.test/team"]
+    ranked = ai._rank_team_links(links, "team8.vc", "https://team8.vc/")
+    assert ranked[0] == "https://team8.vc/team/"
+    assert all("otro.test" not in l for l in ranked)
+
+
+def test_about_beats_portfolio_but_loses_to_team():
+    links = ["https://f.test/about", "https://f.test/team", "https://f.test/portfolio"]
+    ranked = ai._rank_team_links(links, "f.test", "https://f.test/")
+    assert ranked == ["https://f.test/team", "https://f.test/about", "https://f.test/portfolio"]

@@ -92,6 +92,34 @@ def _merge_team(first: list[dict], second: list[dict]) -> list[dict]:
     return out
 
 
+TEAM_PATH_WORDS = ("team", "people", "leadership", "professionals", "equipo", "nosotros",
+                   "who-we-are", "our-team", "investment-team", "partners")
+BAD_PATH_WORDS = ("cybersecurity", "portfolio", "news", "blog", "insight", "career", "contact",
+                  "privacy", "cookie", "event", "press", "fund-", "strategy")
+
+
+def _rank_team_links(links: list[str], host: str, base_url: str) -> list[str]:
+    """Ordena los enlaces por probabilidad de ser la página del equipo.
+
+    Sin ordenar, el primero que aparece en el texto puede ser cualquier cosa: en team8.vc el
+    seguidor tomó /cybersecurity/ y gastó 13.158 tokens para recuperar 1 de 31 personas.
+    """
+    def score(link: str) -> float:
+        path = urlparse(link).path.lower()
+        s = 0.0
+        if any(w in path for w in TEAM_PATH_WORDS):
+            s += 3
+        elif "about" in path:
+            s += 1
+        if any(w in path for w in BAD_PATH_WORDS):
+            s -= 5
+        if link.rstrip("/") == base_url.rstrip("/"):
+            s -= 10
+        return s - len(path) / 200.0
+
+    return sorted([l for l in links if urlparse(l).netloc.lower() == host], key=score, reverse=True)
+
+
 def _one_firm(key: str, url: str) -> dict | None:
     """Fetch one page and extract it. Runs in a thread so a slow host can be abandoned."""
     res = fetch_ladder(url)
@@ -106,7 +134,7 @@ def _one_firm(key: str, url: str) -> dict | None:
     second_url = ""
     if len(team) < 2:
         host = urlparse(url).netloc.lower()
-        for link in ex.find_subpage_links(res.pruned_text, limit=3):
+        for link in _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=10), host, url):
             if urlparse(link).netloc.lower() != host or link.rstrip("/") == url.rstrip("/"):
                 continue
             res2 = fetch_ladder(link)
