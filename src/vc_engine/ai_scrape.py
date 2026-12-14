@@ -12,6 +12,7 @@ import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from . import extract as ex
 from .fetch import fetch_ladder, set_host_delay
@@ -23,16 +24,29 @@ TEAMISH = ("team", "about", "people", "equipo", "nosotros", "leadership", "profe
 def candidates(db_path: Path, done: set[str], limit: int) -> list[tuple[int, str]]:
     import sqlite3
 
+    def path_of(u: str) -> str:
+        try:
+            return (urlparse(u).path or "/").lower()
+        except ValueError:
+            return (u or "").lower()
+
     db = sqlite3.connect(db_path)
     rows = db.execute(
         """select p.firm_id, p.url, p.tier from pages p
            where p.status='ok' and p.firm_id in (select firm_id from extractions where status='done')"""
     ).fetchall()
-    best: dict[int, tuple[int, str]] = {}
+    # Se puntúa por el PATH, no por la URL entera: "partners" o "team" dentro del dominio
+    # (sofinnovapartners.com, team8.vc) hacían que la home empatara con la página de equipo y
+    # ganara por orden. Con el path, la página de equipo gana siempre, y a igualdad gana la más
+    # profunda (una subpágina real antes que la portada).
+    best: dict[int, tuple[tuple[int, int, str], str]] = {}
     for firm_id, url, tier in rows:
-        score = (2 if any(w in url.lower() for w in TEAMISH) else 0) + (1 if tier == "A" else 0)
-        if firm_id not in best or score > best[firm_id][0]:
-            best[firm_id] = (score, url)
+        path = path_of(url)
+        score = (2 if path.strip("/") and any(w in path for w in TEAMISH) else 0)
+        score += 1 if tier == "A" else 0
+        key = (score, len(path), url)
+        if firm_id not in best or key > best[firm_id][0]:
+            best[firm_id] = (key, url)
     out = [(fid, url) for fid, (_, url) in sorted(best.items()) if str(fid) not in done]
     return out[:limit]
 
@@ -69,6 +83,9 @@ def _one_firm(key: str, url: str) -> dict | None:
     team, stats = ex.keep_evidenced(data.get("team") or [], [res.pruned_text])
     return {"status": "done", "firm_name": data.get("firm_name"), "team": team,
             "emails": data.get("emails") or [], "stats": stats,
+            "pruned_chars": len(res.pruned_text),
+            "text_chars": max((e.get("text_chars") or 0) for e in log) if log else 0,
+            "_pruned_text": res.pruned_text,
             "prompt_tokens": sum(e.get("prompt_tokens") or 0 for e in log),
             "completion_tokens": sum(e.get("completion_tokens") or 0 for e in log),
             "at": datetime.now(timezone.utc).isoformat()}
@@ -83,6 +100,8 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=100000)
     ap.add_argument("--host-delay", type=float, default=2.0)
     ap.add_argument("--per-firm-seconds", type=float, default=35.0)
+    ap.add_argument("--save-text-dir", type=Path, default=None,
+                    help="guarda el texto podado de cada firma (para poder verificar sin recolectar de nuevo)")
     ap.add_argument("--firms-csv", type=Path, default=None,
                     help="lista verificada de firmas pendientes (firm_id,url); reemplaza la selección desde la base")
     a = ap.parse_args()
@@ -117,6 +136,10 @@ def main() -> int:
         pool.shutdown(wait=False)          # a hung worker is abandoned, never awaited
         rec["firm_id"] = firm_id
         rec["url"] = url
+        text = rec.pop("_pruned_text", None)
+        if a.save_text_dir is not None and text is not None:
+            a.save_text_dir.mkdir(parents=True, exist_ok=True)
+            (a.save_text_dir / f"{firm_id}.txt").write_text(text, encoding="utf-8")
         ok += rec["status"] == "done"
         failed += rec["status"] != "done"
         with a.out.open("a") as fh:

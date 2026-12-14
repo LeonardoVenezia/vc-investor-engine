@@ -151,3 +151,12 @@ De las 90 firmas vacías del lote, **66 el modelo no propuso a nadie** y 24 el c
 Conclusión operativa: el hueco principal no es el contrato de evidencia sino que el modelo no
 propone en 66 de 194 páginas. A verificar en la próxima corrida: si la poda del texto previa al
 modelo se está comiendo el bloque del equipo (hipótesis, no medida).
+
+## 14 dic 2026 — tres defectos de la ruta IA, verificados sin tokens
+
+Detalle en `docs/prune-leak-prereg.md`. Resumen medido, sobre páginas reales y contando nombres del
+camino heurístico presentes en el texto que recibe el modelo: firma 229 de 0/78 a 78/78; firma 8 de
+12/31 a 31/31; firma 307 de 0/11 a 11/11 (su texto podado bajó de 234.148 a 17.425 caracteres).
+Causas: script/style filtrándose dentro de bloques en búfer y celdas; selección de página puntuando
+el dominio en vez del path; y corte ciego a 60.000 caracteres. `PRUNE_VERSION` = 3.
+Sin medición nueva de precisión ni recall: eso requiere un conjunto reservado nuevo.

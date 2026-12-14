@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import re
 import sqlite3
 import time
 import urllib.error
@@ -200,13 +201,61 @@ def estimate_cost(prompt_tokens: int, completion_tokens: int) -> float:
     return (prompt_tokens * PRICE_IN_PER_1M + completion_tokens * PRICE_OUT_PER_1M) / 1_000_000
 
 
+TEAM_WINDOW = re.compile(
+    r"(?im)^#{0,3}\s*(?:our\s+|the\s+)?(?:team|people|leadership|partners|professionals|equipo|"
+    r"nosotros|who we are|investment team|our partners)\b")
+TEXT_LIMIT = 60000
+TEXT_HEAD = 20000
+TEAM_CHUNK = 12000
+
+
+def select_text(text: str, limit: int = TEXT_LIMIT, head: int = TEXT_HEAD,
+                window: int = TEAM_CHUNK) -> str:
+    """Lo que se le manda al modelo: la cabeza de la página más las ventanas de equipo.
+
+    El corte ciego a 60k dejaba fuera el bloque del equipo cuando vivía al final de páginas
+    largas (medido: firma 307, 234k de texto podado, los 11 nombres recién a partir del
+    carácter 221k). Acá se reserva la cabeza y se agregan las ventanas que empiezan en un
+    encabezado de equipo, sin mandar nunca menos texto que antes.
+    """
+    if len(text) <= limit:
+        return text
+    keep = [text[:head]]
+    used = head
+    spans: list[tuple[int, int]] = []
+    for m in TEAM_WINDOW.finditer(text):
+        if m.start() < head:
+            continue
+        a, b = m.start(), min(m.start() + window, len(text))
+        if spans and a <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], b))
+        else:
+            spans.append((a, b))
+    for a, b in spans:
+        if used + (b - a) > limit:
+            break
+        keep.append(text[a:b])
+        used += b - a
+    if used < limit:
+        tail = head
+        for a, b in spans:
+            if a <= tail < b:
+                tail = b
+        room = limit - used
+        if room > 0 and tail < len(text):
+            keep.append(text[tail:tail + room])
+    return "\n\n[...]\n\n".join(keep)
+
+
 def extract_page(api_key: str, url: str, text: str, log: list[dict]) -> dict | None:
     """Extract one pruned page; one repair retry on invalid output."""
-    user = f"URL: {url}\n\nPAGE TEXT:\n{text[:60000]}"
+    sent = select_text(text)
+    user = f"URL: {url}\n\nPAGE TEXT:\n{sent}"
     for attempt in (1, 2):
         content, usage = chat_completion(api_key, SYSTEM_PROMPT, user)
         cost = estimate_cost(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
         log.append({"url": url, "attempt": attempt, "usage": usage,
+                    "pruned_chars": len(text), "text_chars": len(sent),
                     "prompt_tokens": usage.get("prompt_tokens"),
                     "completion_tokens": usage.get("completion_tokens"),
                     "cost_usd_est": round(cost, 6)})

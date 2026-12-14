@@ -40,7 +40,7 @@ BLOCK_TAGS = {
 
 # Bumped whenever the pruned text representation changes. Hashes are only comparable within one
 # version: maintain re-baselines instead of reporting a site change on the first pass after a bump.
-PRUNE_VERSION = 2
+PRUNE_VERSION = 3
 THIN_PRUNE_CHARS = 300
 KEEP_RATIO = 0.0      # whole-page rescue to the unfiltered text; 0 = off, the block logic below
                       # covers the cases that needed it, without letting nav and footers back in
@@ -89,11 +89,17 @@ class _Pruner(HTMLParser):
         self._supp: list[bool] = []
         self._anchor_href: str | None = None
         self._anchor_text: list[str] = []
+        # script/style text must die even inside a buffered block or a table cell: the buffer and
+        # cell paths return before the suppression check, and a Squarespace page put 234k chars
+        # of CSS and JS into the text the model saw (firma 307).
+        self._drop = 0
 
     def _suppressed(self) -> bool:
         return bool(self._supp) and self._supp[-1]
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in DROP_TAGS:
+            self._drop += 1
         if tag in HEADING_TAGS:
             self._in_heading = True
         if tag in INLINE_TAGS:
@@ -130,6 +136,8 @@ class _Pruner(HTMLParser):
             self.parts.append(LINE_BREAK)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in DROP_TAGS and self._drop:
+            self._drop -= 1
         if tag in HEADING_TAGS:
             self._in_heading = False
             self.parts.append(LINE_BREAK)    # the heading stays with the block it introduces
@@ -186,6 +194,8 @@ class _Pruner(HTMLParser):
             self.parts.append(LINE_BREAK)
 
     def handle_data(self, data: str) -> None:
+        if self._drop:
+            return
         if self._in_heading and data.strip():
             self.parts.append(HEADING_MARK)
         if self._cell is not None:
