@@ -98,6 +98,29 @@ BAD_PATH_WORDS = ("cybersecurity", "portfolio", "news", "blog", "insight", "care
                   "privacy", "cookie", "event", "press", "fund-", "strategy")
 
 
+def _link_score(link: str) -> float:
+    """Puntaje de un enlace suelto, sin ordenar la lista."""
+    return _score_of(link)
+
+
+def _seg_words(path: str) -> list[str]:
+    """Segmentos del path sin extensión: /team.html cuenta como 'team', /fintech no."""
+    return [x.split(".")[0] for x in path.lower().split("/") if x]
+
+
+def _score_of(link: str) -> float:
+    segs = _seg_words(urlparse(link).path)
+    s = 0.0
+    if any(seg in TEAM_PATH_WORDS or any(seg.startswith(w + "-") for w in TEAM_PATH_WORDS)
+           for seg in segs):
+        s += 3
+    elif "about" in segs:
+        s += 1
+    if any(w in urlparse(link).path.lower() for w in BAD_PATH_WORDS):
+        s -= 5
+    return s
+
+
 def _rank_team_links(links: list[str], host: str, base_url: str) -> list[str]:
     """Ordena los enlaces por probabilidad de ser la página del equipo.
 
@@ -106,8 +129,12 @@ def _rank_team_links(links: list[str], host: str, base_url: str) -> list[str]:
     """
     def score(link: str) -> float:
         path = urlparse(link).path.lower()
+        segs = _seg_words(path)
+        # por segmento, no por subcadena: "team8-launches..." o el dominio team8.vc no son
+        # la página del equipo, y con substring el ordenador elegía /fintech/ o una nota.
         s = 0.0
-        if any(w in path for w in TEAM_PATH_WORDS):
+        if any(seg in TEAM_PATH_WORDS or any(seg.startswith(w + "-") for w in TEAM_PATH_WORDS)
+               for seg in segs):
             s += 3
         elif "about" in path:
             s += 1
@@ -138,7 +165,14 @@ def _one_firm(key: str, url: str) -> dict | None:
         host = urlparse(url).netloc.lower()
         # se rankea sobre TODOS los enlaces del texto: con los primeros 10 en orden de aparición,
         # /team/ de team8.vc quedaba afuera y se seguía /fintech/
-        for link in _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=1000), host, url)[:2]:
+        ranked = _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=1000), host, url)
+        if ranked and _link_score(ranked[0]) > 0:
+            candidates = [ranked[0]]                 # el mejor enlace del texto
+        else:
+            # la portada no enlaza su propia página de equipo (team8.vc no lo hace): se prueba
+            # una sola ruta convencional, nunca dos intentos
+            candidates = [f"https://{host}/team"]
+        for link in candidates[:1]:
             if urlparse(link).netloc.lower() != host or link.rstrip("/") == url.rstrip("/"):
                 continue
             res2 = fetch_ladder(link)

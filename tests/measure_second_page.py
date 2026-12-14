@@ -40,9 +40,22 @@ def main() -> int:
         d = json.loads(dj or "{}")
         legacy[fid] = [p.get("name") for p in (d.get("team") or []) if p.get("name")]
 
-    # firmas que hoy quedaron vacías y donde el heurístico sí tenía gente
+    # firmas vacías donde el heurístico tenía gente Y no hay página de equipo guardada:
+    # los casos de verdad "sólo portada", que son los que el seguidor tiene que resolver
+    from urllib.parse import urlparse
+
+    def teamish(u: str) -> bool:
+        segs = [x for x in urlparse(u).path.lower().split("/") if x]
+        return any(sg in ("team", "people", "leadership", "about", "equipo", "nosotros",
+                          "professionals", "who-we-are") or sg.startswith("team-") for sg in segs)
+
+    have_team = {fid for (fid,) in db.execute("select distinct firm_id from pages where status='ok'")}
+    ok_pages: dict[int, list[str]] = {}
+    for fid, u in db.execute("select firm_id,url from pages where status='ok'"):
+        ok_pages.setdefault(fid, []).append(u)
     targets = [(r["firm_id"], r["url"]) for r in rows
-               if r["status"] == "done" and not (r.get("team") or []) and legacy.get(r["firm_id"])]
+               if r["status"] == "done" and not (r.get("team") or []) and legacy.get(r["firm_id"])
+               and not any(teamish(u) for u in ok_pages.get(r["firm_id"], []))]
     already = set()
     if a.out.exists():
         already = {json.loads(line)["firm_id"] for line in a.out.read_text().splitlines() if line.strip()}
