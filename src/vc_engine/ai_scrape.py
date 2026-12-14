@@ -228,6 +228,50 @@ def _one_firm(key: str, url: str) -> dict | None:
             "at": datetime.now(timezone.utc).isoformat()}
 
 
+def _run_parallel(a, key: str, todo: list[tuple[int, str]], spent: int) -> int:
+    """Tandas de `workers` firmas: se esperan todas, nunca se abandona un hilo.
+
+    Abandonar hilos colgados fue lo que saturó la salida a internet del entorno (8 de 9 timeouts).
+    Acá cada pedido está acotado por socket.setdefaulttimeout y la tanda entera se espera.
+    """
+    socket.setdefaulttimeout(a.per_firm_seconds)
+    started = time.time()
+    ok = failed = 0
+    size = max(1, a.workers)
+    for i in range(0, len(todo), size):
+        if a.max_tokens and spent >= a.max_tokens:
+            print(f"tope de tokens alcanzado ({spent}); corto limpio", flush=True)
+            break
+        if (time.time() - started) / 60 > a.minutes:
+            print("tope de tiempo alcanzado; corto limpio", flush=True)
+            break
+        batch = todo[i:i + size]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=size) as pool:
+            futures = {pool.submit(_one_firm, key, url): (fid, url) for fid, url in batch}
+            for fut in concurrent.futures.as_completed(futures):
+                fid, url = futures[fut]
+                try:
+                    rec = fut.result() or {"status": "fetch_failed", "error": "sin resultado"}
+                except Exception as exc:                   # noqa: BLE001
+                    rec = {"status": "fetch_failed", "error": f"{type(exc).__name__}: {exc}"}
+                rec["firm_id"] = fid
+                rec["url"] = url
+                text = rec.pop("_pruned_text", None)
+                if a.save_text_dir is not None and text is not None:
+                    a.save_text_dir.mkdir(parents=True, exist_ok=True)
+                    (a.save_text_dir / f"{fid}.txt").write_text(text, encoding="utf-8")
+                ok += rec["status"] == "done"
+                failed += rec["status"] != "done"
+                with a.out.open("a") as fh:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                spent += (rec.get("prompt_tokens") or 0) + (rec.get("completion_tokens") or 0)
+                print(f"  {fid} {rec['status']} personas={len(rec.get('team') or [])} "
+                      f"tokens={rec.get('prompt_tokens', 0) + rec.get('completion_tokens', 0)} "
+                      f"acumulado={spent}", flush=True)
+    print(f"listo: {ok} páginas guardadas, {failed} fallidas", flush=True)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", type=Path, default=Path("data/vc_engine.db"))
@@ -240,6 +284,9 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=0,
                     help="corta limpio cuando el archivo de salida supera este total de tokens "
                          "(0 = sin tope); el lote es reanudable, así que se retoma después")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="firmas en paralelo; cada pedido queda acotado por socket.setdefaulttimeout "
+                         "y nunca se abandona un hilo (abandonarlos fue lo que saturaba la salida)")
     ap.add_argument("--sequential", action="store_true",
                     help="una firma por vez, sin hilos: un host colgado no deja hilos abandonados "
                          "que saturen la salida a internet")
@@ -266,6 +313,9 @@ def main() -> int:
     print(f"pendientes {len(todo)}; ya hechos {len(done)}; tope {a.minutes} min", flush=True)
     started = time.time()
     ok = failed = 0
+    if a.workers > 1:
+        return _run_parallel(a, key, todo, spent)
+
     for firm_id, url in todo:
         if a.max_tokens and spent >= a.max_tokens:
             print(f"tope de tokens alcanzado ({spent} >= {a.max_tokens}); corto limpio", flush=True)
