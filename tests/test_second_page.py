@@ -77,3 +77,27 @@ def test_does_not_fire_when_the_first_page_gave_one_person(monkeypatch):
     monkeypatch.setattr(ai.ex, "find_subpage_links", lambda text, limit=3: ["https://firma.test/team"])
     rec = ai._one_firm("k", "https://firma.test/")
     assert rec["second_page"] == "" and len(rec["team"]) == 1
+
+
+def test_extracts_the_team_page_when_the_requested_one_is_a_home(monkeypatch):
+    """Elegir la página antes de extraer: una sola llamada al modelo, la de la página de equipo."""
+    seen = []
+
+    def fake_fetch(url):
+        return _Res(True, TEAM) if url.endswith("/team") else _Res(True, HOME)
+
+    def fake_extract(key, url, text, log):
+        seen.append(url)
+        log.append({"prompt_tokens": 1, "completion_tokens": 1, "text_chars": len(text)})
+        if "Ana Ruiz" in text:
+            return {"team": [{"name": "Ana Ruiz", "role": "Partner"}], "emails": []}
+        return {"team": [], "emails": []}
+
+    monkeypatch.setattr(ai, "fetch_ladder", fake_fetch)
+    monkeypatch.setattr(ai.ex, "extract_page", fake_extract)
+    monkeypatch.setattr(ai.ex, "keep_evidenced", lambda team, texts: (team, {"kept": len(team)}))
+    monkeypatch.setattr(ai.ex, "find_subpage_links", lambda text, limit=3: ["https://firma.test/team"])
+    rec = ai._one_firm("k", "https://firma.test/")
+    assert seen == ["https://firma.test/team"]
+    assert rec["page_url"] == "https://firma.test/team"
+    assert rec["second_page"] == ""

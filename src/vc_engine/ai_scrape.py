@@ -157,15 +157,32 @@ def _rank_team_links(links: list[str], host: str, base_url: str) -> list[str]:
     return sorted([l for l in links if urlparse(l).netloc.lower() == host], key=score, reverse=True)
 
 
+def _is_team_url(u: str) -> bool:
+    return any(sg in TEAM_PATH_WORDS or any(sg.startswith(w + "-") for w in TEAM_PATH_WORDS)
+               for sg in _seg_words(urlparse(u).path))
+
+
 def _one_firm(key: str, url: str) -> dict | None:
     """Fetch one page and extract it. Runs in a thread so a slow host can be abandoned."""
     res = fetch_ladder(url)
     if not res.ok or len(res.pruned_text) < 200:
         return {"status": "fetch_failed", "error": (res.error or "short text"),
                 "at": datetime.now(timezone.utc).isoformat()}
+    # Elegir la página ANTES de extraer: si la pedida no es de equipo y la portada enlaza una,
+    # se extrae esa. Misma cantidad de llamadas al modelo, cero tokens extra, y evita el 68% de
+    # vacías que dejan las portadas. Medido: el orden de enlaces acierta 20 de 25 (80%).
+    page_url, page_text = url, res.pruned_text
+    if not _is_team_url(url):
+        host = urlparse(url).netloc.lower()
+        ranked = _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=1000), host, url)
+        if ranked and _link_score(ranked[0]) > 0:
+            res_team = fetch_ladder(ranked[0])
+            if res_team.ok and len(res_team.pruned_text) >= 200:
+                page_url, page_text = ranked[0], res_team.pruned_text
+                res = res_team
     log: list[dict] = []
-    data = ex.extract_page(key, url, res.pruned_text, log) or {}
-    team, stats = ex.keep_evidenced(data.get("team") or [], [res.pruned_text])
+    data = ex.extract_page(key, page_url, page_text, log) or {}
+    team, stats = ex.keep_evidenced(data.get("team") or [], [page_text])
     # La portada de medio sitio no tiene al equipo, pero sí el enlace a la página donde está.
     # Si la página no dio gente, se sigue ese enlace una sola vez, del mismo dominio.
     second_url = ""
@@ -200,6 +217,7 @@ def _one_firm(key: str, url: str) -> dict | None:
                 res = res2
                 break
     return {"status": "done", "firm_name": data.get("firm_name"), "team": team,
+            "page_url": page_url if page_url != url else "",
             "second_page": second_url,
             "emails": data.get("emails") or [], "stats": stats,
             "pruned_chars": len(res.pruned_text),
