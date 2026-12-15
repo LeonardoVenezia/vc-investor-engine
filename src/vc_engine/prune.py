@@ -40,7 +40,7 @@ BLOCK_TAGS = {
 
 # Bumped whenever the pruned text representation changes. Hashes are only comparable within one
 # version: maintain re-baselines instead of reporting a site change on the first pass after a bump.
-PRUNE_VERSION = 3
+PRUNE_VERSION = 4
 THIN_PRUNE_CHARS = 300
 KEEP_RATIO = 0.0      # whole-page rescue to the unfiltered text; 0 = off, the block logic below
                       # covers the cases that needed it, without letting nav and footers back in
@@ -93,6 +93,11 @@ class _Pruner(HTMLParser):
         # cell paths return before the suppression check, and a Squarespace page put 234k chars
         # of CSS and JS into the text the model saw (firma 307).
         self._drop = 0
+        # La marca de encabezado se pone UNA vez por encabezado. Antes se ponía por cada trozo de
+        # texto, y un nombre partido por etiquetas en línea salía "## Daniel## Portillo": el modelo
+        # lo citaba como "Daniel Portillo", la cita no coincidía y el contrato descartaba a la
+        # persona. Medido en firmas caras que devolvían cero (1058, 808, 723).
+        self._heading_marked = False
 
     def _suppressed(self) -> bool:
         return bool(self._supp) and self._supp[-1]
@@ -140,6 +145,7 @@ class _Pruner(HTMLParser):
             self._drop -= 1
         if tag in HEADING_TAGS:
             self._in_heading = False
+            self._heading_marked = False
             self.parts.append(LINE_BREAK)    # the heading stays with the block it introduces
         if tag in INLINE_TAGS:
             self.parts.append(" ")           # keep "Grace Kim<small>Principal</small>" readable
@@ -196,8 +202,9 @@ class _Pruner(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._drop:
             return
-        if self._in_heading and data.strip():
+        if self._in_heading and data.strip() and not self._heading_marked:
             self.parts.append(HEADING_MARK)
+            self._heading_marked = True
         if self._cell is not None:
             self._cell.append(data)
             return
