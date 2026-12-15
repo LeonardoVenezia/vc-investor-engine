@@ -18,3 +18,13 @@ def test_heading_mark_resets_between_headings():
     html = '<h2>Equipo</h2><p>texto</p><h2>Contacto</h2><p>más texto</p>'
     text = prune_html(html, base_url="https://example.test/")
     assert text.count("##") == 2
+
+
+def test_evidence_matches_when_html_glued_two_words():
+    """La página trae "DanielPortillo"; la cita del modelo dice "Daniel Portillo". Debe contar."""
+    from vc_engine.extract import keep_evidenced
+    page = "## Team\n## DanielPortillo\nCOFOUNDER\n"
+    team = [{"name": "Daniel Portillo", "role": "Cofounder",
+             "evidence": "Daniel Portillo COFOUNDER"}]
+    kept, stats = keep_evidenced(team, [page])
+    assert len(kept) == 1 and stats["dropped_unverifiable"] == 0

@@ -97,6 +97,13 @@ def keep_evidenced(team: list, page_texts: list[str]) -> tuple[list, dict]:
             continue
         page = next((t for t in page_texts if ev in t), None)
         if page is None:
+            # El HTML pega palabras que el modelo separa con un espacio ("DanielPortillo" en la
+            # página, "Daniel Portillo" en la cita). Comparar sin espacios no afloja la
+            # verificación: sigue exigiendo que la cita exista en la página.
+            squashed = re.sub(r"\s+", "", ev)
+            page = next((t for t in page_texts if squashed and squashed in re.sub(r"\s+", "", t)),
+                        None)
+        if page is None:
             stats["dropped_unverifiable"] += 1
             continue
         nev = _norm_ev(ev)
