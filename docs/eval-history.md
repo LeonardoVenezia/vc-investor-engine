@@ -237,3 +237,9 @@ bajo la que cae su cita.
    ningún conjunto etiquetado sin leer entre las capturas guardadas (`eval9-real` tiene 63 firmas
    pero cero personas aceptadas, así que sólo sirve como control de sobre-extracción). Sin permiso
    para capturar páginas nuevas, el arreglo queda como candidato sin validar.
+
+**Decisión (15 dic, tarde):** el arreglo "un cargo nunca es encabezado de sección" queda como
+**candidato y no se aplica**. No se modifica el extractor por esto ni se abre una recolección
+aparte para medirlo. En la próxima recolección real se separa antes un conjunto con ejemplos
+positivos y negativos. La auditoría por secciones se reporta como control de esa clase de error en
+esas páginas, **no** como tasa general de atribución indebida.
