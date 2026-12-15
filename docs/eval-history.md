@@ -213,3 +213,27 @@ revisor aceptó y no contra un inventario exhaustivo, y la mejora en cargos incl
 cargo correcto aparece porque antes no aparecía ninguna persona. Sigue sin medirse la tasa de
 personas de portafolio atribuidas al equipo: el conjunto no tiene etiquetas de ese tipo, sólo se
 comprobó que no aumentó (`attr_other_leaked` 0 antes y después).
+
+## 2026-12-15 (tarde) — auditoría de atribución indebida sobre capturas guardadas
+
+Sin recolección y sin leer ningún conjunto nuevo: se corrió el extractor actual sobre las 172
+capturas guardadas de la revisión manual y se clasificó, para cada persona producida, la sección
+bajo la que cae su cita.
+
+1. Con encabezados estrictos (sólo una línea que es exactamente el nombre de la sección, o un
+   encabezado markdown): 23 de 172 páginas tienen una sección de portafolio, consejo, asesores,
+   prensa o blog. De 1.698 personas producidas, **1** cae bajo una de esas secciones y no es una
+   persona ("Read More" bajo un encabezado de blog). O sea: en estas páginas el extractor no arrastra
+   fundadores de portafolio ni miembros de consejo al equipo.
+2. Con el clasificador de secciones del propio extractor (`sections.heading_kind`), el mismo conteo
+   daba 107 de 1.698. La diferencia es un defecto de medición: `heading_kind` acepta como encabezado
+   cualquier línea corta que contenga la palabra, así que un cargo como "Portfolio Manager" o
+   "Senior Advisor" se lee como sección. Cualquier auditoría que use ese clasificador sobre-cuenta.
+3. Ese mismo defecto es un problema de recall, no sólo de medición: 18 de 172 páginas tienen al
+   menos un cargo que `heading_kind` toma por encabezado y que deja la página en estado de
+   no-equipo, con lo que se pierde todo lo que viene después. Casos: 3093 "Co-CEO and Board Member",
+   3277 "Portfolio Manager", 3078/3278 "Head of Portfolio Talent", 3167 "Asset Managers and Advisors".
+4. Arreglo propuesto: un cargo nunca puede ser encabezado de sección. **No aplicado**: no queda
+   ningún conjunto etiquetado sin leer entre las capturas guardadas (`eval9-real` tiene 63 firmas
+   pero cero personas aceptadas, así que sólo sirve como control de sobre-extracción). Sin permiso
+   para capturar páginas nuevas, el arreglo queda como candidato sin validar.
