@@ -160,3 +160,27 @@ camino heurístico presentes en el texto que recibe el modelo: firma 229 de 0/78
 Causas: script/style filtrándose dentro de bloques en búfer y celdas; selección de página puntuando
 el dominio en vez del path; y corte ciego a 60.000 caracteres. `PRUNE_VERSION` = 3.
 Sin medición nueva de precisión ni recall: eso requiere un conjunto reservado nuevo.
+
+## 2026-12-15 — eval7-real (páginas reales guardadas + etiquetas humanas)
+
+Hasta hoy eval7 estaba vacío porque no había texto real guardado. Ya hay: las capturas pruned que
+leyó la revisión manual de 190 firmas quedaron en el repo privado como `2026-12-14/eval7-real/`
+(`pages/<firm_id>.txt` + `labels.json` con 70 firmas y 1.172 personas aceptadas por lectura humana),
+con su propio README. Se armó **antes** de esta lectura y no se tocó el extractor en esta sesión.
+
+Única lectura (sin cambios de código, mismo texto para humano y extractor):
+
+- nombres: precisión 69 %, recall 39 % (tp 461, fp 206, fn 711).
+- de los 206 sobrantes, 22 no son nombres de persona (nombre de la firma, "secret link", cadenas
+  tipo "…Title…Team…View Profile") y 184 son personas reales fuera del alcance etiquetado
+  (asesores, comités, liderazgo duplicado que el revisor excluyó). La precisión contra estas
+  etiquetas **subestima** la aceptabilidad: mide acuerdo de alcance, no sólo errores.
+- cargos: 394 correctos y 43 que no coinciden entre los 437 nombres que además tenían cargo.
+- emails: **no medido**; las etiquetas no tienen emails, así que los 12 producidos quedan sin juzgar.
+- 32 de 70 firmas con recall menor a 20 %: los fallos se concentran en páginas con el nombre en
+  encabezado (`## Nombre`) y en tarjetas con nombre y cargo pegados sin separador.
+
+**eval7-real queda quemado**: la primera lectura ya está hecha. Para medir una mejora hay que
+reservar otro conjunto de páginas reales antes de tocar `heuristic_extract.py`. Lo que este número
+no dice: son 70 páginas de un solo tipo de fuente (sitios de fondos), y el recall se mide contra lo
+que un revisor aceptó, no contra un inventario exhaustivo de cada página.
