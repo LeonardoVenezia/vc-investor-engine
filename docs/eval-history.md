@@ -184,3 +184,32 @@ con su propio README. Se armó **antes** de esta lectura y no se tocó el extrac
 reservar otro conjunto de páginas reales antes de tocar `heuristic_extract.py`. Lo que este número
 no dice: son 70 páginas de un solo tipo de fuente (sitios de fondos), y el recall se mide contra lo
 que un revisor aceptó, no contra un inventario exhaustivo de cada página.
+
+## 2026-12-15 — eval8-real: conjunto reservado y primera lectura con cambio de código
+
+Antes de tocar `heuristic_extract.py` se reservó `2026-12-14/eval8-real/` en el repo privado:
+39 firmas y 553 personas etiquetadas, disjuntas de las 70 de eval7-real (cero firmas en común).
+La reserva se comiteó (`3bdc113`) antes de cualquier edición del extractor.
+
+Cambio probado (reglas estructurales, sin excepciones por sitio): título y nombre en bloques
+separados se emparejan cuando el nombre va en encabezado de una línea y el bloque siguiente abre
+con el cargo, y al revés; una tarjeta de persona reabre la sección de equipo salvo que la sección
+sea de consejo, prensa o portafolio; se limpian etiquetas de interfaz pegadas al cargo
+("View Profile", "Read more", "Learn more", "Bio"). Además la cita de una tarjeta de dos líneas
+queda como la línea del nombre y el cargo pasa a `role_evidence`, para que la cita siga siendo
+un fragmento contiguo de la página.
+
+| conjunto | nombres precisión | nombres recall | cargos ok / mal | citas verificadas | atribución a otras empresas |
+| --- | --- | --- | --- | --- | --- |
+| eval8-real antes | 69 % (204 tp / 93 fp / 349 fn) | 37 % | 177 / 23 | 280 de 347 | 0 |
+| eval8-real después | 73 % (272 tp / 100 fp / 281 fn) | 49 % | 251 / 17 | 422 de 422 | 0 |
+
+eval7-real, sólo diagnóstico (ya quemado): recall 39 % → 48 %, precisión 69 % → 67 %,
+cargos 394 → 493, citas 841 de 841. Los 99 tests del repo pasan (uno no se puede cargar por
+`pytest` ausente en este entorno, no por el cambio).
+
+Lo que este número no dice: son 39 páginas de sitios de fondos, el recall se mide contra lo que un
+revisor aceptó y no contra un inventario exhaustivo, y la mejora en cargos incluye casos donde el
+cargo correcto aparece porque antes no aparecía ninguna persona. Sigue sin medirse la tasa de
+personas de portafolio atribuidas al equipo: el conjunto no tiene etiquetas de ese tipo, sólo se
+comprobó que no aumentó (`attr_other_leaked` 0 antes y después).

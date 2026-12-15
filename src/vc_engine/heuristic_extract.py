@@ -134,6 +134,17 @@ def _role_ok(s: str) -> bool:
     return _role_ok_simple(s)
 
 
+def _role_phrase(s: str) -> bool:
+    """A title written as a list: "Co-founder, Chairman", "Partner, CFO & CCO".
+
+    Each comma-separated part has to be a title on its own. Without this, a role line like
+    "Co-founder, Chairman" is name-shaped ("Word, Word") and a heading over it is read as
+    somebody else's section instead of a person's card.
+    """
+    parts = [x.strip() for x in (s or "").split(",") if x.strip()]
+    return len(parts) >= 2 and all(_role_words(x) for x in parts)
+
+
 def _role_words(s: str) -> bool:
     """A role phrase, judged on its words alone: "Chief of Staff" is a title even though "Chief"
     on its own usually introduces somebody else's title at another company."""
@@ -243,7 +254,7 @@ def _merge_name_role_blocks(blocks: list[list[str]]) -> list[list[str]]:
         if len(b) == 1 and i + 1 < len(blocks) and len(blocks[i + 1]) == 1:
             head, _ = strip_mark(b[0])
             nxt, _ = strip_mark(blocks[i + 1][0])
-            if (_name_ok(head) and _role_ok(nxt) and not _name_ok(nxt)
+            if (_name_ok(head) and (_role_phrase(nxt) or (_role_ok(nxt) and not _name_ok(nxt)))
                     and " | " not in nxt and not _firm_shaped(head)):
                 # the block under the role says where the person works: an external expert, not
                 # our fund's team. Abstain instead of attributing them to the fund.
@@ -256,10 +267,37 @@ def _merge_name_role_blocks(blocks: list[list[str]]) -> list[list[str]]:
                 i += 2
                 continue
             # the mirror case: the role comes first and the person's name block is below it
-            if (_role_ok(head) and not _name_ok(head) and _name_ok(nxt)
-                    and not _role_ok(nxt) and " | " not in nxt):
+            if ((_role_ok(head) or _role_phrase(head)) and not _name_ok(head) and _name_ok(nxt)
+                    and not _role_ok(nxt) and not _role_phrase(nxt) and " | " not in nxt):
                 out.append([b[0], blocks[i + 1][0]])
                 i += 2
+                continue
+        # A heading over a card: the name is its own one-line block and the block under it
+        # opens with the title and then the biography ("## Arjun Sethi" / "Co-founder,
+        # Chairman" / "Arjun is ..."). Only the first line of the next block is the title;
+        # the rest stays its own block so the biography is never read as a person.
+        if len(b) == 1 and i + 1 < len(blocks) and blocks[i + 1]:
+            head, _ = strip_mark(b[0])
+            first, _ = strip_mark(blocks[i + 1][0])
+            if (_name_ok(head) and (_role_phrase(first) or (_role_ok(first) and not _name_ok(first)))
+                    and not _firm_shaped(head) and " | " not in first):
+                out.append([b[0], blocks[i + 1][0]])
+                rest = blocks[i + 1][1:]
+                if rest:
+                    blocks[i + 1] = rest
+                else:
+                    i += 1
+                i += 1
+                continue
+            if ((_role_ok(head) or _role_phrase(head)) and not _name_ok(head)
+                    and _name_ok(first) and not _role_ok(first) and " | " not in first):
+                out.append([b[0], blocks[i + 1][0]])
+                rest = blocks[i + 1][1:]
+                if rest:
+                    blocks[i + 1] = rest
+                else:
+                    i += 1
+                i += 1
                 continue
         out.append(b)
         i += 1
@@ -369,8 +407,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             nxt = re.sub(r"\s*<[^>]+>\s*$", "", nxt)
             # "## Sofia Duarte" followed by her title is a person; "## Acme Robotics" followed
             # by "Maria Lopez, CEO" is another company's section, not our team
-            role_over_name = _role_ok(plain) and _name_ok(nxt) and not _role_ok(nxt)
-            if not ((_name_ok(plain) and _role_ok(nxt) and not _name_ok(nxt)) or role_over_name):
+            role_over_name = (_role_ok(plain) or _role_phrase(plain)) and _name_ok(nxt) and not _role_ok(nxt)
+            if not ((_name_ok(plain) and (_role_phrase(nxt) or (_role_ok(nxt) and not _name_ok(nxt)))) or role_over_name):
                 continue
         if i in blocked:
             continue
@@ -382,6 +420,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         # "LinkedInAshok RampalliChief of Staff / Analyst": a site label glued in front, and the
         # role glued to the name at a lower-to-upper case boundary
         glued = re.sub(r"^(?:LinkedIn|Linkedin|Linkedin:|LinkedIn:)\s*", "", plain)
+        # a card's UI label in front of the text: "View Profile→Avichal GargGeneral Partner"
+        glued = re.sub(r"^(?:View Profile|Read more|Read bio|Read Bio|Learn more|Bio)\s*[\u2192>\-\u2013\u2014]?\s*", "", glued, flags=re.I)
         for m in re.finditer(r"(?<=[a-z])(?=[A-Z])", glued):
             nm, rl = glued[: m.start()].strip(), glued[m.start():].strip()
             if _name_ok(nm) and _role_ok(rl) and not _name_ok(rl) and len(rl.split()) <= 5:
@@ -544,6 +584,14 @@ def extract(text: str) -> dict:
                 and _section_label(head_text)):
             # a section label that the pruner did not mark ("TEAM MEMBERS") still opens a section
             section = heading_kind(head_text)
+        if (is_head and len(block) > 1 and section in ("", SUB_SECTION)
+                and _name_ok(head_text) and not _firm_shaped(head_text)):
+            # "## Arjun Sethi" over "Co-founder, Chairman": a person's card reopens the team
+            # even after a heading that had ended it. Only from the neutral or sub-section
+            # state: a board, press or portfolio section is never reopened by a card.
+            second, _ = strip_mark(block[1])
+            if _role_phrase(second) or (_role_ok(second) and not _name_ok(second)):
+                section = "team"
         if is_head and not _decoration(head_text):
             kind = heading_kind(head_text)
             if kind:
@@ -580,6 +628,17 @@ def extract(text: str) -> dict:
         t, e = _extract_block(block, section)
         team += t
         emails += e
+    # a card is often a name block over a title block, so the quote joins two lines that sit
+    # apart in the page. The contract is a quote the page contains, so when the joined form is
+    # not contiguous the quote becomes the name line and the title line moves to role_evidence.
+    for p in team:
+        ev = p.get("evidence") or ""
+        if "\n" in ev and ev not in text:
+            parts = [x for x in ev.split("\n") if x.strip()]
+            if parts:
+                p["evidence"] = parts[0]
+                if len(parts) > 1 and not p.get("role_evidence"):
+                    p["role_evidence"] = parts[1]
     # a quote may join two lines that sit in different blocks, so it is verified line by line
     team = [p for p in team
             if all(part.strip() in text for part in (p.get("evidence") or "").split("\n") if part.strip())]
