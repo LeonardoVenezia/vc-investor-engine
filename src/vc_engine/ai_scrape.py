@@ -162,12 +162,11 @@ def _is_team_url(u: str) -> bool:
                for sg in _seg_words(urlparse(u).path))
 
 
-def _one_firm(key: str, url: str) -> dict | None:
-    """Fetch one page and extract it. Runs in a thread so a slow host can be abandoned."""
+def _select_page(url: str):
+    """Choose and fetch the single page sent to the extractor."""
     res = fetch_ladder(url)
     if not res.ok or len(res.pruned_text) < 200:
-        return {"status": "fetch_failed", "error": (res.error or "short text"),
-                "at": datetime.now(timezone.utc).isoformat()}
+        return None, res.error or "short text"
     # Elegir la página ANTES de extraer: si la pedida no es de equipo y la portada enlaza una,
     # se extrae esa. Misma cantidad de llamadas al modelo, cero tokens extra, y evita el 68% de
     # vacías que dejan las portadas. Medido: el orden de enlaces acierta 20 de 25 (80%).
@@ -180,49 +179,24 @@ def _one_firm(key: str, url: str) -> dict | None:
             if res_team.ok and len(res_team.pruned_text) >= 200:
                 page_url, page_text = ranked[0], res_team.pruned_text
                 res = res_team
+    return (page_url, page_text), None
+
+
+def _one_firm(key: str, url: str) -> dict | None:
+    selected, error = _select_page(url)
+    if selected is None:
+        return {"status":"fetch_failed", "error":error, "at":datetime.now(timezone.utc).isoformat()}
+    page_url, page_text = selected
     log: list[dict] = []
     data = ex.extract_page(key, page_url, page_text, log) or {}
     team, stats = ex.keep_evidenced(data.get("team") or [], [page_text])
-    # La portada de medio sitio no tiene al equipo, pero sí el enlace a la página donde está.
-    # Si la página no dio gente, se sigue ese enlace una sola vez, del mismo dominio.
-    second_url = ""
-    # Una sola segunda página, y sólo si la primera no dio NINGUNA persona: si dio aunque sea una,
-    # no se dispara. Cada disparo cuesta 4.700 a 11.600 tokens, contra 2.315 sin disparo.
-    if not team:
-        host = urlparse(url).netloc.lower()
-        # se rankea sobre TODOS los enlaces del texto: con los primeros 10 en orden de aparición,
-        # /team/ de team8.vc quedaba afuera y se seguía /fintech/
-        ranked = _rank_team_links(ex.find_subpage_links(res.pruned_text, limit=1000), host, url)
-        if ranked and _link_score(ranked[0]) > 0:
-            candidates = [ranked[0]]                 # el mejor enlace del texto
-        else:
-            # la portada no enlaza su propia página de equipo (team8.vc no lo hace): se prueba
-            # una sola ruta convencional, nunca dos intentos
-            candidates = [f"https://{host}/team"]
-        for link in candidates[:1]:
-            if urlparse(link).netloc.lower() != host or link.rstrip("/") == url.rstrip("/"):
-                continue
-            res2 = fetch_ladder(link)
-            if not res2.ok or len(res2.pruned_text) < 200:
-                continue
-            log2: list[dict] = []
-            data2 = ex.extract_page(key, link, res2.pruned_text, log2) or {}
-            team2, stats2 = ex.keep_evidenced(data2.get("team") or [], [res2.pruned_text])
-            log += log2
-            for k, v in stats2.items():
-                stats[k] = stats.get(k, 0) + v
-            if team2:
-                team = _merge_team(team, team2)
-                second_url = link
-                res = res2
-                break
     return {"status": "done", "firm_name": data.get("firm_name"), "team": team,
             "page_url": page_url if page_url != url else "",
-            "second_page": second_url,
+            "second_page": "",
             "emails": data.get("emails") or [], "stats": stats,
-            "pruned_chars": len(res.pruned_text),
+            "pruned_chars": len(page_text),
             "text_chars": max((e.get("text_chars") or 0) for e in log) if log else 0,
-            "_pruned_text": res.pruned_text,
+            "_pruned_text": page_text,
             "prompt_tokens": sum(e.get("prompt_tokens") or 0 for e in log),
             "completion_tokens": sum(e.get("completion_tokens") or 0 for e in log),
             "at": datetime.now(timezone.utc).isoformat()}

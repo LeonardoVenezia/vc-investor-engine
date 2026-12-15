@@ -104,3 +104,13 @@ def test_extracts_the_team_page_when_the_requested_one_is_a_home(monkeypatch):
     assert seen == ["https://firma.test/team"]
     assert rec["page_url"] == "https://firma.test/team"
     assert rec["second_page"] == ""
+
+
+def test_empty_extraction_never_starts_second_pass(monkeypatch):
+    fetches, extracts = [], []
+    monkeypatch.setattr(ai, 'fetch_ladder', lambda u: (fetches.append(u), _Res(True, TEAM))[1])
+    monkeypatch.setattr(ai.ex, 'extract_page', lambda k,u,t,l: (extracts.append(u), {'team':[]})[1])
+    url = 'https://firma.test/team'
+    rec = ai._one_firm('mock', url)
+    assert not rec['team'] and not rec['second_page']
+    assert fetches == extracts == [url]
