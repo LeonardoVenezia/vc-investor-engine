@@ -53,10 +53,20 @@ def model(fid, row, folder, key):
         f.flush()
         os.fsync(f.fileno())
     try:
-        with urlopen(req, timeout=88) as resp:
+        with urlopen(req, timeout=100) as resp:
             payload = json.loads(resp.read())
     except HTTPError as err:
-        save(result, {**base,'status':'provider_http_error','http_status':err.code})
+        allowed = {'rate_limit_exceeded','model_rejected_request','insufficient_credits','model_overloaded'}
+        code = None
+        try:
+            error = json.loads(err.read(8192)).get('error', {})
+            if error.get('code') in allowed:
+                code = error['code']
+        except (ValueError, TypeError, AttributeError, OSError):
+            pass
+        retry = err.headers.get('Retry-After')
+        save(result, {**base,'status':'provider_http_error','http_status':err.code,
+                      'error_code':code,'retry_after_seconds':int(retry) if retry and retry.isascii() and retry.isdecimal() and len(retry)<10 else None})
         return
     except Exception as err:
         save(result, {**base,'status':'provider_usage_unknown','error_type':type(err).__name__})
@@ -110,6 +120,7 @@ def main():
             except subprocess.TimeoutExpired:
                 save(a.work/f"{r['firm_id']}.page.json",{'selected':None,'error':'source preparation exceeded 45 seconds; no model request'})
     else:
+        if a.limit != 1: p.error('run requires --limit 1')
         if not a.key: p.error('--key required for run')
         key=a.key.read_text().strip(); assert key
         batch=[r for r in pending if (a.work/f"{r['firm_id']}.page.json").exists()][:a.limit]
