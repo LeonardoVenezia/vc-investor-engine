@@ -265,3 +265,29 @@ de código desde GitHub y verificó que lo comiteado el 15 dic está entero (`96
    sección de equipo, así que el último asesor entra. Queda como candidato de arreglo, sin aplicar.
 
 Sin recolección, sin credenciales y sin llamadas al modelo.
+
+## 2026-12-16 (continuación) — reproducibilidad, páginas sin salida y sesgo del banco
+
+Se recuperó el acceso al repo privado y se volvió a medir con el código comiteado. Los números
+registrados ayer se reproducen exactos: eval7-real 560 tp / 281 fp / 612 fn, evidencia 841/841;
+eval8-real 272 / 100 / 281, evidencia 422/422, 0 fugas.
+
+1. **Páginas donde el extractor no devuelve a nadie y el revisor sí encontró personas: 20 de 109**
+   (11 de 70 en eval7-real, 9 de 39 en eval8-real). Al separarlas por una causa comprobable:
+   - 8 páginas: **ninguno** de los nombres etiquetados aparece en el texto de la captura (Frazier 72,
+     Fifth Era 29, Claritas 15, Soma 12, Section Partners 11, Plus Capital 10, Search Fund
+     Accelerator 8, Quartus 5). No es un fallo del extractor: la captura es una página y las
+     etiquetas cubren a toda la firma.
+   - 2 páginas: aparece sólo una parte de los nombres (HighPost 2 de 21, 1Sharpe 1 de 5).
+   - 10 páginas: aparecen **todos** los nombres en la captura y el extractor no devolvió ninguna
+     persona (Quona 25, Variant 13, Ion Pacific 30, King River 21, Monarch 5, Ospraie 11,
+     Independent Access 5, Summit Peak 5, Acción 11, Blue Diamond 3). Esto sí es fallo del
+     extractor, unas 130 personas en total, y es donde está el recall perdido más barato de recuperar.
+
+2. **El banco subestima el recall** porque las etiquetas cubren a toda la firma y la captura es una
+   sola página. Restringiendo el recall a los nombres que sí están en el texto:
+   eval7-real 48 % → **60 %** (fn 612 → 370); eval8-real 49 % → **56 %** (fn 281 → 215).
+   La precisión no cambia (67 % y 73 %). El número honesto de recall es el restringido; el otro mide
+   además "la captura no traía esa parte del sitio".
+
+Sin recolección, sin llamadas al modelo y sin cambios de código.
