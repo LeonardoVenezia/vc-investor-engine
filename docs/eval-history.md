@@ -243,3 +243,25 @@ bajo la que cae su cita.
 aparte para medirlo. En la próxima recolección real se separa antes un conjunto con ejemplos
 positivos y negativos. La auditoría por secciones se reporta como control de esa clase de error en
 esas páginas, **no** como tasa general de atribución indebida.
+
+## 2026-12-16 (mañana) — verificación en un clon limpio, sin recolección
+
+El entorno local se rehizo y se perdió el clon de trabajo, así que esta sesión clonó el repo público
+de código desde GitHub y verificó que lo comiteado el 15 dic está entero (`964cfed`).
+
+1. Tests: 99 casos, todos pasan; el único error es `test_resume_stream`, que importa `pytest` y este
+   entorno no lo tiene. No es un fallo del código.
+2. Bench sintético completo con el código actual: dev 100 %/100 %, eval 100 %/100 %, eval2 100 %/88 %,
+   eval3 100 %/100 %, eval4 100 %/100 %, eval5 93 %/100 %, eval6 94 %/100 %, eval7 85 %/73 %,
+   eval8 91 %/93 %, eval9 84 %/63 %.
+3. eval9 se había leído el 13 dic con el extractor anterior: 81 % de precisión, 46 % de recall
+   (35 tp, 8 fp, 41 fn), cargos 32/34, evidencia 34/44, 1 fuga de atribución. Hoy, con el cambio del
+   15 dic y las mismas etiquetas: 84 % / 63 % (48 tp, 9 fp, 28 fn), cargos 45/47, evidencia 58/58,
+   1 fuga. O sea que el cambio también mejora el conjunto sintético reservado, no sólo eval8-real.
+4. La fuga de atribución de eval9 (Tin Men, `1487.txt`) **es anterior al cambio** y sigue siendo la
+   única en cualquier conjunto etiquetado. Causa medida: los asesores están bajo encabezados de
+   categoría ("Operations", "Finance Lead", "Academia") y la palabra "Advisors" aparece sólo en
+   prosa, no como encabezado; el par "categoría + nombre" se lee como cargo + persona y reabre la
+   sección de equipo, así que el último asesor entra. Queda como candidato de arreglo, sin aplicar.
+
+Sin recolección, sin credenciales y sin llamadas al modelo.
