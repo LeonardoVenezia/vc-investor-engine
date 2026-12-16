@@ -291,3 +291,32 @@ eval8-real 272 / 100 / 281, evidencia 422/422, 0 fugas.
    además "la captura no traía esa parte del sitio".
 
 Sin recolección, sin llamadas al modelo y sin cambios de código.
+
+## 2026-12-16 (tarde) — las 10 páginas de fallo total, diagnóstico y candidato medido
+
+Se diagnosticaron las 10 páginas donde el extractor no devuelve a nadie y todos los nombres
+etiquetados están en la captura (129 personas). Por forma de la página:
+
+| forma | páginas | personas | ejemplo |
+| --- | --- | --- | --- |
+| varias personas pegadas en una misma línea, cada una cerrada por un enlace | 2991, 3113, 3304 | 59 | "Monica Brand Engel MANAGING PARTNER <url> Jonathan Whittler…" |
+| líneas alternadas cargo / "## Nombre" dentro de un mismo bloque | 3258 | 30 | Ion Pacific |
+| "## Nombre <url>" con el cargo en el bloque siguiente | 3308, 3108, 3129, 3185 | 26 | Monarch, Independent Access, Summit Peak, Acción |
+| "## Nombre" y sólo biografía, sin cargo | 3107 | 11 | Ospraie |
+| sin roster reconocible en la captura pese a que los nombres están | 3238 | 3 | Blue Diamond |
+
+Prototipo de tres normalizaciones estructurales (sin reglas por sitio): un enlace cierra un
+elemento de lista, un encabezado abre bloque, y se quitan etiquetas de interfaz ("Read bio →",
+"View Profile", "Learn more").
+
+- Sobre las 10 páginas: salida 0 → 45 personas, 34 de ellas etiquetadas, 9 de más. Resuelve 5 de las
+  10 páginas (2991, 3113, 3258, 3108, 3129) y no toca las otras 5.
+- Global sobre los conjuntos ya quemados, mismo código:
+  - eval7-real: precisión 67 % → 68 %, recall 48 % → 52 % (tp 560 → 606, fp 281 → 286), evidencia 894/894.
+  - eval8-real: precisión 73 % → 74 %, recall 49 % → 50 % (tp 272 → 278, fp 100 → 100), evidencia 428/428.
+  - Fugas de atribución: 0 antes y 0 después en los dos conjuntos.
+
+**Queda como candidato, no aplicado.** Los dos conjuntos están quemados, así que esto mide potencial
+sobre páginas ya vistas, no una mejora validada; para aplicarlo hace falta un conjunto reservado, y
+hoy no queda ninguno etiquetado sin leer. Las 5 páginas que la normalización no toca necesitan otro
+diagnóstico (nombre con cargo en el bloque siguiente y sólo bio son las dos formas dominantes).
