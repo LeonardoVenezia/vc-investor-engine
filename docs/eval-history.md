@@ -544,3 +544,23 @@ correcto y no cuesta nada.
 El error del vocabulario tiene una causa concreta: `Chief of Staff` se lee como "chief … of \<otra
 empresa\>" y la heurística de cargo externo lo descarta. Es un falso negativo del vocabulario, no un
 caso de página rara.
+
+## 2026-12-17 (séptima pasada) — títulos del vocabulario con la guarda de asesores
+
+Los ocho títulos que el vocabulario rechazaba se aceptan ahora **sólo al emparejar un nombre con el
+cargo que tiene al lado** (`_role_ok_pair`), nunca al leer una tabla o una línea suelta. Así no
+alcanzan a las tablas de asesores.
+
+| medición | antes | después |
+| --- | --- | --- |
+| páginas nuevas (8, 47 personas) | 60 % / 81 % (38/25/9) | 61 % / 83 % (39/25/8) |
+| tabla de asesores de Scout Ventures (fp) | 1 | 1 |
+| sintético eval7 | 83 % / 74 % (233/47) | 83 % / 74 % (233/47) |
+| sintético eval9 | 77 % / 63 % | 77 % / 63 % |
+
+Comparación con la versión sin guarda, que se había revertido: daba +1 acierto en páginas nuevas pero
+**+3 falsos positivos en la tabla de asesores de Scout**. Con la guarda, el acierto se mantiene y los
+falsos positivos no aparecen.
+
+Filas sin cargo: 23 de 63 → 24 de 64 en páginas nuevas (37 %). Quedan 8 faltantes: Wilbe 2, Lumia 2,
+Run 2, Avalon 1, Penny Jar 1.

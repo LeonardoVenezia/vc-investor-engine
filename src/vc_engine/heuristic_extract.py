@@ -151,6 +151,22 @@ def _role_words(s: str) -> bool:
     return bool(ROLE_RE.search(_norm(s or ""))) and len((s or "").split()) <= 6
 
 
+# Titulos genericos que la heuristica de "cargo de otra empresa" rechaza por error: "Chief of
+# Staff" se lee como "chief ... of <otra empresa>" y "Special Advisor" ni siquiera esta en la lista.
+# Se aceptan solo al emparejar un nombre con el cargo que tiene al lado, nunca al leer una tabla.
+KNOWN_TITLES = {"chief of staff", "special advisor", "special adviser", "senior advisor",
+                "senior adviser", "legal counsel", "general counsel", "executive assistant",
+                "marketing", "financial accountant", "office & communications coordinator",
+                "platform", "counsel", "bookkeeper"}
+
+
+def _role_ok_pair(s: str) -> bool:
+    """A title that pairs with the name next to it, including the titles the vocabulary misses."""
+    if _role_ok(s) or _role_phrase(s):
+        return True
+    return " ".join(_norm(s or "").split()) in KNOWN_TITLES
+
+
 def _role_ok_simple(s: str) -> bool:
     s = s or ""
     if _external(s):                     # role of somebody at another company
@@ -473,8 +489,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                     break
             # "## Sofia Duarte" followed by her title is a person; "## Acme Robotics" followed
             # by "Maria Lopez, CEO" is another company's section, not our team
-            role_over_name = (_role_ok(plain) or _role_phrase(plain)) and _name_ok(nxt) and not _role_ok(nxt)
-            if not ((_name_ok(plain) and (_role_phrase(nxt) or (_role_ok(nxt) and not _name_ok(nxt)))) or role_over_name):
+            role_over_name = _role_ok_pair(plain) and _name_ok(nxt) and not _role_ok_pair(nxt)
+            if not ((_name_ok(plain) and _role_ok_pair(nxt) and not _name_ok(nxt)) or role_over_name):
                 continue
         if i in blocked:
             continue
@@ -589,7 +605,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         else:
             if _name_ok(plain) and i + 1 < len(lines):
                 nxt = re.sub(r"\s*<[^>]+>\s*$", "", strip_mark(lines[i + 1])[0])
-                if _role_ok(nxt) and not _name_ok(nxt):
+                if _role_ok_pair(nxt) and not _name_ok(nxt):
                     if _portfolio_quote(lines, i + 1, nxt):
                         continue
                     consumed.add(i + 1)   # this role line is taken; do not read it as a header
