@@ -422,3 +422,30 @@ Costos declarados: un falso positivo nuevo en reserved2 (una página), un punto 
 eval7 sintético (viene de la regla de la frase-encabezado del PR #1). La precisión de reserved3 sigue
 siendo 25 % porque esa página (Penny Jar, "The Collective") lista operadores de otras empresas con su
 propia empresa; la regla de sección no alcanza a separarlos.
+
+## 2026-12-17 (cierre) — línea base por causa sobre los conjuntos nuevos
+
+Conjuntos: `reserved3-real` (3 páginas, 17 personas) + `reserved4-real` (5 páginas, 30 personas).
+Total 8 páginas, 47 personas, todas etiquetadas leyendo la página antes de cualquier cambio.
+
+Extractor actual (main, `934ebb6`): precisión 46 %, recall 55 % (26 tp, 31 fp, 21 fn).
+
+**Los 21 faltantes por causa:**
+
+| causa | personas | páginas |
+| --- | --- | --- |
+| el cargo aparece sólo dentro de la biografía | 17 | Avalon (6), Entrada (7), y 4 sueltas |
+| nombre y cargo en bloques que la regla no empareja | 4 | Wilbe (2), Lumia (2) |
+
+**Los 31 sobrantes por página:** Penny Jar 25, Lumia 2, y 1 en cada una de Scout, Avalon, Wilbe y
+Entrada (estos últimos son el nombre de la firma o un título de sección leído como persona:
+`scout ventures`, `avalon ventures`, `who we are`).
+
+Penny Jar, `The Collective`: cada entrada imprime **tres** líneas —nombre, cargo y la empresa donde
+trabaja esa persona (`Adam Carr` / `Chief Revenue Officer` / `Apollo.io`)—, mientras que el equipo del
+fondo imprime dos (nombre y cargo). Lo que habría que mirar para separarlos es la línea siguiente al
+cargo: si es una organización y no un cargo, la persona pertenece a esa empresa. No implementado.
+
+La causa más barata de atacar primero es la del cargo sólo en la biografía: aceptar el nombre bajo una
+sección de equipo aunque no tenga cargo al lado recuperaría hasta 17 de los 21 faltantes, con el cargo
+vacío declarado. Tampoco implementado todavía.
