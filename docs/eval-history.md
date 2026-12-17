@@ -505,3 +505,15 @@ reservado del 16 igual (57 de 157). Cada fila nueva lleva `role: None` y `role_m
 hereda el cargo de la fila anterior.
 
 Costo declarado: 6 falsos positivos nuevos en el sintético eval7 (de 41 a 47).
+
+### Lo que significa el 37 % de filas sin cargo (leer antes de usar el CSV)
+
+En las páginas nuevas, 23 de 63 filas (37 %) quedan con el cargo vacío. **Ese es el precio de no
+adivinar**: la página no imprime el cargo junto al nombre y la biografía no lo dice de forma
+explícita, así que la fila queda con `role: None` y `role_missing: True` en vez de heredar el cargo de
+la fila de arriba o inventarlo.
+
+Consecuencia para quien use el CSV: **si filtra por cargo, esas filas no aparecen**. Un filtro
+`role != ""` deja afuera a más de un tercio de las filas de las páginas nuevas. Si el filtro es por
+firma o por nombre, sí aparecen. Quien arme un informe contando "personas con cargo" tiene que decir
+que ese total excluye las filas sin cargo, o contarlas aparte.
