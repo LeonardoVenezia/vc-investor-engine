@@ -341,6 +341,29 @@ ROLE_START = re.compile(
 ROLE_INLINE = re.compile(ROLE_START.pattern.replace(r"\b(?:", "(?:", 1), ROLE_START.flags)
 
 
+TESTIMONIAL_ROLE = re.compile(r"^(?:ceo|cto|coo|cfo|founder|co-?founders?|founder & ceo|ceo & founder|"
+                              r"co-?founder & ceo|ceo & co-?founder)$", re.I)
+FIRST_PERSON = re.compile(r"\b(?:i|we|our|my|us)\b", re.I)
+
+
+def _portfolio_quote(lines: list[str], i: int, role: str) -> bool:
+    """A portfolio founder's testimonial, not the fund's team.
+
+    The page prints the founder with their own company title and then their quote: a long
+    paragraph in the first person, or one about the fund backing them. Fund staff never look
+    like that, and attributing a founder to the fund is the worst error this tool can make.
+    """
+    if not TESTIMONIAL_ROLE.match(role.strip()):
+        return False
+    for j in range(i + 1, min(len(lines), i + 5)):
+        plain, _ = strip_mark(lines[j])
+        plain = plain.strip()
+        if len(plain) < 100:
+            continue
+        return bool(FIRST_PERSON.search(plain) or re.search(r"\b(?:fund|investor|invested|backed|seed round)\b", plain, re.I))
+    return False
+
+
 def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
@@ -403,8 +426,15 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         if is_heading and (_decoration(plain) or not plain.strip()):
             continue                      # a bare "##" is decoration, not a section
         if is_heading:
-            nxt = strip_mark(lines[i + 1])[0] if i + 1 < len(lines) else ""
-            nxt = re.sub(r"\s*<[^>]+>\s*$", "", nxt)
+            # una tarjeta puede poner una linea vacia o un "##" suelto entre el nombre y el
+            # cargo ("## Heather Stickel" / "##" / "## Executive Assistant")
+            nxt = ""
+            for _j in range(i + 1, min(len(lines), i + 4)):
+                _p, _ = strip_mark(lines[_j])
+                _p = re.sub(r"\s*<[^>]+>\s*$", "", _p).strip()
+                if _p and not _decoration(_p):
+                    nxt = _p
+                    break
             # "## Sofia Duarte" followed by her title is a person; "## Acme Robotics" followed
             # by "Maria Lopez, CEO" is another company's section, not our team
             role_over_name = (_role_ok(plain) or _role_phrase(plain)) and _name_ok(nxt) and not _role_ok(nxt)
@@ -481,8 +511,10 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 consumed.add(i)
         else:
             if _name_ok(plain) and i + 1 < len(lines):
-                nxt = re.sub(r"\s*<[^>]+>\s*$", "", lines[i + 1])
+                nxt = re.sub(r"\s*<[^>]+>\s*$", "", strip_mark(lines[i + 1])[0])
                 if _role_ok(nxt) and not _name_ok(nxt):
+                    if _portfolio_quote(lines, i + 1, nxt):
+                        continue
                     consumed.add(i + 1)   # this role line is taken; do not read it as a header
                     if _affiliation(lines, i + 2):
                         # the card says where this person works: it is not our fund's team
@@ -592,6 +624,11 @@ def extract(text: str) -> dict:
             second, _ = strip_mark(block[1])
             if _role_phrase(second) or (_role_ok(second) and not _name_ok(second)):
                 section = "team"
+        if is_head and len(head_text.split()) > 12:
+            # una frase con marca de encabezado es texto, no un titulo de seccion: si se toma
+            # como encabezado, cierra la seccion de equipo y se pierde todo lo que viene
+            # ("## Our team here at Building Ventures includes experienced investors, ...")
+            is_head = False
         if is_head and not _decoration(head_text):
             kind = heading_kind(head_text)
             if kind:
@@ -628,6 +665,20 @@ def extract(text: str) -> dict:
         t, e = _extract_block(block, section)
         team += t
         emails += e
+    # un fundador de portafolio no es el equipo del fondo: si su cargo es el de su propia
+    # empresa y debajo viene su testimonio, se descarta
+    if team:
+        text_lines = text.split("\n")
+        kept = []
+        for p_ in team:
+            role = p_.get("role") or ""
+            if TESTIMONIAL_ROLE.match(role.strip()):
+                ev = (p_.get("evidence") or "").split("\n")[0].strip()
+                idx = next((j for j, ln in enumerate(text_lines) if ev and ev in ln), None)
+                if idx is not None and _portfolio_quote(text_lines, idx + 1, role):
+                    continue
+            kept.append(p_)
+        team = kept
     # a card is often a name block over a title block, so the quote joins two lines that sit
     # apart in the page. The contract is a quote the page contains, so when the joined form is
     # not contiguous the quote becomes the name line and the title line moves to role_evidence.

@@ -363,3 +363,35 @@ que del 58, pero no en el 70.
 Prioridad para el próximo arreglo, en este orden: (1) que un CEO de portafolio nunca entre al equipo,
 (2) emparejar nombre y cargo cuando están en bloques o líneas contiguas, (3) nombres de organización
 no son personas, (4) listas en minúsculas y nombres de pila.
+
+## 2026-12-17 (segunda sesión) — arreglo escrito y medido sobre conjunto nuevo
+
+Conjunto reservado nuevo: `2026-12-17/reserved2-real` (26 capturas, 6 etiquetadas leyendo: 51 personas).
+Reservado antes de tocar el código.
+
+Dos reglas nuevas:
+1. **Una frase con marca de encabezado es texto, no un título de sección** (más de 12 palabras). Era la
+   causa principal del recall perdido: "## Our team here at Building Ventures includes experienced
+   investors, ..." cerraba la sección de equipo y todo el roster posterior se descartaba.
+2. **Un fundador de portafolio no es el equipo**: si el cargo es el de su propia empresa (CEO, Founder,
+   Co-Founders) y debajo viene un testimonio en primera persona o hablando de la ronda, se descarta.
+   Además, al mirar la línea siguiente se ignoran las líneas vacías y las marcas de encabezado, para
+   emparejar "JESSE DEVITTE" / "## Co-founder and General Partner".
+
+Medición:
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved2-real (nuevo, 6 páginas, 51 personas) | precisión 57 %, recall 8 % (tp 4, fp 3, fn 47) | precisión 83 % (61-94 %), recall 29 % (19-43 %) (tp 15, fp 3, fn 36) |
+| reserved-real del 16 (29 páginas, 163 personas) | precisión 58 %, recall 61 % (tp 99, fp 73, fn 64) | precisión 60 %, recall 61 % (tp 99, fp 66, fn 64) |
+| sintéticos dev/eval/eval2-eval6, eval8, eval9 | — | idénticos |
+| sintético eval7 | recall 73 % (tp 229) | recall 72 % (tp 228) |
+
+Casos de CEO de portafolio (Max Ventures, sección `Day Zero Investors`): entraban **9**, entra **1**
+(Gavin Uberti, que comparte línea con otro nombre).
+
+99 tests pasan (uno no se puede cargar por `pytest` ausente). Evidencia verificada en todas las filas.
+
+Límites: 6 páginas y 51 personas en el conjunto nuevo, así que los intervalos son anchos (precisión
+61-94 %, recall 19-43 %); un punto perdido en eval7 sintético; el caso de dos nombres en una línea
+con cargo compartido sigue entrando.
