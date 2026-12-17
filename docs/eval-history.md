@@ -320,3 +320,46 @@ elemento de lista, un encabezado abre bloque, y se quitan etiquetas de interfaz 
 sobre páginas ya vistas, no una mejora validada; para aplicarlo hace falta un conjunto reservado, y
 hoy no queda ninguno etiquetado sin leer. Las 5 páginas que la normalización no toca necesitan otro
 diagnóstico (nombre con cargo en el bloque siguiente y sólo bio son las dos formas dominantes).
+
+## 2026-12-17 — diagnóstico sobre el conjunto reservado (sin tocar código)
+
+Sobre las 29 páginas etiquetadas de `2026-12-16/reserved-real` (163 personas aceptadas), el
+extractor actual da precisión 58 % y recall 61 % (99 tp, 73 fp, 64 fn), evidencia 173/173.
+
+**Por qué no lee los 64 faltantes** (con la estructura a la vista):
+
+| causa | personas | estructura |
+| --- | --- | --- |
+| encabezado de nombre con el cargo separado | 23 | `## Heather Stickel` / `` / `## Executive Assistant`; o `## Tripp Baird` / `View Bio` (cargo sólo en la biografía, 7 casos) |
+| nombre y cargo dentro de una línea larga sin enlaces | 17 | Galen: los 13k caracteres de la página en una sola línea |
+| sólo nombre de pila impreso | 10 | UpHonest: `Ashley` / `HR Manager` |
+| lista en minúsculas con "nombre \| cargo" | 6 | Work-Bench: `jonathan lehr \| co-founder & general partner` |
+| `## Nombre - Cargo` en mayúsculas | 4 | Maverick: `## ROCHELLE RAM - VP FINANCE` |
+| encabezado de nombre y cargo en el bloque siguiente | 3 | Adjuvant, Shine |
+| nombre y cargo pegados en el encabezado | 1 | Holocene: `## Josh Romisher, CFA General Partner` |
+
+El vocabulario de cargos **no** es la causa principal: de 142 cargos etiquetados, sólo 10 (7 %) no los
+reconoce (`Legal Counsel`, `Executive Assistant`, `Marketing`, `Chief of Staff`, y variantes con `&`).
+El problema es el emparejamiento de bloques y líneas, no el diccionario.
+
+**Por qué sobran 73:**
+
+| causa | personas | ejemplo |
+| --- | --- | --- |
+| nombres de organización leídos como persona | 8 | `Andreessen Horowitz`, `F2 Venture Capital`, `Chrysalis Ventures` |
+| personas de una sección de asesores | 8 | Epsilon: `Advisors & Executive Partners` |
+| CEOs de empresas del portafolio | 9 | Max Ventures, sección `Day Zero Investors` (encabezado que el extractor no reconoce) |
+| nombre y cargo pegados sin separador | 20 | RTP Global: `Karthika AnandMarketing` |
+| resto | 28 | palabras de ubicación (`New York`), texto de interfaz, personas de secciones que el revisor excluyó |
+
+**Sobre la precisión de 58 % frente al 67-73 % de los conjuntos viejos.** No es la misma medida: en
+este conjunto excluí asesores, socios operativos y consejos de forma consistente, y varias páginas
+tienen secciones de portafolio y de asesores; en los conjuntos viejos la convención de etiquetado fue
+más laxa en algunos casos. Aun así, la diferencia no es sólo de convención: 8 nombres de organización
+y 20 nombres pegados al cargo son defectos reales del extractor. Con 172 decisiones (99 tp + 73 fp),
+el intervalo del 58 % es aproximadamente 50-65 %, así que el número real puede estar más cerca del 60
+que del 58, pero no en el 70.
+
+Prioridad para el próximo arreglo, en este orden: (1) que un CEO de portafolio nunca entre al equipo,
+(2) emparejar nombre y cargo cuando están en bloques o líneas contiguas, (3) nombres de organización
+no son personas, (4) listas en minúsculas y nombres de pila.
