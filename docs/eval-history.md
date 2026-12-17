@@ -479,3 +479,29 @@ fila anterior.
 Descartada y revertida: la regla de "tercera línea con empresa" aplicada a cualquier tarjeta (costaba
 2 aciertos en el reservado del 16 y 7 falsos positivos en el sintético eval9). La separación por
 sección externa es la que queda.
+
+## 2026-12-17 (quinta pasada) — el cargo leído de la biografía
+
+Regla: cuando una persona aparece con su nombre en un encabezado y debajo su biografía, sin cargo
+impreso al lado, se emite igual (bajo una sección de equipo) y el cargo se toma de la primera frase
+de la biografía **sólo** si está dicho de forma explícita ("is / serves as / joined as <cargo>") y el
+cargo está en el vocabulario. Si la biografía no lo dice así, la fila queda con `role: None` y
+`role_missing: True`.
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved3+4 (8 páginas, 47 personas) | 55 % / 66 % (31/25/16) | 60 % / 81 % (38/25/9) |
+| reserved2-real (6 páginas) | 83 % / 29 % | 83 % / 29 % |
+| reservado del 16 (29 páginas) | 63 % / 61 % | 63 % / 61 % |
+| sintético eval7 | 85 % / 74 % (233/41) | 83 % / 74 % (233/47) |
+| sintético eval9 | 77 % / 63 % | 77 % / 63 % |
+
+Por página (páginas nuevas): Entrada 0 → 7 aciertos, Avalon 0 → 5; el resto sin cambios. Los 9
+faltantes que quedan se reparten entre Penny Jar (2), Wilbe (2), Lumia (2), Run Ventures (2) y
+Avalon (1).
+
+**Filas sin cargo**: en las páginas nuevas pasan de 16 a 23 de 63 (37 %); reserved2 igual (2 de 18);
+reservado del 16 igual (57 de 157). Cada fila nueva lleva `role: None` y `role_missing: True`; ninguna
+hereda el cargo de la fila anterior.
+
+Costo declarado: 6 falsos positivos nuevos en el sintético eval7 (de 41 a 47).

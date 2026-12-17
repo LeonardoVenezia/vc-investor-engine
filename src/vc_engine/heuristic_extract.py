@@ -372,6 +372,32 @@ ORG_WORD = re.compile(r"\b(?:vc|ventures?|capital|partners?|fund|llc|inc|corp|gr
                       r"holdings?|management|advisors?|advisers?|bank|trust|equity)\b", re.I)
 
 
+ROLE_IN_BIO = re.compile(
+    r"\b(?:is|serves as|joined[^.]{0,40}?as|works as)\s+(?:the\s+|a\s+|an\s+)?"
+    r"((?:[A-Z][\w&/-]*)(?:\s+(?:of|and|&|for|the|[A-Z][\w&/-]*)){0,4})")
+
+
+def _role_from_bio(lines: list[str], i: int) -> str | None:
+    """The title a biography states in its first sentence, or None when it is not explicit.
+
+    Only an "is / serves as / joined as <title>" construction counts, and the title has to be one
+    the vocabulary knows. A biography that does not say it plainly leaves the role empty: an empty
+    cell is visible, a wrong title is not.
+    """
+    for j in range(i + 1, min(len(lines), i + 4)):
+        plain, _ = strip_mark(lines[j])
+        plain = re.sub(r"\s*<[^>]+>\s*$", "", plain).strip()
+        if len(plain) < 40:
+            continue
+        sentence = re.split(r"(?<=[.!?])\s", plain)[0][:200]
+        for m in ROLE_IN_BIO.finditer(sentence):
+            cand = re.sub(r"\s+(?:of|at|and|&|for|the)$", "", m.group(1).strip(" ,.;:")).strip()
+            if (_role_ok(cand) or _role_phrase(cand)) and not _name_ok(cand):
+                return " ".join(cand.split())
+        return None
+    return None
+
+
 def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
@@ -660,7 +686,8 @@ def extract(text: str) -> dict:
     team: list[dict] = []
     emails: list[str] = []
     section = ""
-    for block in _merge_name_role_blocks(_blocks(text)):
+    _blocks_all = _merge_name_role_blocks(_blocks(text))
+    for _bi, block in enumerate(_blocks_all):
         # a heading can be its own block or the first line of the block it introduces
         head_text, is_head = strip_mark(block[0]) if block else ("", False)
         if (not is_head and len(block) == 1 and heading_kind(head_text) is not None
@@ -680,6 +707,27 @@ def extract(text: str) -> dict:
             # como encabezado, cierra la seccion de equipo y se pierde todo lo que viene
             # ("## Our team here at Building Ventures includes experienced investors, ...")
             is_head = False
+        if (len(block) == 1 and is_head and _name_ok(head_text) and len(head_text.split()) <= 4
+                and not _firm_shaped(head_text) and " ".join(head_text.lower().split()) not in UI_STOPWORDS
+                and not ORG_WORD.search(head_text) and _bi + 1 < len(_blocks_all)
+                and (section in ("team", "") or TEAM_HINT.search(head_text))):
+            # "## Karen Roter Davis" con la biografia en el bloque siguiente y sin cargo impreso:
+            # bajo una seccion de equipo es una persona. El cargo sale de la biografia solo si
+            # esta dicho de forma explicita; si no, queda vacio y marcado.
+            _nb = _blocks_all[_bi + 1]
+            _n0, _nh = strip_mark(_nb[0]) if _nb else ("", False)
+            _n0 = re.sub(r"\s*<[^>]+>\s*$", "", _n0).strip()
+            if not _nh and len(_n0) >= 80 and not _role_ok(_n0) and not _role_phrase(_n0):
+                _bio = _role_from_bio(list(_nb), -1)
+                _person = {"name": " ".join(_strip_honorific(head_text).split()), "role": _bio,
+                           "evidence": block[0]}
+                if _bio:
+                    _person["role_evidence"] = _bio
+                    _person["role_from"] = "bio"
+                else:
+                    _person["role_missing"] = True
+                team.append(_person)
+                continue
         if is_head and not _decoration(head_text):
             # "## The Collective <https://...>": el enlace pegado no cambia el nombre de la
             # seccion, y sin quitarlo la seccion deja de reconocerse
