@@ -395,3 +395,30 @@ Casos de CEO de portafolio (Max Ventures, sección `Day Zero Investors`): entrab
 Límites: 6 páginas y 51 personas en el conjunto nuevo, así que los intervalos son anchos (precisión
 61-94 %, recall 19-43 %); un punto perdido en eval7 sintético; el caso de dos nombres en una línea
 con cargo compartido sigue entrando.
+
+## 2026-12-17 (tercera pasada) — secciones de consejo y dos nombres por línea
+
+Sobre la rama anterior ya mergeada (PR #1, `bd7e124`), dos reglas más:
+
+1. **Lo que saca de la sección se mira antes que lo que la abre**: "Board Partners" y "Advisory
+   Council" contienen "partners" y por eso entraban como equipo. Ahora `board`, `advisor`, `network`,
+   `collective` y `community` ganan sobre `team`.
+2. **Dos nombres en una línea con cargo compartido** (`Gavin Uberti | Robert Wachen` sobre
+   `Co-Founders`): se emiten los dos con el mismo cargo, tomando el cargo de la línea siguiente.
+
+Medición:
+
+| conjunto | antes (tras PR #1) | después |
+| --- | --- | --- |
+| reserved3-real (3 páginas nuevas, 17 personas) | precisión 24 %, recall 53 % (9 tp, 29 fp, 8 fn) | precisión 25 %, recall 53 % (9 tp, 27 fp, 8 fn) |
+| reserved2-real (6 páginas, 51 personas) | precisión 83 %, recall 29 % (15/3/36) | precisión 79 %, recall 29 % (15/4/36) |
+| reserved-real del 16 (29 páginas, 163 personas) | precisión 60 %, recall 61 % (99/66/64) | precisión 63 %, recall 61 % (99/57/64) |
+| sintético eval7 | 85 % / 72 % (229 tp, 39 fp) | 86 % / 72 % (228 tp, 38 fp) |
+| resto de sintéticos | — | idénticos |
+
+Casos de CEO de portafolio en Max Ventures: **9 antes, 0 después**.
+
+Costos declarados: un falso positivo nuevo en reserved2 (una página), un punto de recall perdido en
+eval7 sintético (viene de la regla de la frase-encabezado del PR #1). La precisión de reserved3 sigue
+siendo 25 % porque esa página (Penny Jar, "The Collective") lista operadores de otras empresas con su
+propia empresa; la regla de sección no alcanza a separarlos.

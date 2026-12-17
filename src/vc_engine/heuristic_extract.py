@@ -477,10 +477,29 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 continue
         if " | " in plain:
             cells = [c.strip() for c in plain.split("|") if c.strip()]
+            # "Gavin Uberti | Robert Wachen" sobre "Co-Founders": dos personas con un cargo
+            # compartido. Se emiten todas las celdas que son nombre, con el mismo cargo.
+            names = [c for c in cells if _name_ok(c)]
+            role = next((x for x in cells if _role_ok(x) and not _name_ok(x)), None)
+            if role is None and names:
+                nxt_line = ""
+                for _j in range(i + 1, min(len(lines), i + 4)):
+                    _p, _ = strip_mark(lines[_j])
+                    _p = re.sub(r"\s*<[^>]+>\s*$", "", _p).strip()
+                    if _p and not _decoration(_p):
+                        nxt_line = _p
+                        break
+                if _role_ok(nxt_line) and not _name_ok(nxt_line):
+                    role = nxt_line
+                    consumed.add(i + 1)
+            if len(names) > 1 and role:
+                for c in names:
+                    team.append({"name": " ".join(c.split()), "role": " ".join(role.split()), "evidence": line})
+                continue
             for j, c in enumerate(cells):
                 if _name_ok(c):
-                    role = next((x for x in cells[j + 1:] if _role_ok(x)), None)
-                    team.append({"name": " ".join(c.split()), "role": " ".join(role.split()) if role else None,
+                    r2 = next((x for x in cells[j + 1:] if _role_ok(x)), None)
+                    team.append({"name": " ".join(c.split()), "role": " ".join(r2.split()) if r2 else None,
                                  "evidence": line})
                     break
             continue

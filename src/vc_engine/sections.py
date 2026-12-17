@@ -15,7 +15,8 @@ TEAM = re.compile(r"team|people|equipo|equipe|nosso time|leadership|who we are|s
 # presented with their own company, not the fund's team.
 OTHER = re.compile(r"news|press|portfolio|companies|board|advisor|adviser|noticias|notícias|"
                    r"conselho|speaking|events|blog|jobs|careers|hiring|"
-                   r"network|mentor|mentors|scout|advisory|council|committee|experts", re.IGNORECASE)
+                   r"network|mentor|mentors|scout|advisory|council|committee|experts|collective|"
+                   r"community|board partners", re.IGNORECASE)
 
 
 HEADING_MARK = "## "
@@ -33,11 +34,13 @@ def heading_kind(line: str) -> str | None:
     text = line.strip()
     if not text or len(text.split()) > 5 or " | " in text or "," in text:
         return None
-    if TEAM.search(text):
-        return "team"
+    # primero lo que saca a la seccion del equipo: "Board Partners" y "Advisory Council" llevan
+    # palabras del equipo ("partners") pero son consejo, no equipo
     m = OTHER.search(text)
     if m:
         return m.group(0).lower()
+    if TEAM.search(text):
+        return "team"
     return None
 
 
