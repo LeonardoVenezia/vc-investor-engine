@@ -517,3 +517,30 @@ Consecuencia para quien use el CSV: **si filtra por cargo, esas filas no aparece
 `role != ""` deja afuera a más de un tercio de las filas de las páginas nuevas. Si el filtro es por
 firma o por nombre, sí aparecen. Quien arme un informe contando "personas con cargo" tiene que decir
 que ese total excluye las filas sin cargo, o contarlas aparte.
+
+## 2026-12-17 (sexta pasada) — los 9 faltantes que quedan y el vocabulario de cargos
+
+Los 9 faltantes de las páginas nuevas, por forma:
+
+| forma | personas | ejemplo |
+| --- | --- | --- |
+| cargo que el vocabulario rechaza | 4 | `## Nia Pryce` / `Chief of Staff`; `## Stephen Curry` / `Special Advisor` |
+| nombre con credenciales | 2 | `Jay Lichter, Ph.D.`; `Jesse Zondervan, PhD` |
+| cargo con "at \<empresa\>" pegado | 2 | `Head of Venture Systems & Operations at Wilbe` |
+| prefijo de interfaz y cargo pegados | 2 | `View Bio Martin Gedalin Partner <https://…>` |
+| nombre, línea vacía, cargo | 2 | `Adam Eliason` / `` / `Controller` (Run Ventures) |
+
+Se probó agregar al vocabulario ocho títulos genéricos que hoy rechaza (`Chief of Staff`,
+`Special Advisor`, `Legal Counsel`, `Executive Assistant`, `Marketing`, `Financial Accountant`,
+`Office & Communications Coordinator`, `Platform`). Medido: páginas nuevas +1 acierto y +3 falsos
+positivos (los tres en la tabla de asesores de Scout Ventures), eval7 +4 aciertos y −2 falsos
+positivos. Neto mixto, así que **se revirtió**: antes de aceptar esos títulos hay que impedir que la
+tabla de asesores los tome como equipo.
+
+También se probó y se dejó: al buscar el cargo debajo de un nombre se saltan las líneas vacías
+(`Adam Eliason` / `` / `Controller`). No movió ningún número en los conjuntos medidos, pero es
+correcto y no cuesta nada.
+
+El error del vocabulario tiene una causa concreta: `Chief of Staff` se lee como "chief … of \<otra
+empresa\>" y la heurística de cargo externo lo descarta. Es un falso negativo del vocabulario, no un
+caso de página rara.
