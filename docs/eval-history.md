@@ -449,3 +449,33 @@ cargo: si es una organización y no un cargo, la persona pertenece a esa empresa
 La causa más barata de atacar primero es la del cargo sólo en la biografía: aceptar el nombre bajo una
 sección de equipo aunque no tenga cargo al lado recuperaría hasta 17 de los 21 faltantes, con el cargo
 vacío declarado. Tampoco implementado todavía.
+
+## 2026-12-17 (cuarta pasada) — nombre sin cargo y secciones externas
+
+Dos reglas, medidas por separado sobre `reserved3-real` + `reserved4-real` (8 páginas, 47 personas):
+
+1. **Secciones externas** (`collective`, `community`, `network`, `council`, `committee`, `experts`,
+   `mentor`, `scout`, `advisory`) se suman a las que sacan a la persona del equipo, y el enlace pegado
+   al final de un encabezado ya no impide reconocer la sección (`## The Collective <https://…>`).
+   Efecto solo: precisión 46 % → 51 %, recall 55 % igual (sobrantes 31 → 25).
+2. **Nombre con enlace y sin cargo bajo una sección de equipo**: se emite con `role: None` y
+   `role_missing: True`, nunca heredando el cargo de la fila de arriba, y sólo si el enlace parece de
+   persona (`/team/`, `/people/`, `/bio/`, `/who-we-are/`) y el texto no es una organización ni una
+   etiqueta de interfaz. Efecto: recall 55 % → 66 % (tp 26 → 31, fn 21 → 16), precisión 51 % → 55 %.
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved3+4 (8 páginas, 47 personas) | 46 % / 55 % (26/31/21) | 55 % / 66 % (31/25/16) |
+| reserved2-real (6 páginas) | 83 % / 29 % | 83 % / 29 % |
+| reservado del 16 (29 páginas) | 63 % / 61 % (99/57/64) | 63 % / 61 (99/57/64) |
+| sintético eval7 | 86 % / 72 % (228/38) | 85 % / 74 % (233/41) |
+| sintético eval9 | 84 % / 63 % (48/9) | 77 % / 63 % (48/14) |
+
+**Filas sin cargo** (lo que cambia el significado de una fila del CSV): en los conjuntos nuevos pasan
+de 11 a 16 de 56 (19 % → 29 %); en reserved2 de 3 a 2 de 19; en el reservado del 16 quedan igual
+(57 de 157). Cada fila nueva lleva `role: None` y `role_missing: True`; ninguna hereda el cargo de la
+fila anterior.
+
+Descartada y revertida: la regla de "tercera línea con empresa" aplicada a cualquier tarjeta (costaba
+2 aciertos en el reservado del 16 y 7 falsos positivos en el sintético eval9). La separación por
+sección externa es la que queda.
