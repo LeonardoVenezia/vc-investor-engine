@@ -364,13 +364,23 @@ def _portfolio_quote(lines: list[str], i: int, role: str) -> bool:
     return False
 
 
+UI_STOPWORDS = {"join us", "read more", "read bio", "view profile", "learn more", "who we are",
+                "our team", "the team", "contact us", "meet the team", "see more", "show more"}
+PERSON_URL = re.compile(r"/[^\s<>]*(?:team|people|person|bios?|bio|who-we-are|our-team|staff)[^\s<>]*",
+                       re.I)
+ORG_WORD = re.compile(r"\b(?:vc|ventures?|capital|partners?|fund|llc|inc|corp|group|labs?|"
+                      r"holdings?|management|advisors?|advisers?|bank|trust|equity)\b", re.I)
+
+
 def _firm_shaped(name: str) -> bool:
     return any(w.strip(".,").lower() in FIRM_TOKENS for w in name.split())
 
 
 SUB_SECTION = "sub"   # a heading inside the page that is not a team heading
 NON_TEAM_SECTIONS = {"board", "news", "press", "portfolio", "careers", "hiring", "advisor",
-                     "adviser", "speaking", "events", "blog", "companies"}
+                     "adviser", "speaking", "events", "blog", "companies", "collective",
+                     "community", "network", "council", "committee", "experts", "mentor",
+                     "scout", "scouts", "advisory"}
 
 
 def _emails_only(lines: list[str]) -> list[str]:
@@ -507,6 +517,28 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             left, _, right = plain.partition(":")
             if _role_ok(left.strip()) and _name_ok(right.strip()):
                 team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
+                continue
+        # "Kevin Kinsella <https://.../bios/kevin-kinsella>": una tarjeta de persona sin cargo
+        # impreso. Bajo una seccion de equipo el nombre solo sigue siendo una persona: se emite
+        # con el cargo vacio y marcado, nunca heredado de la fila de arriba. No se aceptan
+        # nombres de organizacion ni etiquetas de interfaz, que tambien vienen con enlace.
+        if ((section in ("team", "") or TEAM_HINT.search(plain)) and "<http" in line
+                and PERSON_URL.search(line)):
+            cand = re.sub(r"\s*<[^>]+>\s*$", "", plain).strip()
+            low = " ".join(cand.lower().split())
+            nxt2 = ""
+            for _j in range(i + 1, min(len(lines), i + 3)):
+                _p, _ = strip_mark(lines[_j])
+                _p = re.sub(r"\s*<[^>]+>\s*$", "", _p).strip()
+                if _p:
+                    nxt2 = _p
+                    break
+            if low in UI_STOPWORDS or ORG_WORD.search(cand) or _firm_shaped(cand):
+                cand = ""
+            if (cand and _name_ok(cand) and len(cand.split()) <= 4
+                    and not (_role_ok(nxt2) or _role_phrase(nxt2))):
+                team.append({"name": " ".join(_strip_honorific(cand).split()), "role": None,
+                             "evidence": line, "role_missing": True})
                 continue
         # "Ana Ruiz \u2014 ana@vega.vc": a name with an email where the title would be
         if section in ("team", "") or TEAM_HINT.search(plain):
@@ -649,7 +681,9 @@ def extract(text: str) -> dict:
             # ("## Our team here at Building Ventures includes experienced investors, ...")
             is_head = False
         if is_head and not _decoration(head_text):
-            kind = heading_kind(head_text)
+            # "## The Collective <https://...>": el enlace pegado no cambia el nombre de la
+            # seccion, y sin quitarlo la seccion deja de reconocerse
+            kind = heading_kind(re.sub(r"\s*<[^>]+>\s*$", "", head_text))
             if kind:
                 section = kind
             elif not (_name_ok(head_text) and len(block) > 1
