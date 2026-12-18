@@ -595,3 +595,23 @@ Filas sin cargo: reserved3+4 pasan de 24 de 64 a 22 de 66 (33 %); reservado del 
 
 Quedan 4 faltantes en las páginas nuevas: Run Ventures 2 (nombre, línea vacía, cargo, pero en bloques
 separados) y uno en Penny Jar y otro en Wilbe.
+
+## 2026-12-18 (tarde) — los 4 faltantes que quedan: dos intentos, los dos revertidos
+
+Los 4 faltantes de las páginas nuevas: Run Ventures 2 (`Adam Eliason` / `Controller`, `Scott Petty` /
+`Senior Advisor`) y uno en Penny Jar y otro en Wilbe.
+
+Intento 1 — **filtrar los bloques vacíos** antes de emparejar nombre y cargo (una línea en blanco entre
+los dos no debería romper el par). No movió ningún número: el par no se armaba por el bloque vacío.
+
+Intento 2 — **usar el vocabulario ampliado al emparejar bloques** (`_role_ok_pair` en
+`_merge_name_role_blocks`) para que `Controller` y `Senior Advisor` se aceptaran como cargo. Resultado:
+páginas nuevas 65 % / 91 % → 62 % / 89 %, y los falsos positivos de la tabla de asesores de Scout
+volvieron de 1 a 4. Revertido.
+
+Causa real de esos dos casos: `Controller` y `Senior Advisor` no están en `ROLE_WORDS`, y la única vía
+para aceptarlos sin ensuciar las tablas de asesores es distinguir el bloque de una tarjeta del bloque de
+una tabla. Eso es trabajo de otra sesión, no un cambio de una línea.
+
+Estado tras revertir: sin cambios respecto de `d478276`. Páginas nuevas 65 % / 91 % (43/23/4);
+reserved5 75 % / 100 %; eval7 83 % / 75 %; eval9 77 % / 63 %.
