@@ -36,8 +36,20 @@ HONORIFIC = re.compile(r"^(?:Dr|Dra|Mr|Mrs|Ms|Mme|Mlle|Prof|Sr|Sra|Srta|Ing|Lic)
 NAME_SEPARATORS = (",", " - ", " \u2014 ", " \u2013 ", " | ", " \u00b7 ", " \u2022 ")  # text order
 
 
+# "Jay Lichter, Ph.D.", "Jesse Zondervan, PhD": la credencial va detras del nombre y no es parte
+# del nombre ni un cargo
+CREDENTIALS = re.compile(r"(?:,)?\s*\b(?:Ph\.?\s?D|M\.?\s?D|MBA|CPA|CFA|JD|Esq|MSc|BSc|MPH|RN)"
+                         r"\b\.?,?\s*$", re.IGNORECASE)
+
+
 def _strip_honorific(s: str) -> str:
-    return HONORIFIC.sub("", s.strip()).strip()
+    out = HONORIFIC.sub("", s.strip()).strip()
+    for _ in range(3):
+        trimmed = CREDENTIALS.sub("", out).strip(" ,")
+        if trimmed == out:
+            break
+        out = trimmed
+    return out
 
 
 NAME_TOKEN = r"(?:[A-ZÁÉÍÓÚÑÜ]\.|[A-ZÁÉÍÓÚÑÜ][\w'’´-]*)"
@@ -164,6 +176,11 @@ def _role_ok_pair(s: str) -> bool:
     """A title that pairs with the name next to it, including the titles the vocabulary misses."""
     if _role_ok(s) or _role_phrase(s):
         return True
+    # "Head of Venture Systems & Operations at Wilbe": el "at <empresa>" cierra el cargo
+    if " at " in (s or ""):
+        head, _, tail = s.rpartition(" at ")
+        if head.strip() and (_role_ok(head) or _role_phrase(head)):
+            return True
     return " ".join(_norm(s or "").split()) in KNOWN_TITLES
 
 
@@ -503,7 +520,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         # role glued to the name at a lower-to-upper case boundary
         glued = re.sub(r"^(?:LinkedIn|Linkedin|Linkedin:|LinkedIn:)\s*", "", plain)
         # a card's UI label in front of the text: "View Profile→Avichal GargGeneral Partner"
-        glued = re.sub(r"^(?:View Profile|Read more|Read bio|Read Bio|Learn more|Bio)\s*[\u2192>\-\u2013\u2014]?\s*", "", glued, flags=re.I)
+        glued = re.sub(r"^(?:View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)\s*[\u2192>\-\u2013\u2014]?\s*", "", glued, flags=re.I)
         for m in re.finditer(r"(?<=[a-z])(?=[A-Z])", glued):
             nm, rl = glued[: m.start()].strip(), glued[m.start():].strip()
             if _name_ok(nm) and _role_ok(rl) and not _name_ok(rl) and len(rl.split()) <= 5:
@@ -518,6 +535,9 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         if "<http" in line and line.rstrip().endswith(">"):
             head_text = re.sub(r"\s*<http\S*>\s*$", "", line).strip()
             head_text = re.sub(r"^(?:LinkedIn|Linkedin)\s*", "", head_text)
+            # "View Bio Martin Gedalin Partner <https://…>": la etiqueta de interfaz no es el nombre
+            head_text = re.sub(r"^(?:View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)"
+                               r"\s*[\u2192>\-\u2013\u2014]?\s*", "", head_text, flags=re.I)
             for m in ROLE_INLINE.finditer(head_text):
                 nm, rl = head_text[: m.start()].strip(" ,-\u2013\u2014"), head_text[m.start():].strip()
                 if _name_ok(nm) and _role_ok(rl) and not _name_ok(rl):
@@ -604,7 +624,14 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                 consumed.add(i)
         else:
             if _name_ok(plain) and i + 1 < len(lines):
-                nxt = re.sub(r"\s*<[^>]+>\s*$", "", strip_mark(lines[i + 1])[0])
+                # "Adam Eliason" / linea vacia / "Controller": la linea en blanco no rompe el par
+                nxt = ""
+                for _j in range(i + 1, min(len(lines), i + 4)):
+                    _p, _ = strip_mark(lines[_j])
+                    _p = re.sub(r"\s*<[^>]+>\s*$", "", _p).strip()
+                    if _p:
+                        nxt = _p
+                        break
                 if _role_ok_pair(nxt) and not _name_ok(nxt):
                     if _portfolio_quote(lines, i + 1, nxt):
                         continue
@@ -812,6 +839,8 @@ def extract(text: str) -> dict:
             if all(part.strip() in text for part in (p.get("evidence") or "").split("\n") if part.strip())]
     seen, out = set(), []
     for p in team:
+        # una credencial academica ("Jesse Zondervan, PhD") no es parte del nombre
+        p["name"] = _strip_honorific(p["name"])
         key = _norm(p["name"])
         if key and key not in seen:
             seen.add(key)

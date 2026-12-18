@@ -564,3 +564,34 @@ falsos positivos no aparecen.
 
 Filas sin cargo: 23 de 63 → 24 de 64 en páginas nuevas (37 %). Quedan 8 faltantes: Wilbe 2, Lumia 2,
 Run 2, Avalon 1, Penny Jar 1.
+
+## 2026-12-18 — credenciales, "at \<empresa\>", etiqueta de interfaz y línea en blanco
+
+Cuatro arreglos, todos estructurales:
+
+1. **Credenciales académicas fuera del nombre**: `Jay Lichter, Ph.D.` y `Jesse Zondervan, PhD` pasan a
+   `Jay Lichter` y `Jesse Zondervan` (se limpian también al emitir, no sólo al comparar).
+2. **`at <empresa>` cierra el cargo**: `Head of Venture Systems & Operations at Wilbe` se acepta como
+   cargo al emparejar con el nombre.
+3. **`View Bio` como etiqueta de interfaz delante del nombre**: `View Bio Martin Gedalin Partner
+   <https://…>` se lee como Martin Gedalin, Partner.
+4. **La línea en blanco no rompe el par nombre/cargo** al buscarlo debajo del nombre.
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved3+4 (8 páginas, 47 personas) | 61 % / 83 % (39/25/8) | 65 % / 91 % (43/23/4) |
+| reserved5-real (2 páginas nuevas, 6 personas) | — | 75 % / 100 % (6 tp, 2 fp, 0 fn) |
+| sintético eval7 | 83 % / 74 % (233/47) | 83 % / 75 % (235/47) |
+| sintético eval9 | 77 % / 63 % | 77 % / 63 % |
+
+reserved5-real son dos páginas que reservé y etiqueté hoy (Asymmetric y Rogue Women's Fund): 3 personas
+cada una, con las 6 recuperadas y 2 falsos positivos (`who think`, `rogue venture fellows`, que son un
+eslogan y un programa). La primera etiqueta que escribí para esas dos páginas decía "0 personas" y
+estaba mal: las leí de nuevo y tienen su sección de equipo. Queda anotado porque es el error de
+etiquetado que hay que evitar.
+
+Filas sin cargo: reserved3+4 pasan de 24 de 64 a 22 de 66 (33 %); reservado del 16 de 57 a 63 de 164
+(38 %); reserved2 igual.
+
+Quedan 4 faltantes en las páginas nuevas: Run Ventures 2 (nombre, línea vacía, cargo, pero en bloques
+separados) y uno en Penny Jar y otro en Wilbe.
