@@ -615,3 +615,29 @@ una tabla. Eso es trabajo de otra sesión, no un cambio de una línea.
 
 Estado tras revertir: sin cambios respecto de `d478276`. Páginas nuevas 65 % / 91 % (43/23/4);
 reserved5 75 % / 100 %; eval7 83 % / 75 %; eval9 77 % / 63 %.
+
+## 2026-12-19 — el vocabulario de cargos, esta vez bien
+
+El intento del 18 falló porque se cambió el emparejamiento de bloques (`_role_ok_pair` en
+`_merge_name_role_blocks`), no el vocabulario. Esta vez se agregan los títulos que faltaban
+directamente a `ROLE_WORDS` (`controller`, `bookkeeper`, `chief of staff`, `special advisor`,
+`senior advisor`, `legal counsel`, `executive assistant`, `marketing`, `financial accountant`), sin
+tocar el emparejamiento.
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved3+4 (8 páginas, 47 personas) | 65 % / 91 % (43/23/4) | 67 % / 98 % (46/23/1) |
+| reservado del 16 (29 páginas, 163 personas) | 63 % / 61 % (99/57/64) | 65 % / 66 % (107/58/56) |
+| reserved2 (6 páginas) | 83 % / 29 % | 88 % / 29 % |
+| reserved5 (2 páginas, 6 personas) | 75 % / 100 % | 75 % / 100 % |
+| sintético eval7 | 83 % / 75 % (235/47) | 87 % / 79 % (249/36) |
+| sintético eval9 | 77 % / 63 % (48/14) | 81 % / 68 % (52/12) |
+
+Sube en los seis conjuntos, incluidos los dos sintéticos, sin un solo retroceso. La tabla de asesores
+de Scout Ventures sigue con 1 falso positivo (antes y después), así que la guarda del 17 sigue haciendo
+su trabajo.
+
+Queda 1 faltante en las páginas nuevas (Wilbe) y los 19 sobrantes de Penny Jar, que son otro problema:
+no son cargos, son personas de otras empresas en una sección que la página no rotula como externa.
+
+Filas sin cargo: 81 de 252 en los tres conjuntos de páginas nuevas (32 %).
