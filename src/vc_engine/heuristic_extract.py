@@ -353,7 +353,8 @@ TEAM_HINT = re.compile(r"\b(?:our|the)\s+team\b|\bequipo\b|\bnosso time\b", re.I
 PROSE_CUE = re.compile(
     r"\b(?:led by|joined by|supported by|founded by|run by|headed by|partners? at|"
     r"dirigido por|liderado por|fundado por)\b", re.IGNORECASE)
-FIRM_TOKENS = {"ventures", "capital", "partners", "partner", "fund", "funds", "management",
+FIRM_TOKENS = {"ventures", "venture", "capital", "partners", "partner", "fund", "funds", "management",
+               "seed", "equity", "advisory",
                "group", "holdings", "holding", "vc", "llc", "lp", "inc", "advisors", "advisers",
                "investments", "equity", "asset", "assets", "company", "co", "gmbh", "sarl",
                # company-suffix words: "Acme Robotics", "Northline Labs", "Vega Technologies"
@@ -582,6 +583,21 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             if _role_ok(left.strip()) and _name_ok(right.strip()):
                 team.append({"name": " ".join(right.split()), "role": " ".join(left.split()), "evidence": line})
                 continue
+        # "BillHelman": una linea de una sola palabra con mayuscula interna, bajo una seccion de
+        # equipo y con el enlace en la linea siguiente. Se parte solo si las dos mitades son
+        # nombres propios plausibles; si no, no se toca.
+        if (section in ("team", "") or TEAM_HINT.search(plain)) and " " not in plain.strip():
+            tok = plain.strip()
+            for m in re.finditer(r"(?<=[a-z])(?=[A-Z])", tok):
+                left, right = tok[: m.start()], tok[m.start():]
+                if (len(left) >= 3 and len(right) >= 3 and left[0].isupper() and right[0].isupper()
+                        and left.isalpha() and right.isalpha()):
+                    team.append({"name": left + " " + right, "role": None, "evidence": line,
+                                 "role_missing": True})
+                    consumed.add(i)
+                    break
+            if i in consumed:
+                continue
         # "Kevin Kinsella <https://.../bios/kevin-kinsella>": una tarjeta de persona sin cargo
         # impreso. Bajo una seccion de equipo el nombre solo sigue siendo una persona: se emite
         # con el cargo vacio y marcado, nunca heredado de la fila de arriba. No se aceptan
@@ -599,6 +615,15 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                     break
             if low in UI_STOPWORDS or ORG_WORD.search(cand) or _firm_shaped(cand):
                 cand = ""
+            if cand and " " not in cand:
+                # "BillHelman": una sola palabra con mayuscula interna. Solo se parte si las dos
+                # mitades son nombres propios plausibles; si no, se deja como esta.
+                for m in re.finditer(r"(?<=[a-z])(?=[A-Z])", cand):
+                    left, right = cand[:m.start()], cand[m.start():]
+                    if (len(left) >= 3 and len(right) >= 3 and left[0].isupper() and right[0].isupper()
+                            and left.isalpha() and right.isalpha()):
+                        cand = left + " " + right
+                        break
             if (cand and _name_ok(cand) and len(cand.split()) <= 4
                     and not (_role_ok(nxt2) or _role_phrase(nxt2))):
                 team.append({"name": " ".join(_strip_honorific(cand).split()), "role": None,
@@ -846,6 +871,12 @@ def extract(text: str) -> dict:
     for p in team:
         # una credencial academica ("Jesse Zondervan, PhD") no es parte del nombre
         p["name"] = _strip_honorific(p["name"])
+        # "Acre Venture Partners", "KH2 Capital", "Dynamo Ventures": el nombre de la firma nunca es
+        # una persona, aunque la pagina lo ponga en una tarjeta con un cargo al lado
+        if _firm_shaped(p["name"]):
+            continue
+        if (p["name"].split() or [""])[0].lower() in {"your", "our", "the", "we", "my"}:
+            continue
         key = _norm(p["name"])
         if key and key not in seen:
             seen.add(key)

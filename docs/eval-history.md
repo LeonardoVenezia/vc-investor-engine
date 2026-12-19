@@ -663,3 +663,28 @@ Arreglo: la reapertura sólo ocurre si el último encabezado reconocido **no** e
 
 Penny Jar pasa de 19 falsos positivos a 1. Queda 1 faltante en las páginas nuevas (Wilbe). Filas sin
 cargo: 80 de 232 (34 %).
+
+## 2026-12-19 (cierre) — nombres de firma y nombres pegados
+
+Dos arreglos inspirados en los errores del conjunto fresco del 19, que a partir de acá queda
+**congelado como conjunto de auditoría** y no se usa para medir desempeño en páginas nuevas.
+
+1. **Un nombre de firma nunca es persona**: se agregan `venture` (singular), `seed`, `equity` y
+   `advisory` a las palabras de firma, y al final del extractor se descarta cualquier fila cuyo nombre
+   tenga forma de firma, aunque la página la ponga en una tarjeta con cargo al lado. También se
+   descartan los nombres que empiezan con "your/our/the/we/my".
+2. **Nombres pegados** (`BillHelman`, `GarethAsten`): una sola palabra con mayúscula interna se parte
+   sólo si las dos mitades tienen 3 letras o más, empiezan en mayúscula y son sólo letras. Si no,
+   se deja como está: se prefiere un faltante a un sobrante inventado.
+
+Sobre el conjunto de auditoría (12 páginas, 56 personas, etiquetas corregidas releyendo):
+
+| medición | antes | después |
+| --- | --- | --- |
+| auditoría del 19 | 73 % / 82 % (41/15/9) | 83 % / 89 % (50/10/6) |
+| sintético eval7 | 87 % / 79 % (249/36) | 92 % / 79 % (248/23) |
+| sintético eval9 | 81 % / 68 % (52/12) | 83 % / 68 % (52/11) |
+
+Dos etiquetas del conjunto estaban incompletas y se corrigieron releyendo: Vertica (0 → 17 personas,
+tiene sección OUR TEAM) y Acre (3 → 9, la lista sigue debajo). Tercera vez en tres días que una
+etiqueta escrita de apuro estaba mal; el método de etiquetado es el eslabón débil.
