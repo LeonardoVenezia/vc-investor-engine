@@ -731,6 +731,7 @@ def extract(text: str) -> dict:
     team: list[dict] = []
     emails: list[str] = []
     section = ""
+    _last_label = ""            # ultimo encabezado reconocido: una seccion externa no se reabre
     _blocks_all = _merge_name_role_blocks(_blocks(text))
     for _bi, block in enumerate(_blocks_all):
         # a heading can be its own block or the first line of the block it introduces
@@ -740,6 +741,7 @@ def extract(text: str) -> dict:
             # a section label that the pruner did not mark ("TEAM MEMBERS") still opens a section
             section = heading_kind(head_text)
         if (is_head and len(block) > 1 and section in ("", SUB_SECTION)
+                and _last_label not in NON_TEAM_SECTIONS
                 and _name_ok(head_text) and not _firm_shaped(head_text)):
             # "## Arjun Sethi" over "Co-founder, Chairman": a person's card reopens the team
             # even after a heading that had ended it. Only from the neutral or sub-section
@@ -779,6 +781,7 @@ def extract(text: str) -> dict:
             kind = heading_kind(re.sub(r"\s*<[^>]+>\s*$", "", head_text))
             if kind:
                 section = kind
+                _last_label = kind
             elif not (_name_ok(head_text) and len(block) > 1
                       and _role_ok(strip_mark(block[1])[0]) and not _name_ok(strip_mark(block[1])[0])
                       and "," not in strip_mark(block[1])[0]):

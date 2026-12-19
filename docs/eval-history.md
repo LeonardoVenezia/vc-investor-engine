@@ -641,3 +641,25 @@ Queda 1 faltante en las páginas nuevas (Wilbe) y los 19 sobrantes de Penny Jar,
 no son cargos, son personas de otras empresas en una sección que la página no rotula como externa.
 
 Filas sin cargo: 81 de 252 en los tres conjuntos de páginas nuevas (32 %).
+
+## 2026-12-19 (segunda pasada) — una sección externa no se reabre
+
+Causa encontrada: la regla del 15 dic que reabre la sección de equipo cuando aparece una tarjeta de
+persona (`## Arjun Sethi` sobre su cargo) también disparaba dentro de secciones externas que habían
+degradado a `sub`. En Penny Jar, cada operador de "The Collective" es una tarjeta nombre/cargo, así que
+la primera reabría la sección y las siguientes entraban como equipo: 19 sobrantes de una sola página.
+
+Arreglo: la reapertura sólo ocurre si el último encabezado reconocido **no** es una sección externa
+(`board`, `advisor`, `collective`, `network`, …).
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| reserved3+4 (8 páginas, 47 personas) | 67 % / 98 % (46/23/1) | 90 % / 98 % (46/5/1) |
+| reservado del 16 (29 páginas) | 65 % / 66 % (107/58/56) | 66 % / 66 % (107/56/56) |
+| reserved2 (6 páginas) | 88 % / 29 % | 88 % / 29 % |
+| reserved5 (2 páginas, 6 personas) | 75 % / 100 % | 75 % / 100 % |
+| sintético eval7 | 87 % / 79 % | 87 % / 79 % |
+| sintético eval9 | 81 % / 68 % | 81 % / 68 % |
+
+Penny Jar pasa de 19 falsos positivos a 1. Queda 1 faltante en las páginas nuevas (Wilbe). Filas sin
+cargo: 80 de 232 (34 %).
