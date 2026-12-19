@@ -188,6 +188,9 @@ def _role_ok_pair(s: str) -> bool:
 
 def _role_ok_simple(s: str) -> bool:
     s = s or ""
+    # "General Counsel" y compañia: la heuristica de cargo externo los descarta por error
+    if " ".join(_norm(s).split()) in KNOWN_TITLES:
+        return len(s.split()) <= 6
     if _external(s):                     # role of somebody at another company
         return False
     # accents are stripped before matching so "Sócio" hits the role list
@@ -524,7 +527,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         glued = re.sub(r"^(?:LinkedIn|Linkedin|Linkedin:|LinkedIn:)\s*", "", plain)
         # a card's UI label in front of the text: "View Profile→Avichal GargGeneral Partner"
         glued = re.sub(r"^(?:View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)\s*[\u2192>\-\u2013\u2014]?\s*", "", glued, flags=re.I)
-        for m in re.finditer(r"(?<=[a-z])(?=[A-Z])", glued):
+        for m in sorted(re.finditer(r"(?<=[a-z])(?=[A-Z])", glued), key=lambda x: -x.start()):
             nm, rl = glued[: m.start()].strip(), glued[m.start():].strip()
             if _name_ok(nm) and _role_ok(rl) and not _name_ok(rl) and len(rl.split()) <= 5:
                 team.append({"name": " ".join(_strip_honorific(nm).split()), "role": " ".join(rl.split()),
@@ -539,7 +542,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
             head_text = re.sub(r"\s*<http\S*>\s*$", "", line).strip()
             head_text = re.sub(r"^(?:LinkedIn|Linkedin)\s*", "", head_text)
             # "View Bio Martin Gedalin Partner <https://…>": la etiqueta de interfaz no es el nombre
-            head_text = re.sub(r"^(?:View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)"
+            head_text = re.sub(r"^(?:MEET|View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)"
                                r"\s*[\u2192>\-\u2013\u2014]?\s*", "", head_text, flags=re.I)
             for m in ROLE_INLINE.finditer(head_text):
                 nm, rl = head_text[: m.start()].strip(" ,-\u2013\u2014"), head_text[m.start():].strip()
@@ -605,6 +608,8 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
         if ((section in ("team", "") or TEAM_HINT.search(plain)) and "<http" in line
                 and PERSON_URL.search(line)):
             cand = re.sub(r"\s*<[^>]+>\s*$", "", plain).strip()
+            cand = re.sub(r"^(?:MEET|Meet|View Profile|View Bio|Read more|Read bio|Read Bio|Learn more|Bio)"
+                          r"\s*[\u2192>\-\u2013\u2014]?\s*", "", cand, flags=re.I)
             low = " ".join(cand.lower().split())
             nxt2 = ""
             for _j in range(i + 1, min(len(lines), i + 3)):
@@ -626,6 +631,7 @@ def _extract_block(lines: list[str], section: str = "") -> tuple[list[dict], lis
                         break
             if (cand and _name_ok(cand) and len(cand.split()) <= 4
                     and not (_role_ok(nxt2) or _role_phrase(nxt2))):
+                pass
                 team.append({"name": " ".join(_strip_honorific(cand).split()), "role": None,
                              "evidence": line, "role_missing": True})
                 continue
