@@ -708,3 +708,24 @@ Sin esas dos páginas: precisión 96 % (25 de 26), recall 94 %.
 
 Estado del método: tercera vez en tres días que una etiqueta escrita de apuro está incompleta. El
 extractor ya no es el eslabón débil; el etiquetado sí.
+
+## 2026-12-19 (final) — prefijo MEET y cargo de dos palabras
+
+Dos defectos concretos del conjunto post-arreglo:
+
+1. **`MEET John Mickelson`**: la etiqueta de interfaz "MEET" quedaba pegada delante del nombre en la
+   regla de nombre solo (no se filtraba ahí, sólo en la de tarjeta con enlace). Ahora se quita antes
+   de decidir si el texto es un nombre.
+2. **`Matt FriedmanGeneral Counsel`**: nombre y cargo pegados cuando el cargo tiene dos palabras. La
+   causa era que `General Counsel` se descartaba como cargo externo ("general … of \<otra empresa\>");
+   los títulos conocidos se aceptan antes de esa heurística.
+
+| conjunto | antes | después |
+| --- | --- | --- |
+| post-real (5 páginas, 34 personas, etiqueta incompleta en 2) | 52 % / 94 % (32/30/2) | 62 % / 97 % (33/20/1) |
+| sintético eval7 | 92 % / 79 % (248/23) | 92 % / 79 % (249/23) |
+| sintético eval9 | 83 % / 68 % | 83 % / 68 % |
+
+El 62 % sigue contaminado por la etiqueta incompleta de MVP Ventures y Midwest: sus sobrantes son
+personas reales que no etiqueté. El número limpio de esas 5 páginas no está disponible hasta que la
+etiqueta esté completa, y completarla es el experimento de doble etiquetado que quedó pendiente.
