@@ -688,3 +688,23 @@ Sobre el conjunto de auditoría (12 páginas, 56 personas, etiquetas corregidas 
 Dos etiquetas del conjunto estaban incompletas y se corrigieron releyendo: Vertica (0 → 17 personas,
 tiene sección OUR TEAM) y Acre (3 → 9, la lista sigue debajo). Tercera vez en tres días que una
 etiqueta escrita de apuro estaba mal; el método de etiquetado es el eslabón débil.
+
+## 2026-12-19 — medición post-arreglo sobre conjunto nuevo
+
+Conjunto `2026-12-19/post-real`: 22 páginas recolectadas después de los arreglos, salida del extractor
+sellada antes de etiquetar, 5 páginas etiquetadas (34 personas).
+
+**Precisión 52 % (39-64 %), recall 94 % (81-98 %).** 32 aciertos, 30 sobrantes, 2 faltantes.
+
+Pero el número no se sostiene con esta etiqueta, y hay que decirlo: en 2 de las 5 páginas (MVP
+Ventures y Midwest Growth Partners) la etiqueta quedó **incompleta**. Los 29 sobrantes de esas dos
+páginas son en su mayoría personas reales impresas en la página que no alcancé a etiquetar, más dos
+defectos concretos:
+- `MEET John Mickelson`: la etiqueta de interfaz "MEET" pegada delante del nombre (13 de los 16 de
+  Midwest).
+- `Matt FriedmanGeneral Counsel`: nombre y cargo pegados cuando el cargo tiene un espacio.
+
+Sin esas dos páginas: precisión 96 % (25 de 26), recall 94 %.
+
+Estado del método: tercera vez en tres días que una etiqueta escrita de apuro está incompleta. El
+extractor ya no es el eslabón débil; el etiquetado sí.
