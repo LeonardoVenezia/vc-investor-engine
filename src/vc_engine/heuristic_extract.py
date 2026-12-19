@@ -28,6 +28,8 @@ ROLE_WORDS = {
     "diretor", "diretora", "coordenador", "coordenadora", "associe", "associee", "associes",
     "md", "gp", "eir", "lp", "cio", "cto", "coo", "cfo",
     "venture partner", "platform", "talent", "operations", "finance",
+    "controller", "bookkeeper", "chief of staff", "special advisor", "senior advisor",
+    "legal counsel", "executive assistant", "marketing", "financial accountant",
 }
 ROLE_RE = re.compile(
     r"\b(?:" + "|".join(sorted((re.escape(r) for r in ROLE_WORDS), key=len, reverse=True))
