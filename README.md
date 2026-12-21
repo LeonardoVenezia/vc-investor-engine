@@ -11,7 +11,20 @@ sources, designed to run continuously at near-zero cost.
   pages (team, thesis, contact) into structured rows, with a cheap model,
   strict schemas, content-hash caching and cost ceilings.
 
-Status: early. Working today:
+Status: early. Measured performance of the extraction step (no AI, structural rules only):
+
+- **Precision 82 %, recall 66 %** on 10 fresh fund-team pages, extractor output sealed before
+  labelling, labels complete (two independent passes, 130 people).
+- Beside that number, its instrument error: **16 points of precision and 5 of recall** is how far the
+  metric moves depending on which labelling pass you score against. Differences of a few points
+  between versions of the extractor are below that noise.
+- ~30-35 % of rows come back with `role: None` + `role_missing: true` (the page doesn't print a title
+  for that person). They are real people; filtering by role drops them.
+
+Full path, every measurement and every reverted attempt: `docs/eval-history.md`. Current state and
+open defects: `docs/ESTADO.md` (Spanish).
+
+Working today:
 
 - `src/vc_engine/sources/sec_adv.py` — SEC Exempt Reporting Adviser seed.
   The 2026-12 roster yields 2,781 firms advising VC funds (2,476 with

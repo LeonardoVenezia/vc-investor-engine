@@ -9,20 +9,34 @@ Lee el texto pruned de la página de un fondo y devuelve las personas del equipo
 la página lo imprime, más la cita exacta que lo prueba. Reglas estructurales, sin excepciones por
 sitio. Camino sin IA ni llamadas a modelos.
 
-## Números, con su error
+## El número del proyecto
+
+**Precisión 82 %, recall 66 %**, medido sobre 10 páginas frescas (no usadas para ajustar nada), con la
+salida del extractor sellada antes de etiquetar y etiqueta completa en dos pasadas a ciegas
+(130 personas). Intervalo: 66-92 % de precisión y 53-77 % de recall con n=10 páginas y 130 etiquetas.
+
+Al lado va el error del instrumento medido en el mismo conjunto: **16 puntos de precisión y 5 de
+recall** es lo que se mueve la métrica según contra cuál de las dos pasadas se compare. O sea: 82/66
+significa "ocho de cada diez filas son buenas y dos de cada tres personas están", con un margen que no
+permite distinguir 82 de 76.
+
+## Los otros conjuntos, para contexto
 
 | conjunto | qué mide | precisión | recall |
 | --- | --- | --- | --- |
-| páginas frescas del 19 (`post-real`, 5 páginas, 34 personas) | desempeño en páginas que no se usaron para ajustar | 62 % (49-74 %) | 97 % (85-99 %) |
-| mismas páginas sin las 2 de etiqueta incompleta | ídem | 96 % (25 de 26) | 94 % |
+| páginas frescas del 19 (`post-real`, 5 páginas, 34 personas) | desempeño en páginas que no se usaron para ajustar, etiqueta de una sola pasada e incompleta en 2 páginas | 62 % (49-74 %) | 97 % (85-99 %) |
+| las mismas sin las 2 páginas de etiqueta incompleta (26 personas) | ídem, etiqueta completa | 96 % (25 de 26) | 94 % |
 | conjunto de auditoría (`fresh-real`, 12 páginas, 56 personas) | páginas que ya se usaron para encontrar defectos | 83 % (72-91 %) | 89 % (79-95 %) |
 | sintético eval7 | regresión | 92 % | 79 % |
 | sintético eval9 | regresión | 83 % | 68 % |
 
-**El número que vale es el de páginas frescas, y hoy está contaminado por la etiqueta**: en 2 de las 5
-páginas el revisor (yo) no etiquetó a todo el personal, así que sus "sobrantes" son en su mayoría
-personas reales. El 52 % que se reportó el 19 antes de corregir dos defectos tampoco es el número del
-proyecto: está explicado en `eval-history.md` y no hay que citarlo como desempeño.
+El **52 %** que se reportó el 19 sobre las 5 páginas frescas, antes de corregir dos defectos concretos
+(prefijo `MEET` y cargo pegado `Matt FriedmanGeneral Counsel`), **no es el número del proyecto**: mide
+una versión del extractor que ya no existe. Se deja escrito porque está en el historial de mensajes y
+alguien lo va a encontrar; corregidos los dos defectos, esas mismas páginas dieron 62 % / 97 %, y
+sacando las 2 de etiqueta incompleta, **96 % / 94 %**. Ese 96/94 tampoco es el número: es sobre 26
+personas de 3 páginas, con etiqueta de una sola pasada, elegidas después de ver los resultados. El
+número es 82/66 con su desvío, y el desvío es más grande que la diferencia entre 52 y 96.
 
 ## Cuánto valen estos números: el error del instrumento
 
