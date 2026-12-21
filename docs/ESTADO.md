@@ -49,6 +49,13 @@ Consecuencia: cualquier diferencia de 1 a 6 puntos entre versiones del extractor
 reportaron en este repo, está **por debajo del error del instrumento**. Los números de arriba sirven
 para comparar órdenes de magnitud, no para decidir entre dos variantes parecidas.
 
+## Con IA: sin número todavía
+
+El 21 se intentó correr el camino con IA sobre las mismas 10 páginas frescas para comparar contra la
+misma etiqueta. Se cortó: el sitio de la primera página bloquea con Cloudflare (403 en cuatro
+intentos) y forzarlo no es una opción. Corrieron 3 de las 10 páginas (2, 2 y 22 personas). Gasto:
+US$0,0038. Sin número de precisión ni recall con IA: con 3 páginas no dice nada. Ver `eval-history.md`.
+
 ## El eslabón débil es el etiquetado, no el extractor
 
 Tres veces en tres días una etiqueta escrita de una sola pasada quedó incompleta o directamente mal

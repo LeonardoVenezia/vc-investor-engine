@@ -764,3 +764,31 @@ instrumento. El error va en una dirección clara: la primera pasada fue incomple
 Las páginas donde las dos pasadas coinciden son las que tienen el roster como lista limpia de enlaces
 (420, 431, 405, 369, 389); las que difieren son las que lo tienen partido en encabezados y líneas
 sueltas (395, 424, 437, 400, 418).
+
+## 2026-12-21 — comparación con IA: intentada, no completada (bloqueo del proveedor de la página)
+
+Objetivo: correr el camino con IA (SubQ Savant 1.4, el mismo `extract_page` del repo) sobre las mismas
+10 páginas frescas etiquetadas, para tener precisión y recall con IA medidos contra la misma etiqueta.
+
+Estado: **no se completó y no se va a reintentar**. El sitio de la primera página de la corrida
+(advancitcapital.com) contestó HTTP 403 con el desafío de Cloudflare ("Just a moment...") en cuatro
+intentos. Un 403 repetido de Cloudflare es un bloqueo del sitio: reintentar, cambiar de IP, de
+user-agent o de cadencia es exactamente lo que lo convierte en un bloqueo más largo, así que se paró.
+
+Lo que sí corrió, sobre el texto ya guardado (sin volver a pedirle nada a los sitios):
+
+| página | firm | personas que devolvió la IA |
+| --- | --- | --- |
+| 369 | Creative Ventures | 2 |
+| 389 | Zelkova Ventures | 2 |
+| 395 | MVP Ventures | 22 |
+
+Quedaron sin correr 7 de las 10 páginas etiquetadas (400, 405, 418, 420, 424, 431, 437) y la página 360.
+
+Gasto: 3.334 tokens de entrada y 7.022 de salida en total (incluye cuatro llamadas de diagnóstico de
+menos de 100 tokens). A los precios publicados de SubQ (0,10 y 0,50 por millón) son **US$0,0038**, menos
+de medio centavo. Los tokens son exactos, del campo `usage` de la API; el cargo real solo se ve en la
+consola de SubQ, que no tiene API de facturación.
+
+No se calculó precisión ni recall con IA: con 3 de 10 páginas el número no dice nada y presentarlo
+como comparación sería peor que no tenerlo.
