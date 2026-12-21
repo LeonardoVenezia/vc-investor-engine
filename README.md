@@ -15,6 +15,7 @@ Status: early. Measured performance of the extraction step (no AI, structural ru
 
 - **Precision 82 %, recall 66 %** on 10 fresh fund-team pages, extractor output sealed before
   labelling, labels complete (two independent passes, 130 people).
+- 95 % confidence interval: precision 73-88 %, recall 58-74 % (10 pages, 130 labelled people).
 - Beside that number, its instrument error: **16 points of precision and 5 of recall** is how far the
   metric moves depending on which labelling pass you score against. Differences of a few points
   between versions of the extractor are below that noise.

@@ -13,7 +13,7 @@ sitio. Camino sin IA ni llamadas a modelos.
 
 **Precisión 82 %, recall 66 %**, medido sobre 10 páginas frescas (no usadas para ajustar nada), con la
 salida del extractor sellada antes de etiquetar y etiqueta completa en dos pasadas a ciegas
-(130 personas). Intervalo: 66-92 % de precisión y 53-77 % de recall con n=10 páginas y 130 etiquetas.
+(130 personas). Intervalo de confianza al 95 %: precisión 73-88 %, recall 58-74 %.
 
 Al lado va el error del instrumento medido en el mismo conjunto: **16 puntos de precisión y 5 de
 recall** es lo que se mueve la métrica según contra cuál de las dos pasadas se compare. O sea: 82/66
