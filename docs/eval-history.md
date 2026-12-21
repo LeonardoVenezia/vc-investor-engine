@@ -729,3 +729,38 @@ Dos defectos concretos del conjunto post-arreglo:
 El 62 % sigue contaminado por la etiqueta incompleta de MVP Ventures y Midwest: sus sobrantes son
 personas reales que no etiqueté. El número limpio de esas 5 páginas no está disponible hasta que la
 etiqueta esté completa, y completarla es el experimento de doble etiquetado que quedó pendiente.
+
+## 2026-12-21 — experimento de doble etiquetado: cuánto vale cada número de este repo
+
+10 páginas del conjunto `post-real`, etiquetadas dos veces con un día de intervalo, la segunda a
+ciegas (registro del intervalo en `pass1-start.txt` y `pass2-end.txt` del repo privado).
+
+| página | pass 1 | pass 2 | comunes | sólo pass 1 | sólo pass 2 | Jaccard |
+| --- | --- | --- | --- | --- | --- | --- |
+| 369 | 2 | 2 | 2 | 0 | 0 | 1,00 |
+| 389 | 2 | 2 | 2 | 0 | 0 | 1,00 |
+| 395 | 9 | 22 | 9 | 0 | 13 | 0,41 |
+| 400 | 9 | 12 | 9 | 0 | 3 | 0,75 |
+| 405 | 12 | 12 | 12 | 0 | 0 | 1,00 |
+| 418 | 4 | 5 | 4 | 0 | 1 | 0,80 |
+| 420 | 25 | 25 | 25 | 0 | 0 | 1,00 |
+| 424 | 8 | 21 | 8 | 0 | 13 | 0,38 |
+| 431 | 19 | 19 | 19 | 0 | 0 | 1,00 |
+| 437 | 7 | 10 | 7 | 0 | 3 | 0,70 |
+
+- Pass 1: 97 personas. Pass 2: 130. **Ningún nombre de la pass 1 falta en la pass 2**; la pass 2
+  agrega 33.
+- Coincidencia global (Jaccard): **75 %**. La segunda pasada encontró **34 % más personas**.
+- Efecto sobre la métrica del extractor, con la misma salida sellada:
+  - contra pass 1: precisión 66 %, recall 71 % (tp 69, fp 36, fn 28)
+  - contra pass 2: precisión **82 %**, recall **66 %** (tp 86, fp 19, fn 44)
+
+**Esto es el resultado más importante del repo**: la etiqueta mueve la precisión 16 puntos y el recall
+5. Cualquier mejora de 1 a 6 puntos que se haya reportado antes está por debajo del error del
+instrumento. El error va en una dirección clara: la primera pasada fue incompleta, no inventó gente
+(0 nombres sólo en pass 1), así que la precisión medida contra una etiqueta de una sola pasada está
+**subestimada** y el recall **sobreestimado**.
+
+Las páginas donde las dos pasadas coinciden son las que tienen el roster como lista limpia de enlaces
+(420, 431, 405, 369, 389); las que difieren son las que lo tienen partido en encabezados y líneas
+sueltas (395, 424, 437, 400, 418).

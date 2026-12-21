@@ -24,6 +24,17 @@ páginas el revisor (yo) no etiquetó a todo el personal, así que sus "sobrante
 personas reales. El 52 % que se reportó el 19 antes de corregir dos defectos tampoco es el número del
 proyecto: está explicado en `eval-history.md` y no hay que citarlo como desempeño.
 
+## Cuánto valen estos números: el error del instrumento
+
+Experimento del 21 dic: 10 páginas etiquetadas dos veces con un día de intervalo, la segunda a ciegas.
+Resultado: la segunda pasada encontró **34 % más personas**, ningún nombre de la primera faltaba, y la
+métrica del extractor se movió **16 puntos de precisión y 5 de recall** según contra cuál etiqueta se
+mida (66 %/71 % contra la primera, 82 %/66 % contra la segunda).
+
+Consecuencia: cualquier diferencia de 1 a 6 puntos entre versiones del extractor, como las que se
+reportaron en este repo, está **por debajo del error del instrumento**. Los números de arriba sirven
+para comparar órdenes de magnitud, no para decidir entre dos variantes parecidas.
+
 ## El eslabón débil es el etiquetado, no el extractor
 
 Tres veces en tres días una etiqueta escrita de una sola pasada quedó incompleta o directamente mal
