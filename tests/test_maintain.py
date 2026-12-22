@@ -45,15 +45,34 @@ class MaintainTest(unittest.TestCase):
         s = run(c, 10, T0, blk)
         self.assertEqual((s["blocked"], s["failed"]), (2, 0))
 
-    def test_run_breaker(self):
+    def _breaker_db(self, n):
         c = sqlite3.connect(":memory:"); c.row_factory = sqlite3.Row
         c.execute("CREATE TABLE firms (id INTEGER PRIMARY KEY, website TEXT)")
-        for i in range(1, 9):
+        for i in range(1, n + 1):
             c.execute("INSERT INTO firms VALUES (?,?)", (i, f"https://s{i}.example"))
-        ensure(c); seed_pages(c, list(range(1, 9)), T0)
+        ensure(c); seed_pages(c, list(range(1, n + 1)), T0)
+        return c
+
+    def test_run_breaker_by_proportion(self):
+        # Todo falla: con 12 páginas, al llegar a 10 revisadas (100% de fallos) corta.
+        c = self._breaker_db(12)
         s = run(c, 20, T0, lambda url: FetchResult(url=url, ok=False, error="down"))
         self.assertTrue(s["stopped_by_breaker"])
-        self.assertEqual(s["checked"], 5)
+        self.assertEqual(s["checked"], 10)
+
+    def test_five_dead_sites_do_not_stop_a_ninety_page_run(self):
+        # Cinco sitios muertos seguidos entre muchos buenos no cortan la corrida.
+        c = self._breaker_db(30)
+        seen = {"n": 0}
+        def fetch(url):
+            seen["n"] += 1
+            if seen["n"] % 6 == 0:  # 5 sitios muertos repartidos entre 30: 17% de fallos
+                return FetchResult(url=url, ok=False, error="down")
+            return FetchResult(url=url, ok=True, hash=f"h{seen['n']}", pruned_text="x" * 80, pruned_chars=80)
+        s = run(c, 30, T0, fetch)
+        self.assertFalse(s["stopped_by_breaker"])
+        self.assertEqual(s["checked"], 30)
+        self.assertEqual(s["failed"], 5)
 
     def test_method_switch_rebaselines_not_changed(self):
         c = mk()

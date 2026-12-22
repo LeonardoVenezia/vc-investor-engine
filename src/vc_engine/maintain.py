@@ -22,7 +22,8 @@ from vc_engine.prune import PRUNE_VERSION
 TIER_DAYS = {"A": 30, "B": 90, "C": 180}
 FAIL_REVIEW = 3
 MIN_CHARS = 50
-RUN_BREAKER = 5  # consecutive fetch failures in one run -> stop the run, not the engine
+BREAKER_MIN_CHECKED = 10   # no se corta por proporción con menos de 10 páginas revisadas
+BREAKER_FAIL_SHARE = 0.4   # 40% o más de fallos en la corrida -> se corta la corrida, no el motor
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pages (
@@ -93,9 +94,12 @@ def run(conn: sqlite3.Connection, limit: int = 20, now: str | None = None,
     now = now or now_iso()
     stats = {"checked": 0, "new": 0, "changed": 0, "unchanged": 0, "failed": 0,
              "blocked": 0, "review": 0, "stopped_by_breaker": False}
-    streak = 0
     for p in due(conn, now, limit):
-        if streak >= RUN_BREAKER:
+        # Corte por proporción, no por racha: con 90 páginas por corrida, cinco sitios muertos
+        # seguidos son normales y no dicen nada del resto. Lo que sí es señal es que falle una
+        # parte grande de lo revisado.
+        if (stats["checked"] >= BREAKER_MIN_CHECKED
+                and stats["failed"] / stats["checked"] >= BREAKER_FAIL_SHARE):
             stats["stopped_by_breaker"] = True
             break
         r = fetcher(p["url"])
@@ -108,7 +112,6 @@ def run(conn: sqlite3.Connection, limit: int = 20, now: str | None = None,
             stats["blocked"] += 1
             continue
         if not r.ok:
-            streak += 1
             fails = p["fail_count"] + 1
             status = "review" if fails >= FAIL_REVIEW else p["status"]
             retry = (datetime.fromisoformat(now) + timedelta(days=1)).isoformat(timespec="seconds")
@@ -124,7 +127,6 @@ def run(conn: sqlite3.Connection, limit: int = 20, now: str | None = None,
         if r.pruned_chars < MIN_CHARS:       # an "ok" fetch with no content is a health problem, not a page
             r = FetchResult(url=r.url, ok=False, error=f"empty page ({r.pruned_chars} chars)")
         if not r.ok:
-            streak += 1
             fails = p["fail_count"] + 1
             status = "review" if fails >= FAIL_REVIEW else p["status"]
             retry = (datetime.fromisoformat(now) + timedelta(days=1)).isoformat(timespec="seconds")
